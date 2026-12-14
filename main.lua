@@ -1057,22 +1057,24 @@ local function dibujarPanel(p)
     love.graphics.setColor(0.8,0.9,1,0.7); love.graphics.rectangle("fill",px+3+b*3,py+4,1,4)
 end
 
+-- BICOLOR paso 2: colono en silueta negra con visor rojo,
+-- cuadrados de seleccion en negro.
 local function dibujarAstronauta(a)
     local x,y=math.floor(a.x),math.floor(a.y)
     local paso=math.floor(a.anim*4)%2
     love.graphics.setColor(0,0,0,0.25); love.graphics.rectangle("fill",x-2,y+4,5,1)
-    love.graphics.setColor(0.75,0.75,0.8,1)
+    love.graphics.setColor(0,0,0,1)
     if paso==0 then
         love.graphics.rectangle("fill",x-2,y+2,1,2); love.graphics.rectangle("fill",x+1,y+1,1,2)
     else
         love.graphics.rectangle("fill",x-2,y+1,1,2); love.graphics.rectangle("fill",x+1,y+2,1,2)
     end
-    love.graphics.setColor(0.9,0.9,0.95,1); love.graphics.rectangle("fill",x-2,y-1,5,4)
-    love.graphics.setColor(0.85,0.85,0.9,1); love.graphics.rectangle("fill",x-1,y-4,3,3)
-    love.graphics.setColor(0.3,0.5,0.7,1); love.graphics.rectangle("fill",x-1,y-3,3,1)
-    love.graphics.setColor(0.5,0.6,0.7,1); love.graphics.rectangle("fill",x-3,y-2,1,3)
+    love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",x-2,y-1,5,4)
+    love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",x-1,y-4,3,3)
+    love.graphics.setColor(1,0,0,1); love.graphics.rectangle("fill",x-1,y-3,3,1)
+    love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",x-3,y-2,1,3)
     if a.flash>0 then
-        love.graphics.setColor(1,1,1,0.6); love.graphics.rectangle("fill",x-2,y-4,5,8)
+        love.graphics.setColor(1,0,0,0.6); love.graphics.rectangle("fill",x-2,y-4,5,8)
     end
     if a.o2<a.o2Max then
         love.graphics.setColor(0,0,0,0.6); love.graphics.rectangle("fill",x-4,y-8,9,2)
@@ -1085,12 +1087,12 @@ local function dibujarAstronauta(a)
         love.graphics.rectangle("fill",x-3,y-10,math.floor(7*a.vida/a.vidaMax),1)
     end
     if a.carga.piedra>0 then
-        love.graphics.setColor(0.62,0.58,0.55,1); love.graphics.rectangle("fill",x-2,y-6,2,1)
+        love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",x-2,y-6,2,1)
     elseif a.carga.metal>0 then
-        love.graphics.setColor(0.95,0.85,0.5,1); love.graphics.rectangle("fill",x-2,y-6,2,1)
+        love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",x-2,y-6,2,1)
     end
     if selAstro==a then
-        love.graphics.setColor(1,1,1,0.8)
+        love.graphics.setColor(0,0,0,1)
         love.graphics.rectangle("fill",x-4,y+5,2,1); love.graphics.rectangle("fill",x+3,y+5,2,1)
         love.graphics.rectangle("fill",x-4,y-12,2,1); love.graphics.rectangle("fill",x+3,y-12,2,1)
     end
@@ -1166,9 +1168,17 @@ local function dibujarMundo()
     love.graphics.setColor(1,1,1,1); love.graphics.draw(canvasMapa,0,MAPA_OY)
     -- marcas de trabajo: cuadrado sobre el item seleccionado
     for _,m in ipairs(marcas) do
-        if m.dueno then love.graphics.setColor(0.45,1,0.45,1)
-        else love.graphics.setColor(1,0.85,0.25,1) end
-        love.graphics.rectangle("line",m.tx*T+0.5,MAPA_OY+m.ty*T+0.5,T-1,T-1)
+        love.graphics.setColor(0,0,0,1)
+        local mx,my=m.tx*T,MAPA_OY+m.ty*T
+        if m.dueno then
+            -- en camino: solo las esquinas
+            love.graphics.rectangle("fill",mx,my,4,1); love.graphics.rectangle("fill",mx,my,1,4)
+            love.graphics.rectangle("fill",mx+T-4,my,4,1); love.graphics.rectangle("fill",mx+T-1,my,1,4)
+            love.graphics.rectangle("fill",mx,my+T-1,4,1); love.graphics.rectangle("fill",mx,my+T-4,1,4)
+            love.graphics.rectangle("fill",mx+T-4,my+T-1,4,1); love.graphics.rectangle("fill",mx+T-1,my+T-4,1,4)
+        else
+            love.graphics.rectangle("line",mx+0.5,my+0.5,T-1,T-1)
+        end
     end
     love.graphics.push()
     if shake>0 then love.graphics.translate(math.random(-1,1),math.random(-1,1)) end
@@ -1177,8 +1187,9 @@ local function dibujarMundo()
 
     if objetivo and objetivo.muerto then objetivo=nil end
     if objetivo then
-        love.graphics.setColor(1,0.3,0.25,1)
+        love.graphics.setColor(0,0,0,1)
         love.graphics.rectangle("line",objetivo.x-8.5,objetivo.y-8.5,17,17)
+        love.graphics.rectangle("line",objetivo.x-10.5,objetivo.y-10.5,21,21)
     end
     dibujarModulo()
     for _,iv in ipairs(invernaderos) do dibujarInvernadero(iv) end
