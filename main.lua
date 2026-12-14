@@ -1213,14 +1213,13 @@ local function dibujarMundo()
     end
 end
 
--- letrero en blanco y negro: fondo negro, borde y letra blancos
+-- letrero en blanco y negro: fondo negro y letra blanca, sin borde
 local function letrero(lineas)
     local w=0
     for _,t in ipairs(lineas) do w=math.max(w,fp.ancho(t,1)) end
     w=w+8
     local h=#lineas*7+5
     love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",4,20,w,h)
-    love.graphics.setColor(1,1,1,1); love.graphics.rectangle("line",4.5,20.5,w-1,h-1)
     for i,t in ipairs(lineas) do fp.print(t,8,20+i*7-4,1,1,1,1) end
 end
 
