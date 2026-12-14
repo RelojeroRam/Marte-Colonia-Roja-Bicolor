@@ -11,6 +11,7 @@ local percusion = require "percusion"
 local fx = require "fx"
 local enemigos = require "enemigos"
 local ranking = require "ranking"
+local intro = require "intro"
 
 -- ================= CONSTANTES =================
 local T = 16
@@ -1310,27 +1311,6 @@ local function dibujarBarra()
     fp.print(ayuda,166,y+21,1,1,1,1)
 end
 
-local function dibujarMenu()
-    -- presentacion: fondo rojo del juego, tormenta de puntos negros,
-    -- titulos en negro
-    love.graphics.setColor(1,0,0,1); love.graphics.rectangle("fill",0,0,320,240)
-    love.graphics.setColor(0,0,0,1)
-    for i=1,90 do
-        local h=hash2(i,7); local h2=hash2(i,13)
-        local x=(h*360+tiempoUI*(120+h*140))%360-20
-        local y=h2*240
-        love.graphics.rectangle("fill",x,y,3+h*8,1)
-    end
-    fp.centrado(TITULO,160,70,2,0,0,0)
-    fp.centrado("SUPERVIVENCIA LENTA EN EL PLANETA ROJO",160,96,1,0,0,0)
-    if ranking.record>0 then
-        fp.centrado("RECORD: "..ranking.record.." SOLES",160,120,1,0,0,0)
-    end
-    if math.floor(tiempoUI*2)%2==0 then
-        fp.centrado("PULSA ESPACIO",160,170,1,0,0,0)
-    end
-end
-
 local function dibujarFin()
     love.graphics.setColor(0,0,0,0.65); love.graphics.rectangle("fill",0,0,320,240)
     local txt = motivoFin=="tripulacion" and "SIN TRIPULACION" or "EL MODULO HA CAIDO"
@@ -1353,9 +1333,10 @@ function love.load()
     ranking.cargar()
     love.window.setTitle(TITULO)
     pausa.alReiniciar=function() nuevoJuego() end
-    pausa.alMenu=function() estado=MODO_MENU end
+    pausa.alMenu=function() estado=MODO_MENU; intro.reiniciar() end
     nuevoJuego()
     estado=MODO_MENU
+    intro.reiniciar()
 end
 
 function love.update(dt)
@@ -1368,14 +1349,15 @@ function love.update(dt)
     if pausa.estaEnPausa() then return end
     percusion.update(dt, #alienigenas>0)
     fx.update(dt, #alienigenas>0)
-    if estado==MODO_JUGAR then updateMundo(dt*velocidadJuego*RITMO)
+    if estado==MODO_MENU then intro.actualizar(dt)
+    elseif estado==MODO_JUGAR then updateMundo(dt*velocidadJuego*RITMO)
     elseif estado==MODO_FIN then updateFX(dt) end
 end
 
 function love.draw()
     video.beginFrame()
     if estado==MODO_MENU then
-        dibujarMenu()
+        intro.dibujar({record=ranking.record})
     else
         dibujarMundo()
         dibujarTormenta()
@@ -1411,11 +1393,11 @@ function love.keypressed(k)
         elseif k=="escape" then
             if modoConstruccion then modoConstruccion=nil
             elseif selAstro then selAstro=nil
-            else estado=MODO_MENU end
+            else estado=MODO_MENU; intro.reiniciar() end
         end
     elseif estado==MODO_FIN then
         if k=="return" or k=="kpenter" then nuevoJuego()
-        elseif k=="escape" then estado=MODO_MENU end
+        elseif k=="escape" then estado=MODO_MENU; intro.reiniciar() end
     end
 end
 
