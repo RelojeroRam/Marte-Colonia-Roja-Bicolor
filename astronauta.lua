@@ -146,9 +146,24 @@ local tramos = {
 
 local astronauta = {}
 function astronauta.dibujar(x0, y0)
+    astronauta.dibujarCargando(x0, y0, 1)
+end
+
+-- como cargaba una pantalla real: las lineas llegan en el orden
+-- entrelazado del ZX, por tercios de pantalla
+local function ordenLinea(y)
+    local tercio = math.floor(y / 64)
+    local resto = y % 64
+    return tercio * 64 + (resto % 8) * 8 + math.floor(resto / 8)
+end
+
+function astronauta.dibujarCargando(x0, y0, fraccion)
+    local limite = fraccion * 192
     love.graphics.setColor(0, 0, 0, 1)
     for _, r in ipairs(tramos) do
-        love.graphics.rectangle("fill", x0 + r[2], y0 + r[1], r[3], 1)
+        if ordenLinea(r[1]) < limite then
+            love.graphics.rectangle("fill", x0 + r[2], y0 + r[1], r[3], 1)
+        end
     end
 end
 return astronauta
