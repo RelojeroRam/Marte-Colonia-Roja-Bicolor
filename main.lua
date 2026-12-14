@@ -196,28 +196,30 @@ local function conectadoSin(bx,by)
     return reach>=total
 end
 
+-- BICOLOR paso 1: solo el suelo. Rojo ZX brillante, motas rojo normal,
+-- cueva y puntos de mineral en negro. El resto del juego aun va en color.
 local function dibujarTileBase(px,py,tipo,tx,ty)
     if tipo==T_CUEVA then
-        love.graphics.setColor(0.10,0.05,0.04,1); love.graphics.rectangle("fill",px,py,T,T)
-        love.graphics.setColor(0.30,0.15,0.10,1)
+        love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",px,py,T,T)
+        love.graphics.setColor(0.84,0,0,1)
         for i=0,3 do
             local h=hash2(tx*3+i,ty*5+i)
             love.graphics.rectangle("fill",px+math.floor(h*10),py+i*4,3,2)
         end
         return
     end
-    -- suelo marciano
-    love.graphics.setColor(0.75,0.42,0.25,1); love.graphics.rectangle("fill",px,py,T,T)
+    -- suelo marciano: rojo ZX
+    love.graphics.setColor(1,0,0,1); love.graphics.rectangle("fill",px,py,T,T)
     for i=1,3 do
         local h=hash2(tx*13+i,ty*7+i*3); local h2=hash2(tx*5+i*11,ty*17+i)
-        if h>0.5 then love.graphics.setColor(0.82,0.48,0.29,1)
-        else love.graphics.setColor(0.65,0.36,0.21,1) end
+        if h>0.5 then love.graphics.setColor(0.84,0,0,1)
+        else love.graphics.setColor(0,0,0,1) end
         love.graphics.rectangle("fill",px+math.floor(h*13),py+math.floor(h2*13),2,1)
     end
     if tipo==T_ROCA or tipo==T_VETA then
-        -- puntos de mineral en el suelo: roca gris, metal dorado
-        local oscuro = tipo==T_ROCA and {0.40,0.35,0.32} or {0.62,0.52,0.28}
-        local claro  = tipo==T_ROCA and {0.64,0.60,0.56} or {0.95,0.85,0.50}
+        -- puntos de mineral en el suelo: negros sobre el rojo
+        local oscuro = {0,0,0}
+        local claro  = {0,0,0}
         local puntos={{4,11},{7,12},{10,11},{5,9},{9,9},{12,12},{7,7}}
         for i,p in ipairs(puntos) do
             local h=hash2(tx*7+i*5,ty*13+i)
@@ -230,10 +232,10 @@ local function dibujarTileBase(px,py,tipo,tx,ty)
         love.graphics.setColor(claro[1],claro[2],claro[3],1)
         love.graphics.rectangle("fill",px+7,py+10,2,1)
     elseif tipo==T_CRATER then
-        love.graphics.setColor(0.55,0.28,0.16,1); love.graphics.circle("fill",px+8,py+8,5)
-        love.graphics.setColor(0.65,0.35,0.2,1); love.graphics.circle("fill",px+8,py+8,3)
+        love.graphics.setColor(0,0,0,1); love.graphics.circle("fill",px+8,py+8,5)
+        love.graphics.setColor(0.84,0,0,1); love.graphics.circle("fill",px+8,py+8,3)
     elseif enPlaza(tx,ty) then
-        love.graphics.setColor(0.6,0.6,0.65,0.22); love.graphics.rectangle("fill",px,py,T,T)
+        love.graphics.setColor(0,0,0,0.22); love.graphics.rectangle("fill",px,py,T,T)
     end
 end
 
