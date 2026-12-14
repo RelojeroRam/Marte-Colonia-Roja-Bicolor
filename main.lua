@@ -1347,8 +1347,10 @@ function love.update(dt)
     raton.x=(mx-video.offset_x)/video.scale
     raton.y=(my-video.offset_y)/video.scale
     if pausa.estaEnPausa() then return end
-    percusion.update(dt, #alienigenas>0)
-    fx.update(dt, #alienigenas>0)
+    if estado~=MODO_MENU or intro.musica() then
+        percusion.update(dt, #alienigenas>0)
+        fx.update(dt, #alienigenas>0)
+    end
     if estado==MODO_MENU then intro.actualizar(dt)
     elseif estado==MODO_JUGAR then updateMundo(dt*velocidadJuego*RITMO)
     elseif estado==MODO_FIN then updateFX(dt) end
@@ -1382,7 +1384,7 @@ function love.keypressed(k)
     if k=="f11" or k=="f" then video.toggleFullscreen() return end
     if pausa.keypressed(k) then return end
     if estado==MODO_MENU then
-        if k=="space" then intro.detener(); nuevoJuego() end
+        if k=="space" then nuevoJuego() end
     elseif estado==MODO_JUGAR then
         if k=="space" then velocidadJuego=(velocidadJuego==1) and 2 or 1
         elseif k=="1" or k=="2" then

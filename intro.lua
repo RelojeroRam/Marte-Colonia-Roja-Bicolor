@@ -18,7 +18,7 @@ local CONFIG = {
     pxMax     = 4,           -- tamano final del titulo
     paso      = 0.8,         -- segundos por escalon de crecimiento
     carga     = 6.2,         -- segundos de carga simulada
-    piloto    = 1.0,         -- segundos de tono piloto
+    piloto    = 1.0,         -- segundos de silencio antes de los datos
 }
 
 -- rectangulo de la pantalla ZX dentro de 320x240
@@ -32,57 +32,17 @@ local function hash2(a, b)
     return h - math.floor(h)
 end
 
--- pitidos de carga, generados: tono piloto y chirridos de datos
-local sonidoPiloto, sonidosDatos, proximoDato = nil, nil, 0
-local function crearSonidos()
-    if sonidoPiloto then return end
-    local SR = 22050
-    local function tono(freq, dur)
-        local data = love.sound.newSoundData(math.floor(SR * dur), SR, 16, 1)
-        for i = 0, data:getSampleCount() - 1 do
-            local fase = (i / SR * freq) % 1
-            data:setSample(i, fase < 0.5 and 0.12 or -0.12)
-        end
-        return love.audio.newSource(data, "static")
-    end
-    sonidoPiloto = tono(806, 0.25)
-    sonidoPiloto:setLooping(true)
-    sonidosDatos = {}
-    for i = 1, 8 do
-        sonidosDatos[i] = tono(1100 + hash2(i, 31) * 1600, 0.035)
-    end
-end
-
-function intro.detener()
-    if sonidoPiloto then sonidoPiloto:stop() end
-    if sonidosDatos then
-        for _, src in ipairs(sonidosDatos) do src:stop() end
-    end
-end
-
 function intro.reiniciar()
     t = 0
-    proximoDato = 0
-    intro.detener()
 end
 
 function intro.actualizar(dt)
     t = t + dt
-    if not okAstro or t >= CONFIG.carga then
-        intro.detener()
-        return
-    end
-    crearSonidos()
-    if t < CONFIG.piloto then
-        if not sonidoPiloto:isPlaying() then sonidoPiloto:play() end
-    else
-        sonidoPiloto:stop()
-        if t >= proximoDato then
-            local src = sonidosDatos[1 + math.floor(hash2(math.floor(t * 20), 7) * 8)]
-            src:stop(); src:play()
-            proximoDato = t + 0.04 + hash2(math.floor(t * 20), 13) * 0.05
-        end
-    end
+end
+
+-- la musica entra con el titulo, tras el silencio de la carga
+function intro.musica()
+    return not okAstro or t >= CONFIG.carga
 end
 
 local function tormenta(tt)
@@ -98,7 +58,7 @@ local function tormenta(tt)
     end
 end
 
--- pantalla de carga simulada: border a rayas y la escena
+-- pantalla de carga simulada en silencio: border a rayas y la escena
 -- apareciendo linea a linea como en una cinta del ZX
 local function dibujarCarga()
     local enPiloto = t < CONFIG.piloto
