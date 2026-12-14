@@ -5,6 +5,7 @@
 -- Para otro proyecto basta cambiar el bloque CONFIG.
 
 local fp = require "fuente_pixel"
+local okAstro, astronauta = pcall(require, "astronauta")
 
 local intro = {}
 
@@ -16,6 +17,7 @@ local CONFIG = {
     tinta     = {0, 0, 0},   -- negro
     pxMax     = 4,           -- tamano final del titulo
     paso      = 0.8,         -- segundos por escalon de crecimiento
+    carga     = 2.8,         -- segundos de pantalla de carga
 }
 
 -- rectangulo de la pantalla ZX dentro de 320x240
@@ -37,12 +39,12 @@ function intro.actualizar(dt)
     t = t + dt
 end
 
-local function tormenta()
+local function tormenta(tt)
     love.graphics.setColor(CONFIG.tinta[1], CONFIG.tinta[2], CONFIG.tinta[3], 1)
     for i = 1, 90 do
         local h = hash2(i, 7)
         local h2 = hash2(i, 13)
-        local x = X + (h * (W + 40) + t * (120 + h * 140)) % (W + 40) - 20
+        local x = X + (h * (W + 40) + tt * (120 + h * 140)) % (W + 40) - 20
         local y = Y + h2 * H
         if x >= X and x < X + W then
             love.graphics.rectangle("fill", x, y, 3 + h * 8, 1)
@@ -50,8 +52,31 @@ local function tormenta()
     end
 end
 
+-- pantalla de carga: astronauta en rojo y negro, border a rayas
+local function dibujarCarga()
+    for banda = 0, 29 do
+        if (banda + math.floor(t * 10)) % 2 == 0 then
+            love.graphics.setColor(CONFIG.papel[1], CONFIG.papel[2], CONFIG.papel[3], 1)
+        else
+            love.graphics.setColor(CONFIG.border[1], CONFIG.border[2], CONFIG.border[3], 1)
+        end
+        love.graphics.rectangle("fill", 0, banda * 8, 320, 8)
+    end
+    love.graphics.setColor(CONFIG.papel[1], CONFIG.papel[2], CONFIG.papel[3], 1)
+    love.graphics.rectangle("fill", X, Y, W, H)
+    astronauta.dibujar(X, Y)
+    love.graphics.setColor(0, 0, 0, 1)
+    love.graphics.rectangle("fill", 132, 222, 56, 11)
+    fp.centrado("CARGANDO", 160, 224, 1, 1, 1, 1)
+end
+
 -- datos: { record = numero } (opcional)
 function intro.dibujar(datos)
+    if okAstro and t < CONFIG.carga then
+        dibujarCarga()
+        return
+    end
+    local tt = okAstro and (t - CONFIG.carga) or t
     -- border
     love.graphics.setColor(CONFIG.border[1], CONFIG.border[2], CONFIG.border[3], 1)
     love.graphics.rectangle("fill", 0, 0, 320, 240)
@@ -59,10 +84,10 @@ function intro.dibujar(datos)
     love.graphics.setColor(CONFIG.papel[1], CONFIG.papel[2], CONFIG.papel[3], 1)
     love.graphics.rectangle("fill", X, Y, W, H)
 
-    tormenta()
+    tormenta(tt)
 
     -- titulo: crece desde el fondo, un escalon de pixel cada paso
-    local px = 1 + math.floor(math.min(t / CONFIG.paso, CONFIG.pxMax - 1))
+    local px = 1 + math.floor(math.min(tt / CONFIG.paso, CONFIG.pxMax - 1))
     local altoLinea = 7 * px
     local y0 = CY - 24 - (#CONFIG.lineas * altoLinea) / 2
     for i, linea in ipairs(CONFIG.lineas) do
@@ -72,15 +97,15 @@ function intro.dibujar(datos)
 
     -- el resto aparece cuando el titulo ya esta en grande
     local tGrande = CONFIG.paso * (CONFIG.pxMax - 1)
-    if t > tGrande + 0.4 then
+    if tt > tGrande + 0.4 then
         fp.centrado(CONFIG.subtitulo, CX, CY + 22, 1,
             CONFIG.tinta[1], CONFIG.tinta[2], CONFIG.tinta[3])
     end
-    if datos and datos.record and datos.record > 0 and t > tGrande + 0.8 then
+    if datos and datos.record and datos.record > 0 and tt > tGrande + 0.8 then
         fp.centrado("RECORD: " .. datos.record .. " SOLES", CX, CY + 38, 1,
             CONFIG.tinta[1], CONFIG.tinta[2], CONFIG.tinta[3])
     end
-    if t > tGrande + 0.8 and math.floor(t * 2) % 2 == 0 then
+    if tt > tGrande + 0.8 and math.floor(tt * 2) % 2 == 0 then
         fp.centrado("PULSA ESPACIO", CX, Y + H - 26, 1,
             CONFIG.tinta[1], CONFIG.tinta[2], CONFIG.tinta[3])
     end
