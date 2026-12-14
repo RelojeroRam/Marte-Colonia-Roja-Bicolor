@@ -1222,13 +1222,14 @@ local function dibujarTooltip()
     end
     if not objetivo then return end
     local a=objetivo
-    love.graphics.setColor(0,0,0,0.8); love.graphics.rectangle("fill",4,20,150,40)
-    love.graphics.setColor(0.6,0.6,0.7,1); love.graphics.rectangle("line",4,20,150,40)
-    fp.print(a.nombre,8,23,1,1,0.9,0.6)
-    fp.print(rasgosDe(a),8,30,1,0.75,0.8,0.9)
-    fp.print("O2 "..math.floor(a.o2).."  SUENO "..math.floor(a.sueno),8,37,1,0.5,0.85,1)
-    fp.print("SATISF "..math.floor(a.satisfaccion).."  VALOR "..math.floor(a.valentia*100).."%",8,44,1,0.9,0.7,0.4)
-    fp.print("AHORA: "..estadoTexto(a),8,51,1,0.6,0.9,0.6)
+    -- letrero en blanco y negro: fondo negro, letra blanca
+    love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",4,20,150,40)
+    love.graphics.setColor(1,1,1,1); love.graphics.rectangle("line",4.5,20.5,149,39)
+    fp.print(a.nombre,8,23,1,1,1,1)
+    fp.print(rasgosDe(a),8,30,1,1,1,1)
+    fp.print("O2 "..math.floor(a.o2).."  SUENO "..math.floor(a.sueno),8,37,1,1,1,1)
+    fp.print("SATISF "..math.floor(a.satisfaccion).."  VALOR "..math.floor(a.valentia*100).."%",8,44,1,1,1,1)
+    fp.print("AHORA: "..estadoTexto(a),8,51,1,1,1,1)
 end
 
 local function dibujarTormenta()
