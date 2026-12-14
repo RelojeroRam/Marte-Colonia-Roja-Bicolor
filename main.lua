@@ -1091,7 +1091,7 @@ local function dibujarAstronauta(a)
         love.graphics.setColor(1,0,0,0.6); love.graphics.rectangle("fill",x-2,y-4,5,8)
     end
     if a.o2<a.o2Max then medidor(x,y-9,a.o2/a.o2Max) end
-    if a.vida<a.vidaMax then medidor(x,y-12,a.vida/a.vidaMax) end
+    if a.vida<a.vidaMax then medidor(x,y-13,a.vida/a.vidaMax) end
     if a.carga.piedra>0 then
         love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",x-2,y-6,2,1)
     elseif a.carga.metal>0 then
@@ -1100,7 +1100,7 @@ local function dibujarAstronauta(a)
     if selAstro==a then
         love.graphics.setColor(0,0,0,1)
         love.graphics.rectangle("fill",x-4,y+5,2,1); love.graphics.rectangle("fill",x+3,y+5,2,1)
-        love.graphics.rectangle("fill",x-4,y-12,2,1); love.graphics.rectangle("fill",x+3,y-12,2,1)
+        love.graphics.rectangle("fill",x-4,y-15,2,1); love.graphics.rectangle("fill",x+3,y-15,2,1)
     end
 end
 
