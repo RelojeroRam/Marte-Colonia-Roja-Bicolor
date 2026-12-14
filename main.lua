@@ -1264,13 +1264,13 @@ end
 local function dibujarTormenta()
     if not tormenta.activa then return end
     local fuerza=math.min(1,tormenta.t/3,(tormenta.dur-tormenta.t)/2)
-    love.graphics.setColor(0,0,0,1)
-    for i=1,70 do
+    -- como la presentacion, pero tupida: rayas y puntos negros
+    love.graphics.setColor(0,0,0,fuerza)
+    for i=1,220 do
         local h=hash2(i,7); local h2=hash2(i,13)
-        local x=(h*360+tiempoUI*(140+h*120))%360-20
+        local x=(h*360+tiempoUI*(120+h*140))%360-20
         local y=MAPA_OY+h2*(FILAS*T)
-        love.graphics.setColor(0,0,0,fuerza)
-        love.graphics.rectangle("fill",x,y,3+h*7,1)
+        love.graphics.rectangle("fill",x,y,3+h*8,1)
     end
 end
 
