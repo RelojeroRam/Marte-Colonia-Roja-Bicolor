@@ -30,7 +30,7 @@ local DIRS = { {1,0}, {-1,0}, {0,1}, {0,-1} }
 
 -- ritmo lento global
 local RITMO = 0.6
-local MARCAS_MAX = 1   -- una sola marca: la ultima eleccion
+local MARCAS_MAX = 5   -- hasta cinco marcas, una por colono
 -- ================= ESTADO =================
 local estado = MODO_MENU
 local motivoFin = "base"
@@ -424,7 +424,10 @@ local function alternarMarca(tx,ty)
     if i then
         quitarMarca(i); play("construir",0.25)
     else
-        for j=#marcas,1,-1 do quitarMarca(j) end
+        if #marcas>=MARCAS_MAX then
+            flotanteCentro("MAXIMO "..MARCAS_MAX.." MARCAS",{0,0,0})
+            play("error",0.4); return
+        end
         marcas[#marcas+1]={tx=tx,ty=ty,dueno=nil}
         play("construir",0.35)
     end
@@ -880,7 +883,7 @@ local function updateMundo(dt)
     limpiarMarcas()
     if #marcas==0 and not avisoMarcas and tiempo>8 then
         avisoMarcas=true
-        flotanteCentro("MARCA UNA ROCA O VETA CON CLICK",{0,0,0})
+        flotanteCentro("MARCA ROCAS O VETAS CON CLICK",{0,0,0})
     elseif #marcas>0 then avisoMarcas=false end
 
     -- soporte vital de la base
@@ -1157,7 +1160,7 @@ end
 -- ================= ESCENAS =================
 local function dibujarMundo()
     love.graphics.setColor(1,1,1,1); love.graphics.draw(canvasMapa,0,MAPA_OY)
-    -- marca de trabajo: un solo cuadrado, la ultima eleccion
+    -- marcas de trabajo: un cuadrado negro por marca
     for _,m in ipairs(marcas) do
         love.graphics.setColor(0,0,0,1)
         love.graphics.rectangle("line",m.tx*T+0.5,MAPA_OY+m.ty*T+0.5,T-1,T-1)
