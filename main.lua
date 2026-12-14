@@ -1384,7 +1384,7 @@ function love.keypressed(k)
     if k=="f11" or k=="f" then video.toggleFullscreen() return end
     if pausa.keypressed(k) then return end
     if estado==MODO_MENU then
-        if k=="space" then nuevoJuego() end
+        if k=="space" then if intro.enCarga() then intro.saltar() else nuevoJuego() end end
     elseif estado==MODO_JUGAR then
         if k=="space" then velocidadJuego=(velocidadJuego==1) and 2 or 1
         elseif k=="1" or k=="2" then

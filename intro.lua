@@ -17,7 +17,7 @@ local CONFIG = {
     tinta     = {0, 0, 0},   -- negro
     pxMax     = 4,           -- tamano final del titulo
     paso      = 0.8,         -- segundos por escalon de crecimiento
-    carga     = 6.2,         -- segundos de carga simulada
+    carga     = 7.2,         -- segundos de carga y contemplacion
     piloto    = 1.0,         -- segundos de silencio antes de los datos
 }
 
@@ -38,6 +38,15 @@ end
 
 function intro.actualizar(dt)
     t = t + dt
+end
+
+function intro.enCarga()
+    return okAstro and t < CONFIG.carga
+end
+
+-- espacio durante la carga: salta hasta el titulo
+function intro.saltar()
+    t = CONFIG.carga
 end
 
 -- la musica entra con el titulo, tras el silencio de la carga
