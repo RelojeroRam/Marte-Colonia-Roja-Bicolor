@@ -216,24 +216,27 @@ local function dibujarTileBase(px,py,tipo,tx,ty)
         else love.graphics.setColor(0,0,0,1) end
         love.graphics.rectangle("fill",px+math.floor(h*13),py+math.floor(h2*13),2,1)
     end
-    if tipo==T_ROCA or tipo==T_VETA then
-        -- puntos de mineral en el suelo: negros sobre el rojo
-        local oscuro = {0,0,0}
-        local claro  = {0,0,0}
-        local puntos={{4,11},{7,12},{10,11},{5,9},{9,9},{12,12},{7,7}}
-        for i,p in ipairs(puntos) do
-            local h=hash2(tx*7+i*5,ty*13+i)
-            if h>0.18 then
-                local c=(i%2==0) and claro or oscuro
-                love.graphics.setColor(c[1],c[2],c[3],1)
-                love.graphics.rectangle("fill",px+p[1],py+p[2],h>0.6 and 2 or 1,1)
-            end
-        end
-        love.graphics.setColor(claro[1],claro[2],claro[3],1)
-        love.graphics.rectangle("fill",px+7,py+10,2,1)
-    elseif tipo==T_CRATER then
-        love.graphics.setColor(0,0,0,1); love.graphics.circle("fill",px+8,py+8,5)
-        love.graphics.setColor(0.84,0,0,1); love.graphics.circle("fill",px+8,py+8,3)
+    if tipo==T_ROCA then
+        -- piedra: bloque macizo negro con motas rojas
+        love.graphics.setColor(0,0,0,1)
+        love.graphics.rectangle("fill",px+5,py+9,6,3)
+        love.graphics.rectangle("fill",px+6,py+8,4,1)
+        love.graphics.rectangle("fill",px+6,py+12,4,1)
+        love.graphics.rectangle("fill",px+4,py+10,1,1)
+        love.graphics.rectangle("fill",px+11,py+10,1,1)
+        love.graphics.setColor(1,0,0,1)
+        love.graphics.rectangle("fill",px+7,py+10,1,1)
+        love.graphics.rectangle("fill",px+9,py+11,1,1)
+    elseif tipo==T_VETA then
+        -- metal: tres cristales negros sobre una base
+        love.graphics.setColor(0,0,0,1)
+        love.graphics.rectangle("fill",px+4,py+9,2,4)
+        love.graphics.rectangle("fill",px+7,py+7,2,6)
+        love.graphics.rectangle("fill",px+10,py+9,2,4)
+        love.graphics.rectangle("fill",px+4,py+12,8,1)
+        love.graphics.setColor(1,0,0,1)
+        love.graphics.rectangle("fill",px+7,py+9,1,1)
+        love.graphics.rectangle("fill",px+10,py+10,1,1)
     elseif enPlaza(tx,ty) then
         love.graphics.setColor(0,0,0,0.22); love.graphics.rectangle("fill",px,py,T,T)
     end
@@ -244,12 +247,6 @@ local function construirMapa()
     for ty=1,FILAS do grid[ty]={}; for tx=1,COLS do grid[ty][tx]=T_SUELO end end
     -- oquedad a la derecha
     for ty=CUEVA_Y0,CUEVA_Y1 do gridSet(COLS-1,ty,T_CUEVA) end
-    -- cráteres decorativos
-    for ty=0,FILAS-1 do for tx=0,COLS-1 do
-        if gridGet(tx,ty)==T_SUELO and not enPlaza(tx,ty) and tx<COLS-2 then
-            if hash2(tx*3,ty*7)>0.965 then gridSet(tx,ty,T_CRATER) end
-        end
-    end end
     -- rocas (piedra) y vetas (metal)
     for ty=0,FILAS-1 do for tx=0,COLS-1 do
         if gridGet(tx,ty)==T_SUELO and not enPlaza(tx,ty) and tx<COLS-2
@@ -1059,6 +1056,18 @@ end
 
 -- BICOLOR paso 2: colono en silueta negra con visor rojo,
 -- cuadrados de seleccion en negro.
+-- medidor bicolor: marco negro, interior rojo del suelo,
+-- y el relleno negro se retira conforme baja el valor
+local function medidor(x,y,frac)
+    love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",x-4,y,9,3)
+    love.graphics.setColor(1,0,0,1); love.graphics.rectangle("fill",x-3,y+1,7,1)
+    local w=math.floor(7*clamp(frac,0,1))
+    if frac>0 and w<1 then w=1 end
+    if w>0 then
+        love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",x-3,y+1,w,1)
+    end
+end
+
 local function dibujarAstronauta(a)
     local x,y=math.floor(a.x),math.floor(a.y)
     local paso=math.floor(a.anim*4)%2
@@ -1076,16 +1085,8 @@ local function dibujarAstronauta(a)
     if a.flash>0 then
         love.graphics.setColor(1,0,0,0.6); love.graphics.rectangle("fill",x-2,y-4,5,8)
     end
-    if a.o2<a.o2Max then
-        love.graphics.setColor(0,0,0,0.6); love.graphics.rectangle("fill",x-4,y-8,9,2)
-        love.graphics.setColor(0.3,0.8,1,1)
-        love.graphics.rectangle("fill",x-3,y-7,math.floor(7*a.o2/a.o2Max),1)
-    end
-    if a.vida<a.vidaMax then
-        love.graphics.setColor(0,0,0,0.6); love.graphics.rectangle("fill",x-4,y-11,9,2)
-        love.graphics.setColor(0.9,0.3,0.25,1)
-        love.graphics.rectangle("fill",x-3,y-10,math.floor(7*a.vida/a.vidaMax),1)
-    end
+    if a.o2<a.o2Max then medidor(x,y-9,a.o2/a.o2Max) end
+    if a.vida<a.vidaMax then medidor(x,y-12,a.vida/a.vidaMax) end
     if a.carga.piedra>0 then
         love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",x-2,y-6,2,1)
     elseif a.carga.metal>0 then
