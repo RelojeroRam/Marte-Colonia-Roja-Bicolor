@@ -1213,23 +1213,79 @@ local function dibujarMundo()
     end
 end
 
+-- letrero en blanco y negro: fondo negro, borde y letra blancos
+local function letrero(lineas)
+    local w=0
+    for _,t in ipairs(lineas) do w=math.max(w,fp.ancho(t,1)) end
+    w=w+8
+    local h=#lineas*7+5
+    love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",4,20,w,h)
+    love.graphics.setColor(1,1,1,1); love.graphics.rectangle("line",4.5,20.5,w-1,h-1)
+    for i,t in ipairs(lineas) do fp.print(t,8,20+i*7-4,1,1,1,1) end
+end
+
 local function dibujarTooltip()
-    local objetivo=selAstro
-    if not objetivo then
-        for _,a in ipairs(astronautas) do
-            if not a.dentro and dist(raton.x,raton.y,a.x,a.y)<8 then objetivo=a break end
+    -- colono seleccionado o bajo el raton
+    local a=selAstro
+    if not a then
+        for _,c in ipairs(astronautas) do
+            if not c.dentro and dist(raton.x,raton.y,c.x,c.y)<8 then a=c break end
         end
     end
-    if not objetivo then return end
-    local a=objetivo
-    -- letrero en blanco y negro: fondo negro, letra blanca
-    love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",4,20,150,40)
-    love.graphics.setColor(1,1,1,1); love.graphics.rectangle("line",4.5,20.5,149,39)
-    fp.print(a.nombre,8,23,1,1,1,1)
-    fp.print(rasgosDe(a),8,30,1,1,1,1)
-    fp.print("O2 "..math.floor(a.o2).."  SUENO "..math.floor(a.sueno),8,37,1,1,1,1)
-    fp.print("SATISF "..math.floor(a.satisfaccion).."  VALOR "..math.floor(a.valentia*100).."%",8,44,1,1,1,1)
-    fp.print("AHORA: "..estadoTexto(a),8,51,1,1,1,1)
+    if a then
+        letrero({a.nombre, rasgosDe(a),
+            "O2 "..math.floor(a.o2).."  SUENO "..math.floor(a.sueno),
+            "SATISF "..math.floor(a.satisfaccion).."  VALOR "..math.floor(a.valentia*100).."%",
+            "AHORA: "..estadoTexto(a)})
+        return
+    end
+    -- enemigo bajo el raton
+    for _,e in ipairs(alienigenas) do
+        if not e.muerto and dist(raton.x,raton.y,e.x,e.y)<10 then
+            letrero({e.tipo:upper(),
+                "VIDA "..math.ceil(e.vida).."/"..DEF_ALIENS[e.tipo].vida.."  DANO "..DEF_ALIENS[e.tipo].danno,
+                objetivo==e and "OBJETIVO MARCADO" or "CLICK: MARCAR OBJETIVO"})
+            return
+        end
+    end
+    -- nave
+    if raton.x>=6 and raton.x<=46 and raton.y>=MAPA_OY+82 and raton.y<=MAPA_OY+130 then
+        local dentro=0
+        for _,c in ipairs(astronautas) do if c.dentro then dentro=dentro+1 end end
+        letrero({"NAVE NIVEL "..base.nivel,
+            "VIDA "..math.ceil(base.vida).."/"..base.vidaMax.."  O2 "..math.floor(almacen.oxigeno),
+            "PIEDRA "..math.floor(almacen.piedra).."  METAL "..math.floor(almacen.metal),
+            "SEMILLAS "..math.floor(almacen.semillas).."  RACIONES "..math.floor(almacen.raciones),
+            "COLONOS DENTRO "..dentro.."/"..#astronautas})
+        return
+    end
+    -- elemento del mapa bajo el raton
+    if raton.y<MAPA_OY or raton.y>=MAPA_OY+FILAS*T then return end
+    local tx,ty=math.floor(raton.x/T),math.floor((raton.y-MAPA_OY)/T)
+    if tx<0 or tx>=COLS or ty<0 or ty>=FILAS then return end
+    local ed=edificiosEnTile[ty+1] and edificiosEnTile[ty+1][tx+1]
+    if ed and ed.tipo=="invernadero" then
+        local total,crecidas=0,0
+        for i=1,4 do local sl=ed.slots[i] if sl then total=total+1 if sl.etapa==2 then crecidas=crecidas+1 end end end
+        letrero({"INVERNADERO",
+            "PLANTAS "..total.."/4  CRECIDAS "..crecidas,
+            crecidas>0 and "CLICK: COSECHAR" or "CRECIENDO"})
+        return
+    elseif ed then
+        letrero({"PANEL SOLAR","ENERGIA +3",
+            "TOTAL +"..(#paneles*3).."/-"..(2+2*#invernaderos)})
+        return
+    end
+    local g=gridGet(tx,ty)
+    if g==T_ROCA or g==T_VETA then
+        local estado="CLICK: MARCAR"
+        for _,m in ipairs(marcas) do
+            if m.tx==tx and m.ty==ty then estado=m.dueno and "EN CAMINO" or "MARCA PUESTA" end
+        end
+        letrero({g==T_ROCA and "PIEDRA" or "VETA DE METAL", estado})
+    elseif g==T_CUEVA then
+        letrero({"OQUEDAD","DE AQUI SALEN LOS BICHOS"})
+    end
 end
 
 local function dibujarTormenta()
