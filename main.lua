@@ -80,14 +80,16 @@ local function clamp(v,a,b) if v<a then return a elseif v>b then return b else r
 local function dist(x1,y1,x2,y2) local dx,dy=x2-x1,y2-y1 return math.sqrt(dx*dx+dy*dy) end
 local function hash2(x,y) local n=math.sin(x*127.1+y*311.7)*43758.5453 return n-math.floor(n) end
 
-local function barra(x,y,w,h,frac,r,g,b)
+-- barra bicolor: marco negro, interior rojo, el negro se retira
+local function barra(x,y,w,h,frac)
     frac=clamp(frac,0,1)
-    love.graphics.setColor(0,0,0,0.6); love.graphics.rectangle("fill",x-1,y-1,w+2,h+2)
-    love.graphics.setColor(0.25,0.25,0.3,1); love.graphics.rectangle("fill",x,y,w,h)
-    if not r then
-        if frac>0.5 then r,g,b=0.4,0.9,0.4 elseif frac>0.25 then r,g,b=0.95,0.8,0.3 else r,g,b=0.95,0.3,0.25 end
+    love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",x-1,y-1,w+2,h+2)
+    love.graphics.setColor(1,0,0,1); love.graphics.rectangle("fill",x,y,w,h)
+    local fw=math.floor(w*frac)
+    if frac>0 and fw<1 then fw=1 end
+    if fw>0 then
+        love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",x,y,fw,h)
     end
-    love.graphics.setColor(r,g,b,1); love.graphics.rectangle("fill",x,y,math.floor(w*frac),h)
 end
 
 local function addParticula(x,y,vx,vy,vida,color,tam)
@@ -994,51 +996,53 @@ avisoMarcas = false
 end
 
 -- ================= SPRITES =================
+-- BICOLOR paso 4: nave y edificios en silueta negra con detalles rojos
 local function dibujarModulo()
     local x,y=PUERTA.x-24, MAPA_OY+5*T
-    love.graphics.setColor(0.55,0.55,0.6,1); love.graphics.rectangle("fill",x+8,y+16,32,28)
-    love.graphics.setColor(0.45,0.45,0.5,1); love.graphics.rectangle("fill",x+8,y+36,32,8)
-    love.graphics.setColor(0.65,0.65,0.7,1); love.graphics.rectangle("fill",x+10,y+18,28,4)
-    love.graphics.setColor(0.4,0.4,0.45,1)
+    love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",x+8,y+16,32,28)
     love.graphics.rectangle("fill",x+4,y+40,6,6); love.graphics.rectangle("fill",x+38,y+40,6,6)
-    love.graphics.setColor(0.5,0.7,0.85,0.8); love.graphics.circle("fill",x+24,y+16,10)
-    love.graphics.setColor(0.7,0.85,0.95,0.6); love.graphics.circle("fill",x+21,y+13,4)
-    -- puerta: abierta si hay movimiento dentro/fuera
+    love.graphics.setColor(1,0,0,1); love.graphics.rectangle("fill",x+10,y+18,28,1)
+    love.graphics.rectangle("fill",x+8,y+36,32,1)
+    love.graphics.setColor(0,0,0,1); love.graphics.circle("fill",x+24,y+16,10)
+    love.graphics.setColor(1,0,0,1); love.graphics.circle("fill",x+21,y+13,2)
+    love.graphics.rectangle("fill",x+15,y+16,18,1)
+    -- puerta: roja si hay movimiento dentro/fuera, marco rojo si cerrada
     if doorT>0 then
-        love.graphics.setColor(0.05,0.05,0.08,1); love.graphics.rectangle("fill",x+20,y+30,8,14)
-        love.graphics.setColor(0.9,0.8,0.5,0.5); love.graphics.rectangle("fill",x+20,y+30,8,1)
+        love.graphics.setColor(1,0,0,1); love.graphics.rectangle("fill",x+20,y+30,8,14)
     else
-        love.graphics.setColor(0.2,0.2,0.25,1); love.graphics.rectangle("fill",x+20,y+30,8,14)
-        love.graphics.setColor(0.35,0.35,0.4,1); love.graphics.rectangle("fill",x+23,y+30,2,14)
+        love.graphics.setColor(1,0,0,1); love.graphics.rectangle("line",x+20.5,y+30.5,7,13)
+        love.graphics.rectangle("fill",x+23,y+30,1,14)
     end
     for i=1,base.nivel-1 do
-        love.graphics.setColor(0.6,0.6,0.65,1)
+        love.graphics.setColor(0,0,0,1)
         love.graphics.rectangle("fill",x+8-i*6,y+20,5,20)
+        love.graphics.setColor(1,0,0,1)
+        love.graphics.rectangle("fill",x+8-i*6,y+22,5,1)
     end
-    love.graphics.setColor(0.7,0.7,0.75,1); love.graphics.rectangle("fill",x+24,y+2,1,8)
+    love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",x+24,y+2,1,8)
     local ond=math.floor(tiempoUI*4)%2
-    love.graphics.setColor(1,0.3,0.2,1); love.graphics.rectangle("fill",x+25,y+2+ond,3,2)
+    love.graphics.setColor(1,0,0,1); love.graphics.rectangle("fill",x+25,y+2+ond,3,2)
     if base.vida<base.vidaMax then barra(x+4,y-6,40,3,base.vida/base.vidaMax) end
 end
 
 local function dibujarInvernadero(iv)
     local px,py=iv.tx*T,MAPA_OY+iv.ty*T
-    love.graphics.setColor(0.5,0.55,0.6,1); love.graphics.rectangle("fill",px+1,py+5,14,10)
-    love.graphics.setColor(0.55,0.8,0.85,0.35); love.graphics.rectangle("fill",px+2,py+6,12,8)
-    love.graphics.setColor(0.7,0.9,0.95,0.5); love.graphics.rectangle("fill",px+2,py+2,12,4)
+    love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",px+1,py+2,14,13)
+    love.graphics.setColor(1,0,0,1); love.graphics.rectangle("fill",px+2,py+6,12,8)
+    love.graphics.rectangle("fill",px+2,py+3,12,2)
     local pos={{4,8},{9,8},{4,12},{9,12}}
     for i=1,4 do
         local s=iv.slots[i]
         if s then
             local sx,sy=px+pos[i][1],py+pos[i][2]-3
             if s.etapa==0 then
-                love.graphics.setColor(0.4,0.8,0.4,1); love.graphics.rectangle("fill",sx+1,sy+2,1,1)
+                love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",sx+1,sy+2,1,1)
             elseif s.etapa==1 then
-                love.graphics.setColor(0.35,0.7,0.35,1); love.graphics.rectangle("fill",sx+1,sy,1,3)
+                love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",sx+1,sy,1,3)
                 love.graphics.rectangle("fill",sx,sy+1,1,1); love.graphics.rectangle("fill",sx+2,sy+1,1,1)
             else
-                love.graphics.setColor(0.3,0.75,0.3,1); love.graphics.rectangle("fill",sx,sy-1,3,4)
-                love.graphics.setColor(0.5,0.9,0.45,1); love.graphics.rectangle("fill",sx+1,sy-2,1,2)
+                love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",sx,sy-1,3,4)
+                love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",sx+1,sy-2,1,2)
             end
         end
     end
@@ -1046,12 +1050,13 @@ end
 
 local function dibujarPanel(p)
     local px,py=p.tx*T,MAPA_OY+p.ty*T
-    love.graphics.setColor(0.3,0.3,0.35,1); love.graphics.rectangle("fill",px+6,py+9,4,5)
-    love.graphics.setColor(0.2,0.3,0.5,1); love.graphics.rectangle("fill",px+2,py+3,12,6)
-    love.graphics.setColor(0.4,0.55,0.8,1)
-    for i=0,3 do love.graphics.rectangle("fill",px+3+i*3,py+4,2,4) end
+    love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",px+6,py+9,4,5)
+    love.graphics.rectangle("fill",px+2,py+3,12,6)
+    love.graphics.setColor(1,0,0,1)
+    for i=0,2 do love.graphics.rectangle("fill",px+5+i*3,py+3,1,6) end
+    love.graphics.rectangle("fill",px+2,py+6,12,1)
     local b=math.floor(tiempoUI*2)%4
-    love.graphics.setColor(0.8,0.9,1,0.7); love.graphics.rectangle("fill",px+3+b*3,py+4,1,4)
+    love.graphics.rectangle("fill",px+3+b*3,py+4,1,4)
 end
 
 -- BICOLOR paso 2: colono en silueta negra con visor rojo,
@@ -1253,7 +1258,7 @@ local function dibujarHUD()
     love.graphics.setColor(0.95,0.85,0.5,1); love.graphics.rectangle("fill",102,4,4,4)
     fp.print(math.floor(almacen.metal),109,3,1,0.95,0.85,0.5)
     -- semillas
-    love.graphics.setColor(0.4,0.8,0.4,1); love.graphics.rectangle("fill",138,5,2,2)
+    love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",138,5,2,2)
     fp.print(math.floor(almacen.semillas),143,3,1,0.5,0.85,0.5)
     -- raciones
     love.graphics.setColor(0.9,0.6,0.3,1); love.graphics.rectangle("fill",166,4,4,4)
