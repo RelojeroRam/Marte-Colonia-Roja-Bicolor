@@ -219,26 +219,24 @@ local function dibujarTileBase(px,py,tipo,tx,ty)
         love.graphics.rectangle("fill",px+math.floor(h*13),py+math.floor(h2*13),2,1)
     end
     if tipo==T_ROCA then
-        -- piedra: bloque macizo negro con motas rojas
+        -- piedra: pixeles negros de distintos tamanos
         love.graphics.setColor(0,0,0,1)
-        love.graphics.rectangle("fill",px+5,py+9,6,3)
-        love.graphics.rectangle("fill",px+6,py+8,4,1)
-        love.graphics.rectangle("fill",px+6,py+12,4,1)
-        love.graphics.rectangle("fill",px+4,py+10,1,1)
-        love.graphics.rectangle("fill",px+11,py+10,1,1)
-        love.graphics.setColor(1,0,0,1)
-        love.graphics.rectangle("fill",px+7,py+10,1,1)
-        love.graphics.rectangle("fill",px+9,py+11,1,1)
+        local dx=math.floor(hash2(tx*3,ty*7)*3)
+        love.graphics.rectangle("fill",px+4+dx,py+10,3,2)
+        love.graphics.rectangle("fill",px+9-dx,py+8,2,2)
+        love.graphics.rectangle("fill",px+11,py+12,2,1)
+        love.graphics.rectangle("fill",px+3,py+13,1,1)
+        love.graphics.rectangle("fill",px+8,py+13,1,1)
     elseif tipo==T_VETA then
-        -- metal: tres cristales negros sobre una base
+        -- metal: rombos negros de distintos tamanos
         love.graphics.setColor(0,0,0,1)
-        love.graphics.rectangle("fill",px+4,py+9,2,4)
-        love.graphics.rectangle("fill",px+7,py+7,2,6)
-        love.graphics.rectangle("fill",px+10,py+9,2,4)
-        love.graphics.rectangle("fill",px+4,py+12,8,1)
-        love.graphics.setColor(1,0,0,1)
-        love.graphics.rectangle("fill",px+7,py+9,1,1)
-        love.graphics.rectangle("fill",px+10,py+10,1,1)
+        local rombos={{8,10,3},{4,6,2},{12,13,1}}
+        for _,r in ipairs(rombos) do
+            for dy=-r[3],r[3] do
+                local w=(r[3]-math.abs(dy))*2+1
+                love.graphics.rectangle("fill",px+r[1]-math.floor(w/2),py+r[2]+dy,w,1)
+            end
+        end
     elseif enPlaza(tx,ty) then
         love.graphics.setColor(0,0,0,0.22); love.graphics.rectangle("fill",px,py,T,T)
     end
@@ -1195,7 +1193,6 @@ local function dibujarMundo()
     if objetivo then
         love.graphics.setColor(0,0,0,1)
         love.graphics.rectangle("line",objetivo.x-8.5,objetivo.y-8.5,17,17)
-        love.graphics.rectangle("line",objetivo.x-10.5,objetivo.y-10.5,21,21)
     end
     dibujarModulo()
     for _,iv in ipairs(invernaderos) do dibujarInvernadero(iv) end
@@ -1377,23 +1374,23 @@ local function dibujarBarra()
 end
 
 local function dibujarMenu()
-    -- presentacion minimalista: la tormenta y los titulos en blanco
-    love.graphics.setColor(0.45,0.24,0.13,1); love.graphics.rectangle("fill",0,0,320,240)
+    -- presentacion: fondo rojo del juego, tormenta de puntos negros,
+    -- titulos en negro
+    love.graphics.setColor(1,0,0,1); love.graphics.rectangle("fill",0,0,320,240)
+    love.graphics.setColor(0,0,0,1)
     for i=1,90 do
         local h=hash2(i,7); local h2=hash2(i,13)
         local x=(h*360+tiempoUI*(120+h*140))%360-20
         local y=h2*240
-        love.graphics.setColor(0.95,0.72,0.45,0.18+h*0.35)
         love.graphics.rectangle("fill",x,y,3+h*8,1)
     end
-    love.graphics.setColor(0.85,0.55,0.30,0.16); love.graphics.rectangle("fill",0,0,320,240)
-    fp.centrado(TITULO,160,70,2,1,1,1)
-    fp.centrado("SUPERVIVENCIA LENTA EN EL PLANETA ROJO",160,96,1,1,1,1)
+    fp.centrado(TITULO,160,70,2,0,0,0)
+    fp.centrado("SUPERVIVENCIA LENTA EN EL PLANETA ROJO",160,96,1,0,0,0)
     if ranking.record>0 then
-        fp.centrado("RECORD: "..ranking.record.." SOLES",160,120,1,1,0.9,0.6)
+        fp.centrado("RECORD: "..ranking.record.." SOLES",160,120,1,0,0,0)
     end
     if math.floor(tiempoUI*2)%2==0 then
-        fp.centrado("PULSA UNA TECLA",160,170,1,1,1,1)
+        fp.centrado("PULSA ESPACIO",160,170,1,0,0,0)
     end
 end
 
@@ -1467,7 +1464,7 @@ function love.keypressed(k)
     if k=="f11" or k=="f" then video.toggleFullscreen() return end
     if pausa.keypressed(k) then return end
     if estado==MODO_MENU then
-        if k=="return" or k=="kpenter" then nuevoJuego() end
+        if k=="space" then nuevoJuego() end
     elseif estado==MODO_JUGAR then
         if k=="space" then velocidadJuego=(velocidadJuego==1) and 2 or 1
         elseif k=="1" or k=="2" then
@@ -1490,7 +1487,7 @@ function love.mousepressed(x,y,b)
     if pausa.estaEnPausa() then return end
     local mx,my=raton.x,raton.y
     if b==1 then
-        if estado==MODO_MENU then nuevoJuego() return end
+        if estado==MODO_MENU then return end
         if estado==MODO_FIN then nuevoJuego() return end
         if estado~=MODO_JUGAR then return end
         local yBarra=240-BARRA_ALTO
