@@ -15,9 +15,8 @@ local ranking = require "ranking"
 -- ================= CONSTANTES =================
 local T = 16
 local COLS, FILAS = 20, 13
-local MAPA_OY = 16
-local HUD_ALTO = 16
-local BARRA_ALTO = 16
+local MAPA_OY = 0
+local BARRA_ALTO = 32
 
 local MODO_MENU, MODO_JUGAR, MODO_FIN = 1, 2, 4
 local T_SUELO, T_ROCA, T_VETA, T_CRATER, T_CUEVA = 1, 2, 3, 4, 5
@@ -30,7 +29,7 @@ local DIRS = { {1,0}, {-1,0}, {0,1}, {0,-1} }
 
 -- ritmo lento global
 local RITMO = 0.6
-local MARCAS_MAX = 5
+local MARCAS_MAX = 1   -- una sola marca: la ultima eleccion
 -- ================= ESTADO =================
 local estado = MODO_MENU
 local motivoFin = "base"
@@ -210,35 +209,30 @@ local function dibujarTileBase(px,py,tipo,tx,ty)
         end
         return
     end
-    -- suelo marciano: rojo ZX
+    -- suelo marciano: rojo ZX liso, sin textura
     love.graphics.setColor(1,0,0,1); love.graphics.rectangle("fill",px,py,T,T)
-    for i=1,3 do
-        local h=hash2(tx*13+i,ty*7+i*3); local h2=hash2(tx*5+i*11,ty*17+i)
-        if h>0.5 then love.graphics.setColor(0.84,0,0,1)
-        else love.graphics.setColor(0,0,0,1) end
-        love.graphics.rectangle("fill",px+math.floor(h*13),py+math.floor(h2*13),2,1)
-    end
     if tipo==T_ROCA then
         -- piedra: pixeles negros de distintos tamanos
         love.graphics.setColor(0,0,0,1)
         local dx=math.floor(hash2(tx*3,ty*7)*3)
-        love.graphics.rectangle("fill",px+4+dx,py+10,3,2)
-        love.graphics.rectangle("fill",px+9-dx,py+8,2,2)
-        love.graphics.rectangle("fill",px+11,py+12,2,1)
-        love.graphics.rectangle("fill",px+3,py+13,1,1)
-        love.graphics.rectangle("fill",px+8,py+13,1,1)
+        love.graphics.rectangle("fill",px+3+dx,py+9,3,2)
+        love.graphics.rectangle("fill",px+9-dx,py+7,2,2)
+        love.graphics.rectangle("fill",px+11,py+11,2,1)
+        love.graphics.rectangle("fill",px+2,py+12,2,1)
+        love.graphics.rectangle("fill",px+7,py+12,1,1)
+        love.graphics.rectangle("fill",px+5,py+5,1,1)
+        love.graphics.rectangle("fill",px+12,py+5,1,1)
+        love.graphics.rectangle("fill",px+8,py+14,2,1)
     elseif tipo==T_VETA then
         -- metal: rombos negros de distintos tamanos
         love.graphics.setColor(0,0,0,1)
-        local rombos={{8,10,3},{4,6,2},{12,13,1}}
+        local rombos={{8,9,3},{3,5,2},{13,6,2},{4,13,1},{12,13,1}}
         for _,r in ipairs(rombos) do
             for dy=-r[3],r[3] do
                 local w=(r[3]-math.abs(dy))*2+1
                 love.graphics.rectangle("fill",px+r[1]-math.floor(w/2),py+r[2]+dy,w,1)
             end
         end
-    elseif enPlaza(tx,ty) then
-        love.graphics.setColor(0,0,0,0.22); love.graphics.rectangle("fill",px,py,T,T)
     end
 end
 
@@ -429,10 +423,7 @@ local function alternarMarca(tx,ty)
     if i then
         quitarMarca(i); play("construir",0.25)
     else
-        if #marcas>=MARCAS_MAX then
-            flotanteCentro("MAXIMO "..MARCAS_MAX.." MARCAS",{1,0.5,0.3})
-            play("error",0.4); return
-        end
+        for j=#marcas,1,-1 do quitarMarca(j) end
         marcas[#marcas+1]={tx=tx,ty=ty,dueno=nil}
         play("construir",0.35)
     end
@@ -888,7 +879,7 @@ local function updateMundo(dt)
     limpiarMarcas()
     if #marcas==0 and not avisoMarcas and tiempo>8 then
         avisoMarcas=true
-        flotanteCentro("MARCA ROCAS O VETAS CON CLICK",{1,0.9,0.4})
+        flotanteCentro("MARCA UNA ROCA O VETA CON CLICK",{0,0,0})
     elseif #marcas>0 then avisoMarcas=false end
 
     -- soporte vital de la base
@@ -1095,11 +1086,6 @@ local function dibujarAstronauta(a)
     elseif a.carga.metal>0 then
         love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",x-2,y-6,2,1)
     end
-    if selAstro==a then
-        love.graphics.setColor(0,0,0,1)
-        love.graphics.rectangle("fill",x-4,y+5,2,1); love.graphics.rectangle("fill",x+3,y+5,2,1)
-        love.graphics.rectangle("fill",x-4,y-15,2,1); love.graphics.rectangle("fill",x+3,y-15,2,1)
-    end
 end
 
 -- insectoide: gateo trípode, antenas y balanceo
@@ -1170,19 +1156,10 @@ end
 -- ================= ESCENAS =================
 local function dibujarMundo()
     love.graphics.setColor(1,1,1,1); love.graphics.draw(canvasMapa,0,MAPA_OY)
-    -- marcas de trabajo: cuadrado sobre el item seleccionado
+    -- marca de trabajo: un solo cuadrado, la ultima eleccion
     for _,m in ipairs(marcas) do
         love.graphics.setColor(0,0,0,1)
-        local mx,my=m.tx*T,MAPA_OY+m.ty*T
-        if m.dueno then
-            -- en camino: solo las esquinas
-            love.graphics.rectangle("fill",mx,my,4,1); love.graphics.rectangle("fill",mx,my,1,4)
-            love.graphics.rectangle("fill",mx+T-4,my,4,1); love.graphics.rectangle("fill",mx+T-1,my,1,4)
-            love.graphics.rectangle("fill",mx,my+T-1,4,1); love.graphics.rectangle("fill",mx,my+T-4,1,4)
-            love.graphics.rectangle("fill",mx+T-4,my+T-1,4,1); love.graphics.rectangle("fill",mx+T-1,my+T-4,1,4)
-        else
-            love.graphics.rectangle("line",mx+0.5,my+0.5,T-1,T-1)
-        end
+        love.graphics.rectangle("line",m.tx*T+0.5,MAPA_OY+m.ty*T+0.5,T-1,T-1)
     end
     love.graphics.push()
     if shake>0 then love.graphics.translate(math.random(-1,1),math.random(-1,1)) end
@@ -1206,7 +1183,7 @@ local function dibujarMundo()
     end
     love.graphics.pop()
     for _,f in ipairs(flotantes) do
-        fp.centrado(f.txt,math.floor(f.x),math.floor(f.y),1,f.color[1],f.color[2],f.color[3])
+        fp.centrado(f.txt,math.floor(f.x),math.floor(f.y),1,0,0,0)
     end
 end
 
@@ -1216,8 +1193,8 @@ local function letrero(lineas)
     for _,t in ipairs(lineas) do w=math.max(w,fp.ancho(t,1)) end
     w=w+8
     local h=#lineas*7+5
-    love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",4,20,w,h)
-    for i,t in ipairs(lineas) do fp.print(t,8,20+i*7-4,1,1,1,1) end
+    love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",4,4,w,h)
+    for i,t in ipairs(lineas) do fp.print(t,8,4+i*7-4,1,1,1,1) end
 end
 
 local function dibujarTooltip()
@@ -1287,90 +1264,50 @@ end
 local function dibujarTormenta()
     if not tormenta.activa then return end
     local fuerza=math.min(1,tormenta.t/3,(tormenta.dur-tormenta.t)/2)
-    love.graphics.setColor(0.85,0.55,0.30,0.28*fuerza)
-    love.graphics.rectangle("fill",0,MAPA_OY,320,FILAS*T)
+    love.graphics.setColor(0,0,0,1)
     for i=1,70 do
         local h=hash2(i,7); local h2=hash2(i,13)
         local x=(h*360+tiempoUI*(140+h*120))%360-20
         local y=MAPA_OY+h2*(FILAS*T)
-        love.graphics.setColor(0.95,0.72,0.45,(0.25+h*0.4)*fuerza)
+        love.graphics.setColor(0,0,0,fuerza)
         love.graphics.rectangle("fill",x,y,3+h*7,1)
     end
 end
 
-local function dibujarHUD()
-    love.graphics.setColor(0.1,0.06,0.06,1); love.graphics.rectangle("fill",0,0,320,HUD_ALTO)
-    love.graphics.setColor(0.4,0.25,0.2,1); love.graphics.rectangle("fill",0,HUD_ALTO-1,320,1)
-    -- O2
-    love.graphics.setColor(0.3,0.7,1,1); love.graphics.circle("fill",7,6,3)
-    fp.print("O2 "..math.floor(almacen.oxigeno),13,3,1,0.5,0.85,1)
-    -- piedra
-    love.graphics.setColor(0.62,0.58,0.55,1); love.graphics.rectangle("fill",62,4,5,4)
-    fp.print(math.floor(almacen.piedra),70,3,1,0.8,0.78,0.75)
-    -- metal
-    love.graphics.setColor(0.95,0.85,0.5,1); love.graphics.rectangle("fill",102,4,4,4)
-    fp.print(math.floor(almacen.metal),109,3,1,0.95,0.85,0.5)
-    -- semillas
-    love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",138,5,2,2)
-    fp.print(math.floor(almacen.semillas),143,3,1,0.5,0.85,0.5)
-    -- raciones
-    love.graphics.setColor(0.9,0.6,0.3,1); love.graphics.rectangle("fill",166,4,4,4)
-    fp.print(math.floor(almacen.raciones),173,3,1,0.9,0.65,0.4)
-    -- población y dentro
-    local dentro=0
-    for _,a in ipairs(astronautas) do if a.dentro then dentro=dentro+1 end end
-    love.graphics.setColor(0.9,0.9,0.95,1); love.graphics.rectangle("fill",206,3,3,3)
-    fp.print(#astronautas.."/5 D:"..dentro,212,3,1,0.8,0.85,1)
-    fp.print("SOL "..math.floor(tiempo/120),268,3,1,0.95,0.9,0.55)
-    -- energía y plantas
-    local prod=#paneles*3; local cons=2+2*#invernaderos
-    local cr,cg,cb=0.4,0.9,0.4
-    if energiaF<1 then cr,cg,cb=1,0.4,0.3 end
-    fp.print("ENERGIA +"..prod.."/-"..cons,4,10,1,cr,cg,cb)
-    love.graphics.setColor(0.35,0.35,0.4,1); love.graphics.rectangle("fill",120,11,40,3)
-    love.graphics.setColor(0.5,0.9,0.5,1); love.graphics.rectangle("fill",120,11,math.floor(40*base.vida/base.vidaMax),3)
-    love.graphics.setColor(0.35,0.35,0.4,1); love.graphics.rectangle("fill",168,11,40,3)
-    love.graphics.setColor(0.4,0.8,1,1); love.graphics.rectangle("fill",168,11,math.floor(40*math.min(1,almacen.oxigeno/CAP_O2)),3)
-    fp.print("NAVE",96,10,1,0.8,0.85,0.9)
-    local crecidas, total=0,0
-    for _,iv in ipairs(invernaderos) do
-        for i=1,4 do local s=iv.slots[i] if s then total=total+1 if s.etapa==2 then crecidas=crecidas+1 end end end
-    end
-    fp.print("PLANTAS "..crecidas.."/"..total,110,10,1,0.5,0.85,0.5)
-    if velocidadJuego>1 then fp.print("X2",200,10,1,0.5,1,0.5) end
-    fp.print("P:PAUSA",270,10,1,0.55,0.55,0.6)
-end
-
 local function dibujarBarra()
     local y=240-BARRA_ALTO
-    love.graphics.setColor(0.1,0.06,0.06,1); love.graphics.rectangle("fill",0,y,320,BARRA_ALTO)
-    love.graphics.setColor(0.4,0.25,0.2,1); love.graphics.rectangle("fill",0,y,320,1)
+    love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",0,y,320,BARRA_ALTO)
+    -- datos imprescindibles
+    local prod=#paneles*3; local cons=2+2*#invernaderos
+    local dentro=0
+    for _,a in ipairs(astronautas) do if a.dentro then dentro=dentro+1 end end
+    fp.print("O2 "..math.floor(almacen.oxigeno).."  PIEDRA "..math.floor(almacen.piedra)
+        .."  METAL "..math.floor(almacen.metal).."  SEM "..math.floor(almacen.semillas)
+        .."  RAC "..math.floor(almacen.raciones),4,y+3,1,1,1,1)
+    fp.print("ENERGIA +"..prod.."/-"..cons.."  COLONOS "..#astronautas.."/5 D:"..dentro
+        .."  SOL "..math.floor(tiempo/120)..(velocidadJuego>1 and "  X2" or "")
+        .."  P:PAUSA",4,y+10,1,1,1,1)
+    -- botones de construir
     for i,key in ipairs(ORDEN_EDIF) do
         local def=DEF_EDIFICIOS[key]; local x=3+(i-1)*52
         local sel=modoConstruccion==key
-        love.graphics.setColor(sel and 0.35 or 0.15,sel and 0.25 or 0.12,sel and 0.2 or 0.15,1)
-        love.graphics.rectangle("fill",x,y+2,50,12)
-        love.graphics.setColor(sel and 1 or 0.45,sel and 0.85 or 0.45,sel and 0.35 or 0.55,1)
-        love.graphics.rectangle("line",x,y+2,50,12)
-        fp.print(def.tecla,x+2,y+3,1,1,1,1)
-        fp.print(def.piedra,x+8,y+3,1,0.8,0.78,0.75)
-        fp.print(def.metal,x+20,y+3,1,0.95,0.85,0.5)
-        fp.print(def.nombre:sub(1,8),x+2,y+9,1,0.6,0.65,0.7)
+        if sel then love.graphics.setColor(1,1,1,1) else love.graphics.setColor(0,0,0,1) end
+        love.graphics.rectangle("fill",x,y+18,50,12)
+        love.graphics.setColor(1,1,1,1); love.graphics.rectangle("line",x+0.5,y+18.5,49,11)
+        local tinta=sel and 0 or 1
+        fp.print(def.tecla.." "..def.piedra.."P "..def.metal.."M",x+2,y+19,1,tinta,tinta,tinta)
+        fp.print(def.nombre:sub(1,8),x+2,y+25,1,tinta,tinta,tinta)
     end
-    -- botón de ampliar (acción directa)
     local x=107
-    love.graphics.setColor(0.15,0.12,0.18,1); love.graphics.rectangle("fill",x,y+2,50,12)
-    love.graphics.setColor(0.55,0.45,0.8,1); love.graphics.rectangle("line",x,y+2,50,12)
-    fp.print("3",x+2,y+3,1,1,1,1)
-    fp.print(COSTE_AMPLIAR.piedra,x+8,y+3,1,0.8,0.78,0.75)
-    fp.print(COSTE_AMPLIAR.metal,x+20,y+3,1,0.95,0.85,0.5)
-    fp.print("AMPLIA N"..base.nivel,x+2,y+9,1,0.7,0.65,0.85)
-
+    love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",x,y+18,50,12)
+    love.graphics.setColor(1,1,1,1); love.graphics.rectangle("line",x+0.5,y+18.5,49,11)
+    fp.print("3 "..COSTE_AMPLIAR.piedra.."P "..COSTE_AMPLIAR.metal.."M",x+2,y+19,1,1,1,1)
+    fp.print("AMPLIA N"..base.nivel,x+2,y+25,1,1,1,1)
     local ayuda
     if modoConstruccion then ayuda="CLICK:CONSTRUIR ESC:CANCELAR"
     elseif selAstro then ayuda="SELECCION: "..selAstro.nombre
-    else ayuda="CLICK ASTRO: VER  DCHO:SOLTAR" end
-    fp.print(ayuda,180,y+6,1,0.72,0.75,0.82)
+    else ayuda="CLICK: MARCAR  DCHO: SOLTAR" end
+    fp.print(ayuda,166,y+21,1,1,1,1)
 end
 
 local function dibujarMenu()
@@ -1442,9 +1379,8 @@ function love.draw()
     else
         dibujarMundo()
         dibujarTormenta()
-        dibujarTooltip()
-        dibujarHUD()
         dibujarBarra()
+        dibujarTooltip()
         if estado==MODO_FIN then dibujarFin() end
     end
     pausa.drawOverlay(320,240)
@@ -1494,12 +1430,12 @@ function love.mousepressed(x,y,b)
         if my>=yBarra then
             for i,key in ipairs(ORDEN_EDIF) do
                 local bx=3+(i-1)*52
-                if mx>=bx and mx<=bx+50 and my>=yBarra+2 and my<=yBarra+14 then
+                if mx>=bx and mx<=bx+50 and my>=yBarra+18 and my<=yBarra+30 then
                     modoConstruccion=(modoConstruccion==key) and nil or key
                     play("construir",0.3); return
                 end
             end
-            if mx>=107 and mx<=157 and my>=yBarra+2 and my<=yBarra+14 then
+            if mx>=107 and mx<=157 and my>=yBarra+18 and my<=yBarra+30 then
                 intentarAmpliar(); return
             end
             return
