@@ -279,8 +279,10 @@ local function estadoTexto(a)
     if a.dentro then
         if a.motivo=="dormir" then return "DENTRO: DURMIENDO"
         elseif a.motivo=="comer" then return "DENTRO: COMIENDO"
+        elseif a.motivo=="curarse" then return "DENTRO: CURANDOSE"
         else return "DENTRO: REFUGIADO" end
     end
+    if a.estado=="volverHerido" then return "VOLVIENDO HERIDO" end
     if a.estado=="combatir" then return "COMBATIENDO" end
     if a.estado=="huir" then return "HUYENDO" end
     if a.tarea=="picarPiedra" then return "MINANDO PIEDRA" end
@@ -358,14 +360,14 @@ end
 
 local function entrarModulo(a,motivo)
     a.dentro=true; a.motivo=motivo; a.x=PUERTA.x; a.y=PUERTA.y
-    doorT=0.5
+    doorT=0.8
 end
 
 local function salirModulo(a)
     a.dentro=false; a.motivo=nil
     a.x=PUERTA.x+math.random(-6,6); a.y=PUERTA.y+math.random(-4,4)
     a.estado="tarea"; a.tarea="idle"
-    doorT=0.5
+    doorT=0.8
 end
 
 local function buscarNodo(a, quierePiedra)
@@ -491,6 +493,9 @@ local function actualizarDentro(a,dt)
         end
         a.vida=math.min(a.vidaMax,a.vida+0.9*a.reposicion*dt)
         if a.o2>=a.o2Max-1 and a.vida>=a.vidaMax-0.5 then salirModulo(a) end
+    elseif a.motivo=="curarse" then
+        a.vida=math.min(a.vidaMax,a.vida+3*a.reposicion*dt)
+        if a.vida>=a.vidaMax-0.5 then salirModulo(a) end
     elseif a.motivo=="refugio" then
         local peligro=false
         for _,e in ipairs(alienigenas) do
@@ -507,6 +512,12 @@ local function actualizarAstronauta(a,dt)
 
     if a.dentro then actualizarDentro(a,dt); return end
 
+    if a.estado=="volverHerido" then
+        if dist(a.x,a.y,PUERTA.x,PUERTA.y)<6 then entrarModulo(a,"curarse"); return end
+        moverRecto(a,PUERTA.x,PUERTA.y,dt)
+        return
+    end
+
     -- necesidades crecientes
     a.sueno=math.min(100,a.sueno+dt*(100/260)*a.suenoNeed)
     a.satisfaccion=math.max(0,a.satisfaccion-dt*(100/300)*a.glotoneria)
@@ -517,7 +528,7 @@ local function actualizarAstronauta(a,dt)
     -- solo se repone dentro, cada uno a su tasa
     a.o2=math.max(0,a.o2-0.45*dt)
     if a.o2<=0 then a.vida=a.vida-2*dt end
-    if a.o2<28 or a.vida<a.vidaMax*0.4 then entrarModulo(a,"reponer"); return end
+    if a.o2<28 then entrarModulo(a,"reponer"); return end
 
     -- ¿entrar a dormir o comer?
     if a.sueno>=85 then entrarModulo(a,"dormir"); return end
@@ -565,6 +576,10 @@ local function actualizarAstronauta(a,dt)
             moverRecto(a,PUERTA.x,PUERTA.y,dt)
             return
         end
+    elseif a.herido and a.vida<a.vidaMax*0.8 then
+        a.herido=nil; a.estado="volverHerido"; a.tarea="idle"
+        liberarMarcasDe(a)
+        return
     elseif a.estado~="tarea" then
         a.estado="tarea"; a.tarea="idle"
     end
@@ -788,7 +803,7 @@ local function actualizarAliens(dt)
             if tgt and d<e.tam+5 then
                 if e.cd<=0 then
                     e.cd=e.cad
-                    tgt.vida=tgt.vida-e.danno; tgt.flash=0.15
+                    tgt.vida=tgt.vida-e.danno; tgt.flash=0.15; tgt.herido=true
                     explosionParticulas(tgt.x,tgt.y,{1,0.4,0.3},3,25)
                 end
             elseif not tgt and d<18 then
