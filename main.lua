@@ -12,6 +12,7 @@ local fx = require "fx"
 local enemigos = require "enemigos"
 local ranking = require "ranking"
 local intro = require "intro"
+local retrato = require "retrato"
 
 -- ================= CONSTANTES =================
 local T = 16
@@ -103,8 +104,9 @@ local function explosionParticulas(x,y,color,n,vel)
     end
 end
 
+local aviso = nil   -- ultimo aviso, se lee en la franja inferior
 local function flotanteEn(x,y,txt,color)
-    flotantes[#flotantes+1]={x=x,y=y,txt=txt,color=color or {1,1,1},vida=1.4}
+    aviso={txt=txt,t=2.5}
 end
 local function flotanteCentro(txt,color) flotanteEn(160,MAPA_OY+30,txt,color) end
 
@@ -114,10 +116,7 @@ local function updateFX(dt)
         if p.vida<=0 then table.remove(particulas,i)
         else p.x=p.x+p.vx*dt; p.y=p.y+p.vy*dt end
     end
-    for i=#flotantes,1,-1 do
-        local f=flotantes[i]; f.vida=f.vida-dt; f.y=f.y-10*dt
-        if f.vida<=0 then table.remove(flotantes,i) end
-    end
+    if aviso then aviso.t=aviso.t-dt; if aviso.t<=0 then aviso=nil end end
     shake=math.max(0,shake-dt*1.5)
     doorT=math.max(0,doorT-dt)
 end
@@ -1224,83 +1223,138 @@ local function dibujarMundo()
         love.graphics.rectangle("fill",math.floor(p.x),math.floor(p.y),p.tam,p.tam)
     end
     love.graphics.pop()
-    for _,f in ipairs(flotantes) do
-        fp.centrado(f.txt,math.floor(f.x),math.floor(f.y),1,0,0,0)
+end
+
+-- ===== FICHA INFERIOR: toda la informacion vive aqui abajo =====
+-- Lo seleccionado manda; si no, lo que haya bajo el raton; si no,
+-- la colonia. Iconos y marcas antes que numeros.
+local function barraInfo(x,y,w,frac)
+    love.graphics.setColor(1,1,1,1); love.graphics.rectangle("line",x+0.5,y+0.5,w-1,3)
+    local f=clamp(frac,0,1)
+    if f>0 then
+        love.graphics.setColor(1,0,0,1)
+        love.graphics.rectangle("fill",x+1,y+1,math.max(1,(w-2)*f),2)
     end
 end
 
--- letrero en blanco y negro: fondo negro y letra blanca, sin borde
-local function letrero(lineas)
-    local w=0
-    for _,t in ipairs(lineas) do w=math.max(w,fp.ancho(t,1)) end
-    w=w+8
-    local h=#lineas*7+5
-    love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",4,4,w,h)
-    for i,t in ipairs(lineas) do fp.print(t,8,4+i*7-4,1,1,1,1) end
+local function miniColono(x,y,color)
+    love.graphics.setColor(color[1],color[2],color[3],1)
+    love.graphics.rectangle("fill",x+1,y,3,3)
+    love.graphics.rectangle("fill",x,y+3,5,4)
+    love.graphics.rectangle("fill",x,y+7,1,2)
+    love.graphics.rectangle("fill",x+4,y+7,1,2)
 end
 
-local function dibujarTooltip()
-    -- colono seleccionado o bajo el raton
-    local a=selAstro
-    if not a then
-        for _,c in ipairs(astronautas) do
-            if not c.dentro and dist(raton.x,raton.y,c.x,c.y)<8 then a=c break end
+local function filaColonos(x,y)
+    for i=1,5 do
+        local a=astronautas[i]
+        if a then miniColono(x+(i-1)*8,y,{1,0,0})
+        else miniColono(x+(i-1)*8,y,{0.25,0.25,0.25}) end
+    end
+end
+
+local function fichaColono(a,y)
+    retrato.dibujar(a,168,y+7,1)
+    fp.print(a.nombre,192,y+3,1,1,1,1)
+    fp.print(rasgosDe(a),192,y+10,1,1,0,0)
+    fp.print(estadoTexto(a),192,y+17,1,1,1,1)
+    fp.print("O2",192,y+25,1,1,1,1); barraInfo(206,y+25,44,a.o2/a.o2Max)
+    fp.print("VIDA",256,y+25,1,1,1,1); barraInfo(276,y+25,40,a.vida/a.vidaMax)
+end
+
+local function fichaEnemigo(e,y)
+    -- silueta del bicho, estrecha o ancha segun clase
+    local w=e.tipo=="bruto" and 7 or 4
+    love.graphics.setColor(1,0,0,1)
+    love.graphics.rectangle("fill",176-w,y+10,w*2,9)
+    love.graphics.rectangle("fill",176-w-3,y+12,3,1)
+    love.graphics.rectangle("fill",176+w,y+12,3,1)
+    love.graphics.rectangle("fill",176-w-3,y+16,3,1)
+    love.graphics.rectangle("fill",176+w,y+16,3,1)
+    love.graphics.setColor(0,0,0,1)
+    love.graphics.rectangle("fill",174,y+13,1,1)
+    love.graphics.rectangle("fill",178,y+13,1,1)
+    fp.print(e.tipo:upper(),192,y+3,1,1,1,1)
+    fp.print(objetivo==e and "OBJETIVO MARCADO" or "CLICK: MARCAR",192,y+10,1,1,0,0)
+    fp.print("VIDA",192,y+20,1,1,1,1)
+    barraInfo(214,y+20,70,e.vida/e.vidaMax)
+end
+
+local function fichaItem(titulo,linea,y)
+    fp.print(titulo,168,y+3,1,1,1,1)
+    fp.print(linea,168,y+11,1,1,0,0)
+end
+
+local function dibujarFicha(y)
+    love.graphics.setColor(1,0,0,1)
+    love.graphics.rectangle("fill",162,y+2,1,28)
+    if selAstro then fichaColono(selAstro,y); return end
+    if objetivo and not objetivo.muerto then fichaEnemigo(objetivo,y); return end
+    for _,c in ipairs(astronautas) do
+        if not c.dentro and dist(raton.x,raton.y,c.x,c.y)<8 then
+            fichaColono(c,y); return
         end
     end
-    if a then
-        letrero({a.nombre, rasgosDe(a),
-            "O2 "..math.floor(a.o2).."  SUENO "..math.floor(a.sueno),
-            "SATISF "..math.floor(a.satisfaccion).."  VALOR "..math.floor(a.valentia*100).."%",
-            "AHORA: "..estadoTexto(a)})
-        return
-    end
-    -- enemigo bajo el raton
     for _,e in ipairs(alienigenas) do
         if not e.muerto and dist(raton.x,raton.y,e.x,e.y)<10 then
-            letrero({e.tipo:upper(),
-                "VIDA "..math.ceil(e.vida).."/"..DEF_ALIENS[e.tipo].vida.."  DANO "..DEF_ALIENS[e.tipo].danno,
-                objetivo==e and "OBJETIVO MARCADO" or "CLICK: MARCAR OBJETIVO"})
-            return
+            fichaEnemigo(e,y); return
         end
     end
-    -- nave
-    if raton.x>=6 and raton.x<=46 and raton.y>=MAPA_OY+82 and raton.y<=MAPA_OY+130 then
-        local dentro=0
-        for _,c in ipairs(astronautas) do if c.dentro then dentro=dentro+1 end end
-        letrero({"NAVE NIVEL "..base.nivel,
-            "VIDA "..math.ceil(base.vida).."/"..base.vidaMax.."  O2 "..math.floor(almacen.oxigeno),
-            "PIEDRA "..math.floor(almacen.piedra).."  METAL "..math.floor(almacen.metal),
-            "SEMILLAS "..math.floor(almacen.semillas).."  RACIONES "..math.floor(almacen.raciones),
-            "COLONOS DENTRO "..dentro.."/"..#astronautas})
+    if raton.x>=6 and raton.x<=46 and raton.y>=MAPA_OY+80 and raton.y<=MAPA_OY+132 then
+        fp.print("NAVE NIVEL "..base.nivel,168,y+3,1,1,1,1)
+        filaColonos(168,y+12)
+        fp.print("VIDA",216,y+12,1,1,1,1)
+        barraInfo(238,y+12,70,base.vida/base.vidaMax)
+        fp.print("O2 "..math.floor(almacen.oxigeno).."  RAC "..math.floor(almacen.raciones),168,y+24,1,1,1,1)
         return
     end
-    -- elemento del mapa bajo el raton
-    if raton.y<MAPA_OY or raton.y>=MAPA_OY+FILAS*T then return end
-    local tx,ty=math.floor(raton.x/T),math.floor((raton.y-MAPA_OY)/T)
-    if tx<0 or tx>=COLS or ty<0 or ty>=FILAS then return end
-    local ed=edificiosEnTile[ty+1] and edificiosEnTile[ty+1][tx+1]
-    if ed and ed.tipo=="invernadero" then
-        local total,crecidas=0,0
-        for i=1,4 do local sl=ed.slots[i] if sl then total=total+1 if sl.etapa==2 then crecidas=crecidas+1 end end end
-        letrero({"INVERNADERO",
-            "PLANTAS "..total.."/4  CRECIDAS "..crecidas,
-            crecidas>0 and "CLICK: COSECHAR" or "CRECIENDO"})
-        return
-    elseif ed then
-        letrero({"PANEL SOLAR","ENERGIA +3",
-            "TOTAL +"..(#paneles*3).."/-"..(2+2*#invernaderos)})
-        return
-    end
-    local g=gridGet(tx,ty)
-    if g==T_ROCA or g==T_VETA then
-        local estado="CLICK: MARCAR"
-        for _,m in ipairs(marcas) do
-            if m.tx==tx and m.ty==ty then estado=m.dueno and "EN CAMINO" or "MARCA PUESTA" end
+    if raton.y>=MAPA_OY and raton.y<MAPA_OY+FILAS*T then
+        local tx,ty=math.floor(raton.x/T),math.floor((raton.y-MAPA_OY)/T)
+        if tx>=0 and tx<COLS and ty>=0 and ty<FILAS then
+            local ed=edificiosEnTile[ty+1] and edificiosEnTile[ty+1][tx+1]
+            if ed and ed.tipo=="invernadero" then
+                local total,crecidas=0,0
+                for i=1,4 do local sl=ed.slots[i]
+                    if sl then total=total+1; if sl.etapa==2 then crecidas=crecidas+1 end end
+                end
+                fichaItem("INVERNADERO","PLANTAS "..total.."/4  CRECIDAS "..crecidas,y)
+                for i=1,4 do
+                    local sl=ed.slots[i]
+                    if sl then
+                        love.graphics.setColor(1,0,0,1)
+                        love.graphics.rectangle("fill",168+(i-1)*10,y+22,6,3+sl.etapa*2)
+                    end
+                end
+                return
+            elseif ed then
+                fichaItem("PANEL SOLAR","ENERGIA +3  TOTAL +"..(#paneles*3).."/-"..(2+2*#invernaderos),y)
+                return
+            end
+            local g=gridGet(tx,ty)
+            if g==T_ROCA or g==T_VETA then
+                local est="CLICK: MARCAR"
+                for _,m in ipairs(marcas) do
+                    if m.tx==tx and m.ty==ty then
+                        est=m.dueno and "EN CAMINO" or "MARCA PUESTA"
+                    end
+                end
+                dibujarTileBase(168,y+12,g,tx,ty)
+                fp.print(g==T_ROCA and "PIEDRA" or "VETA DE METAL",190,y+14,1,1,1,1)
+                fp.print(est,190,y+22,1,1,0,0)
+                return
+            elseif g==T_CUEVA then
+                fichaItem("OQUEDAD","DE AQUI SALEN LOS BICHOS",y)
+                return
+            end
         end
-        letrero({g==T_ROCA and "PIEDRA" or "VETA DE METAL", estado})
-    elseif g==T_CUEVA then
-        letrero({"OQUEDAD","DE AQUI SALEN LOS BICHOS"})
     end
+    -- colonia por defecto
+    filaColonos(168,y+3)
+    fp.print("SOL "..math.floor(tiempo/120),216,y+3,1,1,1,1)
+    fp.print("O2",168,y+15,1,1,1,1); barraInfo(182,y+15,58,almacen.oxigeno/CAP_O2)
+    fp.print("RAC",248,y+15,1,1,1,1); barraInfo(264,y+15,52,almacen.raciones/CAP_RAC)
+    if aviso then fp.print(aviso.txt,168,y+24,1,1,0,0)
+    else fp.print("CLICK: MARCAR  DCHO: SOLTAR",168,y+24,1,1,1,1) end
 end
 
 local function dibujarTormenta()
@@ -1345,11 +1399,7 @@ local function dibujarBarra()
     love.graphics.setColor(1,1,1,1); love.graphics.rectangle("line",x+0.5,y+18.5,49,11)
     fp.print("3 "..COSTE_AMPLIAR.piedra.."P "..COSTE_AMPLIAR.metal.."M",x+2,y+19,1,1,1,1)
     fp.print("AMPLIA N"..base.nivel,x+2,y+25,1,1,1,1)
-    local ayuda
-    if modoConstruccion then ayuda="CLICK:CONSTRUIR ESC:CANCELAR"
-    elseif selAstro then ayuda="SELECCION: "..selAstro.nombre
-    else ayuda="CLICK: MARCAR  DCHO: SOLTAR" end
-    fp.print(ayuda,166,y+21,1,1,1,1)
+    dibujarFicha(y)
 end
 
 local function dibujarFin()
@@ -1405,7 +1455,6 @@ function love.draw()
         dibujarMundo()
         dibujarTormenta()
         dibujarBarra()
-        dibujarTooltip()
         if estado==MODO_FIN then dibujarFin() end
     end
     pausa.drawOverlay(320,240)
