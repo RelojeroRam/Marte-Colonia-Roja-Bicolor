@@ -285,6 +285,7 @@ local function estadoTexto(a)
         else return "DENTRO: REFUGIADO" end
     end
     if a.estado=="volverHerido" then return "VOLVIENDO HERIDO" end
+    if a.estado=="refugioTormenta" then return "A REFUGIARSE" end
     if a.estado=="combatir" then return "COMBATIENDO" end
     if a.estado=="huir" then return "HUYENDO" end
     if a.tarea=="picarPiedra" then return "MINANDO PIEDRA" end
@@ -493,6 +494,12 @@ local function decidirTrabajo(a)
     end
 end
 local function actualizarDentro(a,dt)
+    -- la nave cura poco a poco y repone oxigeno de la reserva
+    a.vida=math.min(a.vidaMax,a.vida+0.9*a.reposicion*dt)
+    if almacen.oxigeno>0.5 and a.o2<a.o2Max then
+        local q=math.min(10*a.reposicion*dt,almacen.oxigeno,a.o2Max-a.o2)
+        almacen.oxigeno=almacen.oxigeno-q; a.o2=a.o2+q
+    end
     if a.motivo=="dormir" then
         a.sueno=a.sueno-4*dt
         a.satisfaccion=math.min(100,a.satisfaccion+0.5*dt)
@@ -504,11 +511,6 @@ local function actualizarDentro(a,dt)
         end
         if a.satisfaccion>=90 or almacen.raciones<=0.05 then salirModulo(a) end
     elseif a.motivo=="reponer" then
-        if almacen.oxigeno>0.5 and a.o2<a.o2Max then
-            local q=math.min(10*a.reposicion*dt,almacen.oxigeno,a.o2Max-a.o2)
-            almacen.oxigeno=almacen.oxigeno-q; a.o2=a.o2+q
-        end
-        a.vida=math.min(a.vidaMax,a.vida+0.9*a.reposicion*dt)
         if a.o2>=a.o2Max-1 and a.vida>=a.vidaMax-0.5 then salirModulo(a) end
     elseif a.motivo=="curarse" then
         a.vida=math.min(a.vidaMax,a.vida+3*a.reposicion*dt)
@@ -518,7 +520,7 @@ local function actualizarDentro(a,dt)
         for _,e in ipairs(alienigenas) do
             if not e.muerto and dist(e.x,e.y,PUERTA.x,PUERTA.y)<70 then peligro=true break end
         end
-        if not peligro then salirModulo(a) end
+        if not peligro and not tormenta.activa then salirModulo(a) end
     end
     -- dentro no gasta tanque; el soporte vital corre por cuenta de la base
 end
@@ -528,6 +530,14 @@ local function actualizarAstronauta(a,dt)
     a.flash=math.max(0,a.flash-dt)
 
     if a.dentro then actualizarDentro(a,dt); return end
+
+    if tormenta.activa then
+        a.estado="refugioTormenta"; a.tarea="idle"
+        a.vida=a.vida-1.2*dt   -- la arena resta vida fuera
+        if dist(a.x,a.y,PUERTA.x,PUERTA.y)<6 then entrarModulo(a,"refugio"); return end
+        moverRecto(a,PUERTA.x,PUERTA.y,dt)
+        return
+    end
 
     if a.estado=="volverHerido" then
         if dist(a.x,a.y,PUERTA.x,PUERTA.y)<6 then entrarModulo(a,"curarse"); return end
@@ -902,7 +912,7 @@ local function actualizarTormenta(dt)
             tormenta.activa=true
             tormenta.dur=6+math.random()*16
             tormenta.t=tormenta.dur
-            flotanteCentro("TORMENTA DE ARENA",{1,0.7,0.4})
+            flotanteCentro("TORMENTA: TODOS A LA NAVE",{1,0.7,0.4})
         end
     end
 end
@@ -1382,8 +1392,7 @@ local function dibujarBarra()
         .."  METAL "..math.floor(almacen.metal).."  SEM "..math.floor(almacen.semillas)
         .."  RAC "..math.floor(almacen.raciones),4,y+3,1,1,1,1)
     fp.print("ENERGIA +"..prod.."/-"..cons.."  COLONOS "..#astronautas.."/5 D:"..dentro
-        .."  SOL "..math.floor(tiempo/120)..(velocidadJuego>1 and "  X2" or "")
-        .."  P:PAUSA",4,y+10,1,1,1,1)
+        ..(velocidadJuego>1 and "  X2" or ""),4,y+10,1,1,1,1)
     -- botones de construir
     for i,key in ipairs(ORDEN_EDIF) do
         local def=DEF_EDIFICIOS[key]; local x=3+(i-1)*52
