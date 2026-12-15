@@ -1313,7 +1313,9 @@ end
 local function fichaColono(a,y)
     retrato.dibujar(a,168,y+7,1)
     fp.print(a.nombre,192,y+3,1,1,1,1)
-    fp.print(rasgosDe(a),192,y+10,1,1,0,0)
+    local rasgos=rasgosDe(a)
+    if fp.ancho(rasgos,1)>124 then rasgos=rasgos:sub(1,30) end
+    fp.print(rasgos,192,y+10,1,1,0,0)
     fp.print(estadoTexto(a),192,y+17,1,1,1,1)
     fp.print("O2",192,y+25,1,1,1,1); barraInfo(206,y+25,44,a.o2/a.o2Max)
     fp.print("VIDA",256,y+25,1,1,1,1); barraInfo(276,y+25,40,a.vida/a.vidaMax)
@@ -1434,9 +1436,9 @@ local function dibujarBarra()
     local prod=NAVE_ENERGIA+#paneles*3; local cons=2+2*#invernaderos
     local dentro=0
     for _,a in ipairs(astronautas) do if a.dentro then dentro=dentro+1 end end
-    fp.print("O2 "..math.floor(almacen.oxigeno).."  PIEDRA "..math.floor(almacen.piedra)
-        .."  METAL "..math.floor(almacen.metal).."  SEM "..math.floor(almacen.semillas)
-        .."  RAC "..math.floor(almacen.raciones),4,y+3,1,1,1,1)
+    fp.print("O2 "..math.floor(almacen.oxigeno).." PIE "..math.floor(almacen.piedra)
+        .." MET "..math.floor(almacen.metal).." SEM "..math.floor(almacen.semillas)
+        .." RAC "..math.floor(almacen.raciones),4,y+3,1,1,1,1)
     fp.print("ENERGIA +"..prod.."/-"..cons.."  COLONOS "..#astronautas.."/5 D:"..dentro
         ..(velocidadJuego>1 and "  X2" or ""),4,y+10,1,1,1,1)
     -- botones de construir
