@@ -401,7 +401,7 @@ local function moverRecto(c,x,y,dt)
         c.ruta=nil   -- algo cambio: recalcular en el siguiente paso
         return false
     end
-    c.anim=c.anim+dt*6
+    if not c.esAlien then c.anim=c.anim+dt*6 end
     c.x,c.y=mx,my
     return dist(c.x,c.y,x,y)<2
 end
@@ -894,9 +894,10 @@ local function actualizarAliens(dt)
                     end
                 end
             else
-                -- los bichos trepan por todo: ignoran sólidos
-                e.x=e.x+dx/d*e.vel*dt
-                e.y=e.y+dy/d*e.vel*dt
+                -- los bichos detectan las cajas: misma colision y
+                -- mismas rutas por casillas que los colonos
+                e.esAlien=true
+                moverRecto(e,tx,ty,dt)
             end
         end
     end
