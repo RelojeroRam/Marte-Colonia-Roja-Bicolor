@@ -340,42 +340,68 @@ local function libre(x,y)
     return true
 end
 
-local function moverRecto(c,x,y,dt)
-    local dx,dy=x-c.x,y-c.y
-    local d=math.sqrt(dx*dx+dy*dy)
-    if d<0.5 then c.desvio=0; c.ultimoLado=nil; return true end
-    local v=c.vel*dt
-
-    -- desvio lateral en curso: 20 pasos de lado y vuelta a encarar
-    if c.desvio and c.desvio>0 then
-        local paso=math.min(v,c.desvio)
-        local nx,ny=c.x+c.desvioX*paso,c.y+c.desvioY*paso
-        if libre(nx,ny) then
-            c.x,c.y=nx,ny; c.desvio=c.desvio-paso; c.anim=c.anim+dt*6
-        else
-            c.desvio=0   -- el lateral tambien esta cerrado: a reintentar
+-- Ruta por casillas (busqueda en anchura sobre 20x13): el colono
+-- rodea nave, rocas, vetas y edificios sin atorarse. Se recalcula
+-- solo si cambia el destino o el mapa.
+local function buscarRuta(sx,sy,tx,ty)
+    if sx==tx and sy==ty then return {} end
+    local visto={}; local cola={{sx,sy}}; local padre={}
+    visto[sy*COLS+sx]=true
+    local head=1
+    while head<=#cola do
+        local c=cola[head]; head=head+1
+        for _,d in ipairs(DIRS) do
+            local nx,ny=c[1]+d[1],c[2]+d[2]
+            local k=ny*COLS+nx
+            if tileValido(nx,ny) and not visto[k]
+               and (not esSolido(nx,ny) or (nx==tx and ny==ty)) then
+                visto[k]=true; padre[k]=c
+                if nx==tx and ny==ty then
+                    local ruta={}; local cur={nx,ny}
+                    while not (cur[1]==sx and cur[2]==sy) do
+                        table.insert(ruta,1,cur)
+                        cur=padre[cur[2]*COLS+cur[1]]
+                    end
+                    return ruta
+                end
+                cola[#cola+1]={nx,ny}
+            end
         end
-        return dist(c.x,c.y,x,y)<2
     end
+    return nil
+end
 
+local function moverRecto(c,x,y,dt)
+    if dist(c.x,c.y,x,y)<2 then c.ruta=nil; return true end
+    local tx,ty=math.floor(x/T),math.floor((y-MAPA_OY)/T)
+    local clave=versionGrid*100+#invernaderos+#paneles
+    if not c.ruta or c.rutaTx~=tx or c.rutaTy~=ty or c.rutaClave~=clave then
+        local sx,sy=math.floor(c.x/T),math.floor((c.y-MAPA_OY)/T)
+        c.ruta=buscarRuta(sx,sy,tx,ty)
+        c.rutaTx,c.rutaTy,c.rutaClave=tx,ty,clave
+    end
+    -- siguiente punto: centro de la casilla de la ruta, o el destino
+    local px,py=x,y
+    if c.ruta and #c.ruta>0 then
+        px,py=c.ruta[1][1]*T+8,MAPA_OY+c.ruta[1][2]*T+8
+        if dist(c.x,c.y,px,py)<3 then
+            table.remove(c.ruta,1)
+            return dist(c.x,c.y,x,y)<2
+        end
+    end
+    local dx,dy=px-c.x,py-c.y
+    local d=math.sqrt(dx*dx+dy*dy)
+    if d<0.5 then return dist(c.x,c.y,x,y)<2 end
+    local v=c.vel*dt
     local nx=c.x+dx/d*v; local ny=c.y+dy/d*v
     local mx,my=c.x,c.y
     if libre(nx,c.y) then mx=nx end
     if libre(mx,ny) then my=ny end
     if mx==c.x and my==c.y then
-        -- ha tocado roca, metal, cultivo o nave: desvio lateral de
-        -- 20 pasos por el lado que acerca, alternando si se repite
-        local px,py=-dy/d,dx/d
-        local lado=1
-        if dist(c.x-px*20,c.y-py*20,x,y)<dist(c.x+px*20,c.y+py*20,x,y) then
-            lado=-1
-        end
-        if c.ultimoLado==lado then lado=-lado end
-        c.ultimoLado=lado
-        c.desvio=20; c.desvioX=px*lado; c.desvioY=py*lado
+        c.ruta=nil   -- algo cambio: recalcular en el siguiente paso
         return false
     end
-    if mx~=c.x or my~=c.y then c.anim=c.anim+dt*6 end
+    c.anim=c.anim+dt*6
     c.x,c.y=mx,my
     return dist(c.x,c.y,x,y)<2
 end
