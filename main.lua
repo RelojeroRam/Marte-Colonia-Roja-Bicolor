@@ -811,7 +811,7 @@ local function actualizarAliens(dt)
         if e.muerto then table.remove(alienigenas,i)
         else
             e.flash=math.max(0,e.flash-dt)
-            e.anim=e.anim+dt*(e.vel/8)*3
+            e.anim=e.anim+dt*(e.vel/8)*6
             e.cd=math.max(0,e.cd-dt)
             -- objetivo: astronauta exterior cercano o la puerta del módulo
             local tgt,nilD=nil,90
