@@ -343,21 +343,37 @@ end
 local function moverRecto(c,x,y,dt)
     local dx,dy=x-c.x,y-c.y
     local d=math.sqrt(dx*dx+dy*dy)
-    if d<0.5 then return true end
+    if d<0.5 then c.desvio=0; c.ultimoLado=nil; return true end
     local v=c.vel*dt
+
+    -- desvio lateral en curso: 20 pasos de lado y vuelta a encarar
+    if c.desvio and c.desvio>0 then
+        local paso=math.min(v,c.desvio)
+        local nx,ny=c.x+c.desvioX*paso,c.y+c.desvioY*paso
+        if libre(nx,ny) then
+            c.x,c.y=nx,ny; c.desvio=c.desvio-paso; c.anim=c.anim+dt*6
+        else
+            c.desvio=0   -- el lateral tambien esta cerrado: a reintentar
+        end
+        return dist(c.x,c.y,x,y)<2
+    end
+
     local nx=c.x+dx/d*v; local ny=c.y+dy/d*v
     local mx,my=c.x,c.y
     if libre(nx,c.y) then mx=nx end
     if libre(mx,ny) then my=ny end
     if mx==c.x and my==c.y then
-        -- atorado contra algo: rodea por el lado que acerca al destino
-        local opts={{0,-2},{0,2},{-2,0},{2,0},{-2,-2},{2,-2},{-2,2},{2,2}}
-        table.sort(opts,function(a,b)
-            return dist(c.x+a[1],c.y+a[2],x,y)<dist(c.x+b[1],c.y+b[2],x,y)
-        end)
-        for _,o in ipairs(opts) do
-            if libre(c.x+o[1],c.y+o[2]) then mx,my=c.x+o[1],c.y+o[2] break end
+        -- ha tocado roca, metal, cultivo o nave: desvio lateral de
+        -- 20 pasos por el lado que acerca, alternando si se repite
+        local px,py=-dy/d,dx/d
+        local lado=1
+        if dist(c.x-px*20,c.y-py*20,x,y)<dist(c.x+px*20,c.y+py*20,x,y) then
+            lado=-1
         end
+        if c.ultimoLado==lado then lado=-lado end
+        c.ultimoLado=lado
+        c.desvio=20; c.desvioX=px*lado; c.desvioY=py*lado
+        return false
     end
     if mx~=c.x or my~=c.y then c.anim=c.anim+dt*6 end
     c.x,c.y=mx,my
