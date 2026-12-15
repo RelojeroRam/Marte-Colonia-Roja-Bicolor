@@ -1333,60 +1333,68 @@ local function filaColonos(x,y)
 end
 
 local function fichaColono(a,y)
-    retrato.dibujar(a,168,y+7,1)
-    fp.print(a.nombre,192,y+3,1,1,1,1)
+    retrato.dibujar(a,168,y,1)
+    fp.print(a.nombre.."  "..estadoTexto(a),192,y+1,1,1,1,1)
     local rasgos=rasgosDe(a)
     if fp.ancho(rasgos,1)>124 then rasgos=rasgos:sub(1,30) end
-    fp.print(rasgos,192,y+10,1,1,0,0)
-    fp.print(estadoTexto(a),192,y+17,1,1,1,1)
-    fp.print("O2",192,y+25,1,1,1,1); barraInfo(206,y+25,44,a.o2/a.o2Max)
-    fp.print("VIDA",256,y+25,1,1,1,1); barraInfo(276,y+25,40,a.vida/a.vidaMax)
+    fp.print(rasgos,192,y+8,1,1,0,0)
+    fp.print("O2",192,y+15,1,1,1,1); barraInfo(206,y+15,44,a.o2/a.o2Max)
+    fp.print("VIDA",256,y+15,1,1,1,1); barraInfo(276,y+15,40,a.vida/a.vidaMax)
 end
 
 local function fichaEnemigo(e,y)
     -- silueta del bicho, estrecha o ancha segun clase
     local w=e.tipo=="bruto" and 7 or 4
     love.graphics.setColor(1,0,0,1)
-    love.graphics.rectangle("fill",176-w,y+10,w*2,9)
-    love.graphics.rectangle("fill",176-w-3,y+12,3,1)
-    love.graphics.rectangle("fill",176+w,y+12,3,1)
-    love.graphics.rectangle("fill",176-w-3,y+16,3,1)
-    love.graphics.rectangle("fill",176+w,y+16,3,1)
+    love.graphics.rectangle("fill",176-w,y+3,w*2,9)
+    love.graphics.rectangle("fill",176-w-3,y+5,3,1)
+    love.graphics.rectangle("fill",176+w,y+5,3,1)
+    love.graphics.rectangle("fill",176-w-3,y+9,3,1)
+    love.graphics.rectangle("fill",176+w,y+9,3,1)
     love.graphics.setColor(0,0,0,1)
-    love.graphics.rectangle("fill",174,y+13,1,1)
-    love.graphics.rectangle("fill",178,y+13,1,1)
-    fp.print(e.tipo:upper(),192,y+3,1,1,1,1)
-    fp.print(objetivo==e and "OBJETIVO MARCADO" or "CLICK: MARCAR",192,y+10,1,1,0,0)
-    fp.print("VIDA",192,y+20,1,1,1,1)
-    barraInfo(214,y+20,70,e.vida/e.vidaMax)
+    love.graphics.rectangle("fill",174,y+6,1,1)
+    love.graphics.rectangle("fill",178,y+6,1,1)
+    fp.print(e.tipo:upper(),192,y+1,1,1,1,1)
+    fp.print(objetivo==e and "OBJETIVO MARCADO" or "CLICK: MARCAR",192,y+8,1,1,0,0)
+    fp.print("VIDA",192,y+15,1,1,1,1)
+    barraInfo(214,y+15,70,e.vida/e.vidaMax)
 end
 
 local function fichaItem(titulo,linea,y)
-    fp.print(titulo,168,y+3,1,1,1,1)
-    fp.print(linea,168,y+11,1,1,0,0)
+    fp.print(titulo,168,y+1,1,1,1,1)
+    fp.print(linea,168,y+9,1,1,0,0)
 end
 
 local function dibujarFicha(y)
     love.graphics.setColor(1,0,0,1)
     love.graphics.rectangle("fill",162,y+2,1,28)
-    if selAstro then fichaColono(selAstro,y); return end
-    if objetivo and not objetivo.muerto then fichaEnemigo(objetivo,y); return end
+    -- los cinco recuadros, siempre en el mismo panel negro
+    filaColonos(168,y+1)
+    fp.print("SOL "..math.floor(tiempo/120),224,y+3,1,1,1,1)
+    local cy=y+13
+    if modoConstruccion then
+        local def=DEF_EDIFICIOS[modoConstruccion]
+        fichaItem("CONSTRUIR: "..def.nombre,
+            "COSTE "..def.piedra.."P "..def.metal.."M  CLICK EN EL SUELO",cy)
+        return
+    end
+    if selAstro then fichaColono(selAstro,cy); return end
+    if objetivo and not objetivo.muerto then fichaEnemigo(objetivo,cy); return end
     for _,c in ipairs(astronautas) do
         if not c.dentro and dist(raton.x,raton.y,c.x,c.y)<8 then
-            fichaColono(c,y); return
+            fichaColono(c,cy); return
         end
     end
     for _,e in ipairs(alienigenas) do
         if not e.muerto and dist(raton.x,raton.y,e.x,e.y)<10 then
-            fichaEnemigo(e,y); return
+            fichaEnemigo(e,cy); return
         end
     end
     if raton.x>=6 and raton.x<=46 and raton.y>=MAPA_OY+80 and raton.y<=MAPA_OY+132 then
-        fp.print("NAVE NIVEL "..base.nivel,168,y+3,1,1,1,1)
-        filaColonos(168,y+12)
-        fp.print("VIDA",216,y+12,1,1,1,1)
-        barraInfo(238,y+12,70,base.vida/base.vidaMax)
-        fp.print("PANEL+CULTIVO: PARA 2",168,y+24,1,1,0,0)
+        fp.print("NAVE NIVEL "..base.nivel,168,cy+1,1,1,1,1)
+        fp.print("VIDA",168,cy+9,1,1,1,1)
+        barraInfo(190,cy+9,70,base.vida/base.vidaMax)
+        fp.print("PANEL+CULTIVO: PARA 2",168,cy+16,1,1,0,0)
         return
     end
     if raton.y>=MAPA_OY and raton.y<MAPA_OY+FILAS*T then
@@ -1398,17 +1406,17 @@ local function dibujarFicha(y)
                 for i=1,4 do local sl=ed.slots[i]
                     if sl then total=total+1; if sl.etapa==2 then crecidas=crecidas+1 end end
                 end
-                fichaItem("INVERNADERO","PLANTAS "..total.."/4  CRECIDAS "..crecidas,y)
+                fichaItem("INVERNADERO","PLANTAS "..total.."/4  CRECIDAS "..crecidas,cy)
                 for i=1,4 do
                     local sl=ed.slots[i]
                     if sl then
                         love.graphics.setColor(1,0,0,1)
-                        love.graphics.rectangle("fill",168+(i-1)*10,y+22,6,3+sl.etapa*2)
+                        love.graphics.rectangle("fill",260+(i-1)*10,cy+10,6,3+sl.etapa*2)
                     end
                 end
                 return
             elseif ed then
-                fichaItem("PANEL SOLAR","ENERGIA +3  TOTAL +"..(NAVE_ENERGIA+#paneles*3).."/-"..(2+2*#invernaderos),y)
+                fichaItem("PANEL SOLAR","ENERGIA +3  TOTAL +"..(NAVE_ENERGIA+#paneles*3).."/-"..(2+2*#invernaderos),cy)
                 return
             end
             local g=gridGet(tx,ty)
@@ -1419,23 +1427,21 @@ local function dibujarFicha(y)
                         est=m.dueno and "EN CAMINO" or "MARCA PUESTA"
                     end
                 end
-                dibujarTileBase(168,y+12,g,tx,ty)
-                fp.print(g==T_ROCA and "PIEDRA" or "VETA DE METAL",190,y+14,1,1,1,1)
-                fp.print(est,190,y+22,1,1,0,0)
+                dibujarTileBase(168,cy,g,tx,ty)
+                fp.print(g==T_ROCA and "PIEDRA" or "VETA DE METAL",190,cy+2,1,1,1,1)
+                fp.print(est,190,cy+10,1,1,0,0)
                 return
             elseif g==T_CUEVA then
-                fichaItem("OQUEDAD","DE AQUI SALEN LOS BICHOS",y)
+                fichaItem("OQUEDAD","DE AQUI SALEN LOS BICHOS",cy)
                 return
             end
         end
     end
     -- colonia por defecto
-    filaColonos(168,y+2)
-    fp.print("SOL "..math.floor(tiempo/120),224,y+3,1,1,1,1)
-    fp.print("O2",168,y+15,1,1,1,1); barraInfo(182,y+15,58,almacen.oxigeno/CAP_O2)
-    fp.print("RAC",248,y+15,1,1,1,1); barraInfo(264,y+15,52,almacen.raciones/CAP_RAC)
-    if aviso then fp.print(aviso.txt,168,y+24,1,1,0,0)
-    else fp.print("CLICK: MARCAR  DCHO: SOLTAR",168,y+24,1,1,1,1) end
+    fp.print("O2",168,cy+2,1,1,1,1); barraInfo(182,cy+2,58,almacen.oxigeno/CAP_O2)
+    fp.print("RAC",248,cy+2,1,1,1,1); barraInfo(264,cy+2,52,almacen.raciones/CAP_RAC)
+    if aviso then fp.print(aviso.txt,168,cy+11,1,1,0,0)
+    else fp.print("CLICK: MARCAR  DCHO: SOLTAR",168,cy+11,1,1,1,1) end
 end
 
 local function dibujarTormenta()
@@ -1595,7 +1601,7 @@ function love.mousepressed(x,y,b)
             for i=1,5 do
                 local bx=168+(i-1)*10
                 if astronautas[i] and mx>=bx and mx<=bx+9
-                   and my>=yBarra+2 and my<=yBarra+13 then
+                   and my>=yBarra+1 and my<=yBarra+12 then
                     selAstro=astronautas[i]; play("construir",0.3); return
                 end
             end
