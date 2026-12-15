@@ -214,25 +214,27 @@ local function dibujarTileBase(px,py,tipo,tx,ty)
     -- suelo marciano: rojo ZX liso, sin textura
     love.graphics.setColor(1,0,0,1); love.graphics.rectangle("fill",px,py,T,T)
     if tipo==T_ROCA then
-        -- piedra: pixeles negros de distintos tamanos
+        -- piedra: pixeles negros, cada losa distinta segun su semilla
         love.graphics.setColor(0,0,0,1)
-        local dx=math.floor(hash2(tx*3,ty*7)*3)
-        love.graphics.rectangle("fill",px+3+dx,py+9,3,2)
-        love.graphics.rectangle("fill",px+9-dx,py+7,2,2)
-        love.graphics.rectangle("fill",px+11,py+11,2,1)
-        love.graphics.rectangle("fill",px+2,py+12,2,1)
-        love.graphics.rectangle("fill",px+7,py+12,1,1)
-        love.graphics.rectangle("fill",px+5,py+5,1,1)
-        love.graphics.rectangle("fill",px+12,py+5,1,1)
-        love.graphics.rectangle("fill",px+8,py+14,2,1)
+        for i=1,8 do
+            local hx=hash2(tx*17+i*3,ty*23+i)
+            local hy=hash2(tx*29+i,ty*13+i*7)
+            local w=1+math.floor(hash2(tx+i*11,ty+i*5)*3)
+            local h=1+math.floor(hash2(tx+i*7,ty+i*19)*2)
+            love.graphics.rectangle("fill",px+1+math.floor(hx*13),
+                py+3+math.floor(hy*11),w,h)
+        end
     elseif tipo==T_VETA then
-        -- metal: rombos negros de distintos tamanos
+        -- metal: rombos negros, cantidad y sitios segun la semilla
         love.graphics.setColor(0,0,0,1)
-        local rombos={{8,9,3},{3,5,2},{13,6,2},{4,13,1},{12,13,1}}
-        for _,r in ipairs(rombos) do
-            for dy=-r[3],r[3] do
-                local w=(r[3]-math.abs(dy))*2+1
-                love.graphics.rectangle("fill",px+r[1]-math.floor(w/2),py+r[2]+dy,w,1)
+        local n=4+math.floor(hash2(tx*31,ty*37)*3)
+        for i=1,n do
+            local cx=3+math.floor(hash2(tx*41+i*3,ty*43+i)*11)
+            local cy=4+math.floor(hash2(tx*47+i,ty*53+i*7)*10)
+            local r=1+math.floor(hash2(tx+i*13,ty+i*17)*3)
+            for dy=-r,r do
+                local w=(r-math.abs(dy))*2+1
+                love.graphics.rectangle("fill",px+cx-math.floor(w/2),py+cy+dy,w,1)
             end
         end
     end
@@ -348,14 +350,17 @@ local function moverRecto(c,x,y,dt)
     if libre(nx,c.y) then mx=nx end
     if libre(mx,ny) then my=ny end
     if mx==c.x and my==c.y then
-        local s=math.max(1,v)
-        local opts={{nx,c.y-s},{nx,c.y+s},{c.x-s,ny},{c.x+s,ny}}
+        -- atorado contra algo: rodea por el lado que acerca al destino
+        local opts={{0,-2},{0,2},{-2,0},{2,0},{-2,-2},{2,-2},{-2,2},{2,2}}
+        table.sort(opts,function(a,b)
+            return dist(c.x+a[1],c.y+a[2],x,y)<dist(c.x+b[1],c.y+b[2],x,y)
+        end)
         for _,o in ipairs(opts) do
-            if libre(o[1],o[2]) then mx,my=o[1],o[2] break end
+            if libre(c.x+o[1],c.y+o[2]) then mx,my=c.x+o[1],c.y+o[2] break end
         end
     end
+    if mx~=c.x or my~=c.y then c.anim=c.anim+dt*6 end
     c.x,c.y=mx,my
-    c.anim=c.anim+dt*6
     return dist(c.x,c.y,x,y)<2
 end
 
@@ -1096,13 +1101,17 @@ end
 
 local function dibujarAstronauta(a)
     local x,y=math.floor(a.x),math.floor(a.y)
-    local paso=math.floor(a.anim*4)%2
+    local trabajando=(a.tarea=="picarPiedra" or a.tarea=="picarMetal"
+        or a.tarea=="cultivar") and a.tAccion>0
+    local paso=trabajando and 2 or math.floor(a.anim*4)%2
     love.graphics.setColor(0,0,0,0.25); love.graphics.rectangle("fill",x-2,y+4,5,1)
     love.graphics.setColor(0,0,0,1)
     if paso==0 then
         love.graphics.rectangle("fill",x-2,y+2,1,2); love.graphics.rectangle("fill",x+1,y+1,1,2)
-    else
+    elseif paso==1 then
         love.graphics.rectangle("fill",x-2,y+1,1,2); love.graphics.rectangle("fill",x+1,y+2,1,2)
+    else
+        love.graphics.rectangle("fill",x-2,y+2,1,2); love.graphics.rectangle("fill",x+1,y+2,1,2)
     end
     love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",x-2,y-1,5,4)
     love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",x-1,y-4,3,3)
