@@ -162,6 +162,7 @@ local function edificioEn(tx,ty) return edificiosEnTile[ty+1] and edificiosEnTil
 
 local function esSolido(tx,ty)
     if not tileValido(tx,ty) then return true end
+    if tx<=2 and ty>=5 and ty<=7 then return true end   -- la nave
     local g=gridGet(tx,ty)
     if g==T_ROCA or g==T_VETA or g==T_CUEVA then return true end
     if edificioEn(tx,ty) then return true end
@@ -324,7 +325,19 @@ local function tileDe(x,y) return math.floor(x/T), math.floor((y-MAPA_OY)/T) end
 
 local function enBase(a) return dist(a.x,a.y,PUERTA.x,PUERTA.y)<base.radioOxigeno end
 
--- moverRecto: línea recta con deslizamiento contra sólidos
+-- moverRecto: línea recta con deslizamiento contra sólidos.
+-- El cuerpo ocupa unos pixeles, no solo el punto central.
+local function libre(x,y)
+    for _,ox in ipairs({-3,3}) do
+        for _,oy in ipairs({-2,5}) do
+            if esSolido(math.floor((x+ox)/T),math.floor((y+oy-MAPA_OY)/T)) then
+                return false
+            end
+        end
+    end
+    return true
+end
+
 local function moverRecto(c,x,y,dt)
     local dx,dy=x-c.x,y-c.y
     local d=math.sqrt(dx*dx+dy*dy)
@@ -332,13 +345,13 @@ local function moverRecto(c,x,y,dt)
     local v=c.vel*dt
     local nx=c.x+dx/d*v; local ny=c.y+dy/d*v
     local mx,my=c.x,c.y
-    if not esSolido(math.floor(nx/T),math.floor((c.y-MAPA_OY)/T)) then mx=nx end
-    if not esSolido(math.floor(mx/T),math.floor((ny-MAPA_OY)/T)) then my=ny end
+    if libre(nx,c.y) then mx=nx end
+    if libre(mx,ny) then my=ny end
     if mx==c.x and my==c.y then
         local s=math.max(1,v)
         local opts={{nx,c.y-s},{nx,c.y+s},{c.x-s,ny},{c.x+s,ny}}
         for _,o in ipairs(opts) do
-            if not esSolido(math.floor(o[1]/T),math.floor((o[2]-MAPA_OY)/T)) then mx,my=o[1],o[2] break end
+            if libre(o[1],o[2]) then mx,my=o[1],o[2] break end
         end
     end
     c.x,c.y=mx,my
