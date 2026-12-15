@@ -721,8 +721,15 @@ nodosReclamados[a.tyObj*COLS+a.txObj]=nil
 end
 
 -- ================= ENERGÍA Y PLANTAS =================
+-- La nave simula panel solar y cultivo hidroponico internos:
+-- energia para sus sistemas y oxigeno/comida justitos para dos.
+-- Con cinco colonos la reserva baja sola: hay que cultivar fuera.
+local NAVE_ENERGIA = 2
+local NAVE_O2 = 0.44        -- dos colonos de soporte vital
+local NAVE_RACIONES = 0.04  -- dos colonos de comida
+
 local function actualizarEnergia()
-    local prod=#paneles*3
+    local prod=NAVE_ENERGIA+#paneles*3
     local cons=2+2*#invernaderos
     energiaF = cons>0 and math.min(1,prod/cons) or 1
     if energiaF<=0 and not avisoEnergia then
@@ -751,8 +758,8 @@ local function actualizarPlantas(dt)
                         flotanteEn(iv.x,iv.y-8,"PLANTA CRECIDA",{0.5,0.9,0.5})
                     end
                 else
-                    almacen.oxigeno=math.min(CAP_O2,almacen.oxigeno+0.3*dt*f)
-                    almacen.raciones=math.min(CAP_RAC,almacen.raciones+0.04*dt*f)
+                    almacen.oxigeno=math.min(CAP_O2,almacen.oxigeno+0.12*dt*f)
+                    almacen.raciones=math.min(CAP_RAC,almacen.raciones+0.015*dt*f)
                     s.tSem=s.tSem+dt*f
                     if s.tSem>=150 then
                         s.tSem=0
@@ -929,6 +936,8 @@ local function updateMundo(dt)
     elseif #marcas>0 then avisoMarcas=false end
 
     -- soporte vital de la base
+    almacen.oxigeno=math.min(CAP_O2,almacen.oxigeno+NAVE_O2*dt)
+    almacen.raciones=math.min(CAP_RAC,almacen.raciones+NAVE_RACIONES*dt)
     almacen.oxigeno=math.max(0,almacen.oxigeno-#astronautas*0.22*dt)
     if almacen.oxigeno<=0 then
         for _,a in ipairs(astronautas) do
@@ -1014,11 +1023,6 @@ local function nuevoJuego()
 nodosReclamados={}
     for ty=1,FILAS do edificiosEnTile[ty]={} end
     for i=1,5 do crearAstronauta() end
-    -- invernadero inicial con 2 plantas criadas
-    local iv={tipo="invernadero",tx=4,ty=7,x=4*T+8,y=MAPA_OY+7*T+8,
-              slots={{etapa=2,t=0,tSem=60},{etapa=2,t=0,tSem=100},nil,nil}}
-    invernaderos[#invernaderos+1]=iv
-    edificiosEnTile[8][5]=iv
     tiempo,shake,doorT,zzT=0,0,0,0
     enemigos.reset()
     modoConstruccion=nil; selAstro=nil; velocidadJuego=1
@@ -1316,7 +1320,7 @@ local function dibujarFicha(y)
         filaColonos(168,y+12)
         fp.print("VIDA",216,y+12,1,1,1,1)
         barraInfo(238,y+12,70,base.vida/base.vidaMax)
-        fp.print("O2 "..math.floor(almacen.oxigeno).."  RAC "..math.floor(almacen.raciones),168,y+24,1,1,1,1)
+        fp.print("PANEL+CULTIVO: PARA 2",168,y+24,1,1,0,0)
         return
     end
     if raton.y>=MAPA_OY and raton.y<MAPA_OY+FILAS*T then
@@ -1338,7 +1342,7 @@ local function dibujarFicha(y)
                 end
                 return
             elseif ed then
-                fichaItem("PANEL SOLAR","ENERGIA +3  TOTAL +"..(#paneles*3).."/-"..(2+2*#invernaderos),y)
+                fichaItem("PANEL SOLAR","ENERGIA +3  TOTAL +"..(NAVE_ENERGIA+#paneles*3).."/-"..(2+2*#invernaderos),y)
                 return
             end
             local g=gridGet(tx,ty)
@@ -1385,7 +1389,7 @@ local function dibujarBarra()
     local y=240-BARRA_ALTO
     love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",0,y,320,BARRA_ALTO)
     -- datos imprescindibles
-    local prod=#paneles*3; local cons=2+2*#invernaderos
+    local prod=NAVE_ENERGIA+#paneles*3; local cons=2+2*#invernaderos
     local dentro=0
     for _,a in ipairs(astronautas) do if a.dentro then dentro=dentro+1 end end
     fp.print("O2 "..math.floor(almacen.oxigeno).."  PIEDRA "..math.floor(almacen.piedra)
