@@ -1129,62 +1129,62 @@ local function dibujarAstronauta(a)
     end
 end
 
--- insectoide en blanco y negro: cuerpo blanco, patas y detalles negros.
--- Al recibir un impacto se invierte un instante.
+-- insectoide en silueta negra con detalles rojos, como colonos y nave.
+-- El corredor es mas estrecho que el bruto. Al impacto, destello blanco.
 local function dibujarAlien(e)
     local bob=math.sin(e.anim*2)*0.7
     local x,y=math.floor(e.x),math.floor(e.y+bob)
     local s=e.tam
-    local cuerpo=e.flash>0 and 0 or 1
-    local detalle=1-cuerpo
+    local cuerpo=e.flash>0 and 1 or 0
+    local w=e.tipo=="bruto" and s or math.max(2,s-1)
     local dir=e.dir or -1
-    love.graphics.setColor(0,0,0,0.25); love.graphics.rectangle("fill",x-s,y+s+1,s*2,1)
+    love.graphics.setColor(0,0,0,0.25); love.graphics.rectangle("fill",x-w,y+s+1,w*2,1)
     -- patas: trípode alternante (grupos A y B)
     local fase=math.floor(e.anim)%2
-    love.graphics.setColor(detalle,detalle,detalle,1)
+    love.graphics.setColor(cuerpo,cuerpo,cuerpo,1)
     for i=0,2 do
         local gIz=(i~=1) and 0 or 1
         local gDe=(i==1) and 0 or 1
         local lIz=((fase+gIz)%2==0) and 0 or 1
         local lDe=((fase+gDe)%2==0) and 0 or 1
         local yy=y-2+i*2
-        love.graphics.rectangle("fill",x-s-2,yy-lIz,2,1)
-        love.graphics.rectangle("fill",x-s-3,yy+1-lIz,1,1+lIz)
-        love.graphics.rectangle("fill",x+s,yy-lDe,2,1)
-        love.graphics.rectangle("fill",x+s+2,yy+1-lDe,1,1+lDe)
+        love.graphics.rectangle("fill",x-w-2,yy-lIz,2,1)
+        love.graphics.rectangle("fill",x-w-3,yy+1-lIz,1,1+lIz)
+        love.graphics.rectangle("fill",x+w,yy-lDe,2,1)
+        love.graphics.rectangle("fill",x+w+2,yy+1-lDe,1,1+lDe)
     end
     -- abdomen trasero con bandas
-    local ax=x-dir*(s+1)
+    local ax=x-dir*(w+1)
     love.graphics.setColor(cuerpo,cuerpo,cuerpo,1)
-    love.graphics.rectangle("fill",ax-s+1,y-s+2,s*2-2,s*2-4)
-    love.graphics.setColor(detalle,detalle,detalle,1)
-    love.graphics.rectangle("fill",ax-s+2,y-s+3,s*2-4,1)
-    love.graphics.rectangle("fill",ax-s+2,y+1,s*2-4,1)
+    love.graphics.rectangle("fill",ax-w+1,y-s+2,w*2-2,s*2-4)
+    if e.flash>0 then love.graphics.setColor(0,0,0,1) else love.graphics.setColor(1,0,0,1) end
+    love.graphics.rectangle("fill",ax-w+2,y-s+3,w*2-4,1)
+    love.graphics.rectangle("fill",ax-w+2,y+1,w*2-4,1)
     -- cefalotórax
     love.graphics.setColor(cuerpo,cuerpo,cuerpo,1)
-    love.graphics.rectangle("fill",x-s+1,y-s+1,s*2-2,s*2-2)
-    love.graphics.setColor(detalle,detalle,detalle,1)
-    love.graphics.rectangle("fill",x-s+2,y-s+2,s*2-4,1)
+    love.graphics.rectangle("fill",x-w+1,y-s+1,w*2-2,s*2-2)
+    if e.flash>0 then love.graphics.setColor(0,0,0,1) else love.graphics.setColor(1,0,0,1) end
+    love.graphics.rectangle("fill",x-w+2,y-s+2,w*2-4,1)
     -- cabeza y mandíbulas
-    local hx=x+dir*s
+    local hx=x+dir*w
     love.graphics.setColor(cuerpo,cuerpo,cuerpo,1)
     love.graphics.rectangle("fill",hx-1,y-2,3,4)
-    love.graphics.setColor(detalle,detalle,detalle,1)
+    if e.flash>0 then love.graphics.setColor(0,0,0,1) else love.graphics.setColor(1,0,0,1) end
     love.graphics.rectangle("fill",hx+dir*2-(dir>0 and 0 or 1),y-2,1,1)
     love.graphics.rectangle("fill",hx+dir*2-(dir>0 and 0 or 1),y+1,1,1)
     -- ojos negros
-    love.graphics.setColor(detalle,detalle,detalle,1)
+    if e.flash>0 then love.graphics.setColor(0,0,0,1) else love.graphics.setColor(1,0,0,1) end
     love.graphics.rectangle("fill",hx-1,y-1,1,1); love.graphics.rectangle("fill",hx+1,y-1,1,1)
     -- antenas ondulantes
     local ond=math.sin(e.anim*0.9)>0 and 0 or 1
-    love.graphics.setColor(detalle,detalle,detalle,1)
+    love.graphics.setColor(cuerpo,cuerpo,cuerpo,1)
     love.graphics.rectangle("fill",hx-1,y-4-ond,1,2)
     love.graphics.rectangle("fill",hx+1,y-4-(1-ond),1,2)
     if e.tipo=="bruto" then
-        love.graphics.setColor(detalle,detalle,detalle,1)
-        love.graphics.rectangle("fill",x-s,y-s-1,1,3); love.graphics.rectangle("fill",x+s-1,y-s-1,1,3)
+        if e.flash>0 then love.graphics.setColor(0,0,0,1) else love.graphics.setColor(1,0,0,1) end
+        love.graphics.rectangle("fill",x-w,y-s-1,1,3); love.graphics.rectangle("fill",x+w-1,y-s-1,1,3)
     end
-    if e.vida<e.vidaMax then barra(x-s,y-s-7,s*2,2,e.vida/e.vidaMax) end
+    if e.vida<e.vidaMax then barra(x-w,y-s-7,w*2,2,e.vida/e.vidaMax) end
 end
 
 local function dibujarProyectil(p)
