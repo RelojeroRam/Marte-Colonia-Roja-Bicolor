@@ -292,6 +292,7 @@ local function estadoTexto(a)
     if a.tarea=="picarMetal" then return "MINANDO METAL" end
     if a.tarea=="cultivar" then return "CULTIVANDO" end
     if a.tarea=="depositar" then return "LLEVANDO CARGA" end
+    if a.tarea=="orden" then return "CUMPLIENDO ORDEN" end
     return "CAMINANDO"
 end
 
@@ -536,6 +537,9 @@ local function decidirTrabajo(a)
     end
 end
 local function actualizarDentro(a,dt)
+    if objetivo and not objetivo.muerto and not tormenta.activa then
+        salirModulo(a); return   -- la lucha es una llamada importante
+    end
     -- la nave cura poco a poco y repone oxigeno de la reserva
     a.vida=math.min(a.vidaMax,a.vida+0.9*a.reposicion*dt)
     if almacen.oxigeno>0.5 and a.o2<a.o2Max then
@@ -581,7 +585,7 @@ local function actualizarAstronauta(a,dt)
         return
     end
 
-    if a.estado=="volverHerido" then
+    if a.estado=="volverHerido" and not (objetivo and not objetivo.muerto) then
         if dist(a.x,a.y,PUERTA.x,PUERTA.y)<6 then entrarModulo(a,"curarse"); return end
         moverRecto(a,PUERTA.x,PUERTA.y,dt)
         return
@@ -591,17 +595,18 @@ local function actualizarAstronauta(a,dt)
     a.sueno=math.min(100,a.sueno+dt*(100/260)*a.suenoNeed)
     a.satisfaccion=math.max(0,a.satisfaccion-dt*(100/300)*a.glotoneria)
     if a.satisfaccion<=0 then a.vida=a.vida-0.4*dt end
- if a.sueno >= 95-a.suenoNeed*15 then entrarModulo(a,"dormir"); return end
- if a.satisfaccion <= 50-a.glotoneria*15 and almacen.raciones>0.5 then entrarModulo(a,"comer"); return end
+ local llamada=objetivo and not objetivo.muerto
+ if not llamada and a.sueno >= 95-a.suenoNeed*15 then entrarModulo(a,"dormir"); return end
+ if not llamada and a.satisfaccion <= 50-a.glotoneria*15 and almacen.raciones>0.5 then entrarModulo(a,"comer"); return end
     -- oxígeno personal: fuera de la nave siempre baja;
     -- solo se repone dentro, cada uno a su tasa
     a.o2=math.max(0,a.o2-0.45*dt)
     if a.o2<=0 then a.vida=a.vida-2*dt end
-    if a.o2<28 then entrarModulo(a,"reponer"); return end
+    if not llamada and a.o2<28 then entrarModulo(a,"reponer"); return end
 
     -- ¿entrar a dormir o comer?
-    if a.sueno>=85 then entrarModulo(a,"dormir"); return end
-    if a.satisfaccion<=35 and almacen.raciones>0.5 then entrarModulo(a,"comer"); return end
+    if not llamada and a.sueno>=85 then entrarModulo(a,"dormir"); return end
+    if not llamada and a.satisfaccion<=35 and almacen.raciones>0.5 then entrarModulo(a,"comer"); return end
 
     -- alienígena cerca: combatir o huir según valentía
     local enemigo,nilD=nil,70
@@ -618,7 +623,8 @@ local function actualizarAstronauta(a,dt)
         if a.tDecide<=0 or not a.accion then
             a.tDecide=0.8
             local r=math.random()
-            if r<a.valentia then a.accion="atacar"
+            if llamada then a.accion="atacar"   -- llamados: todos a luchar
+            elseif r<a.valentia then a.accion="atacar"
             elseif r<a.valentia+(1-a.valentia)*0.6 then a.accion="dudar"
             else a.accion="huir" end
         end
@@ -658,6 +664,10 @@ local function actualizarAstronauta(a,dt)
     if a.sueno>75 or a.satisfaccion<25 then labor=0.6 end
 
     -- tareas
+    if a.tarea=="orden" then
+        if moverRecto(a,a.ordenX,a.ordenY,dt) then a.tarea="idle" end
+        return
+    end
     if a.tarea=="idle" then
         decidirTrabajo(a)
         if a.tarea~="idle" then return end
@@ -1275,6 +1285,10 @@ local function dibujarMundo()
     for _,p in ipairs(paneles) do dibujarPanel(p) end
     for _,e in ipairs(alienigenas) do dibujarAlien(e) end
     for _,a in ipairs(astronautas) do if not a.dentro then dibujarAstronauta(a) end end
+    if selAstro and not selAstro.dentro then
+        love.graphics.setColor(1,1,1,1)
+        love.graphics.rectangle("line",selAstro.x-6.5,selAstro.y-7.5,13,15)
+    end
     for _,p in ipairs(proyectiles) do dibujarProyectil(p) end
     for _,p in ipairs(particulas) do
         love.graphics.setColor(p.color[1],p.color[2],p.color[3],math.max(0,p.vida/p.vidaMax))
@@ -1306,8 +1320,15 @@ end
 local function filaColonos(x,y)
     for i=1,5 do
         local a=astronautas[i]
-        if a then miniColono(x+(i-1)*8,y,{1,0,0})
-        else miniColono(x+(i-1)*8,y,{0.25,0.25,0.25}) end
+        local bx=x+(i-1)*10
+        love.graphics.setColor(1,0,0,1)
+        love.graphics.rectangle("line",bx+0.5,y+0.5,9,11)
+        if a and selAstro==a then
+            love.graphics.setColor(1,1,1,1)
+            love.graphics.rectangle("line",bx-0.5,y-0.5,11,13)
+        end
+        if a then miniColono(bx+2,y+1,{1,0,0})
+        else miniColono(bx+2,y+1,{0.25,0.25,0.25}) end
     end
 end
 
@@ -1409,8 +1430,8 @@ local function dibujarFicha(y)
         end
     end
     -- colonia por defecto
-    filaColonos(168,y+3)
-    fp.print("SOL "..math.floor(tiempo/120),216,y+3,1,1,1,1)
+    filaColonos(168,y+2)
+    fp.print("SOL "..math.floor(tiempo/120),224,y+3,1,1,1,1)
     fp.print("O2",168,y+15,1,1,1,1); barraInfo(182,y+15,58,almacen.oxigeno/CAP_O2)
     fp.print("RAC",248,y+15,1,1,1,1); barraInfo(264,y+15,52,almacen.raciones/CAP_RAC)
     if aviso then fp.print(aviso.txt,168,y+24,1,1,0,0)
@@ -1571,6 +1592,13 @@ function love.mousepressed(x,y,b)
             if mx>=107 and mx<=157 and my>=yBarra+18 and my<=yBarra+30 then
                 intentarAmpliar(); return
             end
+            for i=1,5 do
+                local bx=168+(i-1)*10
+                if astronautas[i] and mx>=bx and mx<=bx+9
+                   and my>=yBarra+2 and my<=yBarra+13 then
+                    selAstro=astronautas[i]; play("construir",0.3); return
+                end
+            end
             return
         end
         if modoConstruccion and my>=MAPA_OY and my<MAPA_OY+FILAS*T then
@@ -1592,7 +1620,14 @@ function love.mousepressed(x,y,b)
         for _,a in ipairs(astronautas) do
             if not a.dentro and dist(mx,my,a.x,a.y)<8 then elegido=a break end
         end
-        selAstro=elegido
+        if elegido then selAstro=elegido
+        elseif selAstro and my<240-BARRA_ALTO then
+            -- dirigir al seleccionado a cualquier parte del campamento
+            selAstro.ordenX,selAstro.ordenY=mx,my
+            selAstro.tarea="orden"; selAstro.estado="tarea"
+            liberarMarcasDe(selAstro)
+            play("construir",0.3)
+        end
     elseif b==2 then
         modoConstruccion=nil; selAstro=nil
     end
