@@ -574,8 +574,8 @@ local function actualizarAstronauta(a,dt)
             a.estado="combatir"
             local dx,dy=enemigo.x-a.x,enemigo.y-a.y
             local d=math.sqrt(dx*dx+dy*dy)
-            if a.accion=="atacar" and d>a.rangoDisparo then moverRecto(a,enemigo.x,enemigo.y,dt)
-            elseif d<22 then moverRecto(a,a.x-dx,a.y-dy,dt) end
+            if a.accion=="atacar" and d>a.rangoDisparo then moverRecto(a,enemigo.x,enemigo.y,dt) end
+            -- dudar: se queda quieto, temblando en el dibujo
             if d<=a.rangoDisparo and a.cd<=0 then
                 a.cd=a.cadencia
                 local ux,uy=enemigo.x,enemigo.y
@@ -801,7 +801,7 @@ local function actualizarAliens(dt)
         if e.muerto then table.remove(alienigenas,i)
         else
             e.flash=math.max(0,e.flash-dt)
-            e.anim=e.anim+dt*(e.vel/8)
+            e.anim=e.anim+dt*(e.vel/8)*3
             e.cd=math.max(0,e.cd-dt)
             -- objetivo: astronauta exterior cercano o la puerta del módulo
             local tgt,nilD=nil,90
@@ -1100,6 +1100,9 @@ end
 
 local function dibujarAstronauta(a)
     local x,y=math.floor(a.x),math.floor(a.y)
+    if a.accion=="dudar" and a.estado=="combatir" then
+        x=x+(math.floor(tiempoUI*18)%2)   -- temblor de un pixel, sin saltos
+    end
     local trabajando=(a.tarea=="picarPiedra" or a.tarea=="picarMetal"
         or a.tarea=="cultivar") and a.tAccion>0
     local paso=trabajando and 2 or math.floor(a.anim*4)%2
@@ -1135,18 +1138,16 @@ local function dibujarAlien(e)
     local x,y=math.floor(e.x),math.floor(e.y+bob)
     local s=e.tam
     local cuerpo=e.flash>0 and 1 or 0
-    local w=e.tipo=="bruto" and s or math.max(2,s-1)
+    local w=e.tipo=="bruto" and s-2 or 2
     local dir=e.dir or -1
     love.graphics.setColor(0,0,0,0.25); love.graphics.rectangle("fill",x-w,y+s+1,w*2,1)
-    -- patas: trípode alternante (grupos A y B)
+    -- dos patas por lado, alternantes
     local fase=math.floor(e.anim)%2
     love.graphics.setColor(cuerpo,cuerpo,cuerpo,1)
-    for i=0,2 do
-        local gIz=(i~=1) and 0 or 1
-        local gDe=(i==1) and 0 or 1
-        local lIz=((fase+gIz)%2==0) and 0 or 1
-        local lDe=((fase+gDe)%2==0) and 0 or 1
-        local yy=y-2+i*2
+    for i=0,1 do
+        local lIz=((fase+i)%2==0) and 0 or 1
+        local lDe=((fase+1-i)%2==0) and 0 or 1
+        local yy=y-1+i*3
         love.graphics.rectangle("fill",x-w-2,yy-lIz,2,1)
         love.graphics.rectangle("fill",x-w-3,yy+1-lIz,1,1+lIz)
         love.graphics.rectangle("fill",x+w,yy-lDe,2,1)
@@ -1155,13 +1156,13 @@ local function dibujarAlien(e)
     -- abdomen trasero con bandas
     local ax=x-dir*(w+1)
     love.graphics.setColor(cuerpo,cuerpo,cuerpo,1)
-    love.graphics.rectangle("fill",ax-w+1,y-s+2,w*2-2,s*2-4)
+    love.graphics.rectangle("fill",ax-w+1,y-s+3,w*2-2,s*2-6)
     if e.flash>0 then love.graphics.setColor(0,0,0,1) else love.graphics.setColor(1,0,0,1) end
     love.graphics.rectangle("fill",ax-w+2,y-s+3,w*2-4,1)
     love.graphics.rectangle("fill",ax-w+2,y+1,w*2-4,1)
     -- cefalotórax
     love.graphics.setColor(cuerpo,cuerpo,cuerpo,1)
-    love.graphics.rectangle("fill",x-w+1,y-s+1,w*2-2,s*2-2)
+    love.graphics.rectangle("fill",x-w+1,y-s+2,w*2-2,s*2-4)
     if e.flash>0 then love.graphics.setColor(0,0,0,1) else love.graphics.setColor(1,0,0,1) end
     love.graphics.rectangle("fill",x-w+2,y-s+2,w*2-4,1)
     -- cabeza y mandíbulas
