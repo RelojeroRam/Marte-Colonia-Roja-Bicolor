@@ -402,8 +402,11 @@ local function moverRecto(c,x,y,dt)
     if libre(mx,ny) then my=ny end
     if mx==c.x and my==c.y then
         c.ruta=nil   -- algo cambio: recalcular en el siguiente paso
+        c.atasco=(c.atasco or 0)+dt
+        if c.atasco>0.5 then c.atasco=0; return true end
         return false
     end
+    c.atasco=0
     if not c.esAlien then c.anim=c.anim+dt*6 end
     c.x,c.y=mx,my
     return dist(c.x,c.y,x,y)<2
@@ -596,13 +599,13 @@ local function actualizarAstronauta(a,dt)
     if tormenta.activa then
         a.estado="refugioTormenta"; a.tarea="idle"
         a.vida=a.vida-1.2*dt   -- la arena resta vida fuera
-        if dist(a.x,a.y,PUERTA.x,PUERTA.y)<6 then entrarModulo(a,"refugio"); return end
+        if dist(a.x,a.y,PUERTA.x,PUERTA.y)<10 then entrarModulo(a,"refugio"); return end
         moverRecto(a,PUERTA.x,PUERTA.y,dt)
         return
     end
 
     if a.estado=="volverHerido" and not (objetivo and not objetivo.muerto) then
-        if dist(a.x,a.y,PUERTA.x,PUERTA.y)<6 then entrarModulo(a,"curarse"); return end
+        if dist(a.x,a.y,PUERTA.x,PUERTA.y)<10 then entrarModulo(a,"curarse"); return end
         moverRecto(a,PUERTA.x,PUERTA.y,dt)
         return
     end
@@ -669,7 +672,7 @@ local function actualizarAstronauta(a,dt)
             return
         else
             a.estado="huir"
-            if dist(a.x,a.y,PUERTA.x,PUERTA.y)<6 then entrarModulo(a,"refugio"); return end
+            if dist(a.x,a.y,PUERTA.x,PUERTA.y)<10 then entrarModulo(a,"refugio"); return end
             moverRecto(a,PUERTA.x,PUERTA.y,dt)
             return
         end
