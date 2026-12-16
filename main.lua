@@ -31,7 +31,7 @@ local DIRS = { {1,0}, {-1,0}, {0,1}, {0,-1} }
 
 -- ritmo lento global
 local RITMO = 0.6
-local MARCAS_MAX = 5   -- hasta cinco marcas, una por colono
+local MARCAS_MAX = 5   -- cinco ordenes vivas como tope del juego
 -- ================= ESTADO =================
 local estado = MODO_MENU
 local motivoFin = "base"
@@ -480,6 +480,23 @@ local function esCultivo(tx,ty)
     return e and e.tipo=="invernadero"
 end
 
+local function ordenesVivas()
+    local n=#marcas
+    if objetivo and not objetivo.muerto then n=n+1 end
+    if modoConstruccion then n=n+1 end
+    for _,a in ipairs(astronautas) do
+        if a.tarea=="orden" then n=n+1 end
+    end
+    return n
+end
+local function cupoLleno()
+    if ordenesVivas()>=MARCAS_MAX then
+        flotanteCentro("MAXIMO 5 ORDENES",{0,0,0}); play("error",0.4)
+        return true
+    end
+    return false
+end
+
 local function alternarMarca(tx,ty)
     local g=gridGet(tx,ty)
     if g~=T_ROCA and g~=T_VETA and not esCultivo(tx,ty) then return end
@@ -487,10 +504,7 @@ local function alternarMarca(tx,ty)
     if i then
         quitarMarca(i); play("construir",0.25)
     else
-        if #marcas>=MARCAS_MAX then
-            flotanteCentro("MAXIMO "..MARCAS_MAX.." MARCAS",{0,0,0})
-            play("error",0.4); return
-        end
+        if cupoLleno() then return end
         marcas[#marcas+1]={tx=tx,ty=ty,dueno=nil}
         play("construir",0.35)
     end
@@ -1307,6 +1321,22 @@ local function dibujarMundo()
         love.graphics.rectangle("line",selAstro.x-6.5,selAstro.y-7.5,13,15)
     end
     for _,p in ipairs(proyectiles) do dibujarProyectil(p) end
+    local curando,durmiendo=false,false
+    for _,a in ipairs(astronautas) do
+        if a.dentro and a.motivo=="curarse" then curando=true end
+        if a.dentro and a.motivo=="dormir" then durmiendo=true end
+    end
+    if curando then
+        local sube=(tiempo*6)%12
+        love.graphics.setColor(1,0,0,1)
+        love.graphics.rectangle("fill",PUERTA.x-6,PUERTA.y-20-sube,1,5)
+        love.graphics.rectangle("fill",PUERTA.x-8,PUERTA.y-18-sube,5,1)
+    end
+    if durmiendo then
+        local sube=(tiempo*5)%12
+        fp.print("Z",PUERTA.x+5,PUERTA.y-22-sube,1,1,1,1)
+        fp.print("Z",PUERTA.x+10,PUERTA.y-28-sube,1,1,1,1)
+    end
     for _,p in ipairs(particulas) do
         love.graphics.setColor(p.color[1],p.color[2],p.color[3],math.max(0,p.vida/p.vidaMax))
         love.graphics.rectangle("fill",math.floor(p.x),math.floor(p.y),p.tam,p.tam)
@@ -1635,6 +1665,7 @@ function love.mousepressed(x,y,b)
         end
         for _,e in ipairs(alienigenas) do
             if not e.muerto and dist(mx,my,e.x,e.y)<10 then
+                if objetivo~=e and cupoLleno() then return end
                 objetivo=(objetivo==e) and nil or e
                 play("construir",0.3); return
             end
@@ -1645,6 +1676,7 @@ function love.mousepressed(x,y,b)
         end
         if elegido then selAstro=elegido
         elseif selAstro and my<240-BARRA_ALTO then
+            if selAstro.tarea~="orden" and cupoLleno() then return end
             -- dirigir al seleccionado a cualquier parte del campamento
             selAstro.ordenX,selAstro.ordenY=mx,my
             selAstro.tarea="orden"; selAstro.estado="tarea"
