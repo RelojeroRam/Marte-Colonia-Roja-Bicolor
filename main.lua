@@ -301,7 +301,7 @@ end
 local function crearAstronauta()
     local a={
         nombre=NOMBRES[math.random(#NOMBRES)]..math.random(1,9),
-        x=PUERTA.x+math.random(-10,10), y=PUERTA.y+math.random(-6,6),
+        x=PUERTA.x+math.random(-18,18), y=PUERTA.y+math.random(2,14),
         vida=30, vidaMax=30,
         o2=100, o2Max=100,
         sueno=math.random(10,40), satisfaccion=70+math.random()*20,
@@ -431,7 +431,7 @@ end
 
 local function salirModulo(a)
     a.dentro=false; a.motivo=nil
-    a.x=PUERTA.x+math.random(-6,6); a.y=PUERTA.y+math.random(-4,4)
+    a.x=PUERTA.x+math.random(-16,16); a.y=PUERTA.y+math.random(2,12)
     a.estado="tarea"; a.tarea="idle"
     doorT=0.8
 end
@@ -1038,6 +1038,7 @@ local function updateMundo(dt)
                      if d<0.001 then dx,dy=1,0; d=1 end
                      local ux,uy=dx/d,dy/d
                      local e=(8-d)*0.35
+                     if dist(a.x,a.y,PUERTA.x,PUERTA.y)<22 then e=0 end
                      local nax,nay=a.x-ux*e,a.y-uy*e
                      local nbx,nby=b.x+ux*e,b.y+uy*e
                      if not esSolido(math.floor(nax/T),math.floor((nay-MAPA_OY)/T)) then a.x,a.y=nax,nay end
