@@ -862,7 +862,7 @@ end
 local function actualizarAliens(dt)
     -- aparición aleatoria por la oquedad (generador en enemigos.lua)
     local yc=MAPA_OY+((CUEVA_Y0+CUEVA_Y1)/2)*T+8
-    local nuevo=enemigos.update(dt,tiempo,COLS*T-8,yc)
+    local nuevo=enemigos.update(dt,tiempo,(COLS-2)*T+8,yc)  -- en la boca, no dentro
     if nuevo then alienigenas[#alienigenas+1]=nuevo; play("alien",0.35) end
 
     for i=#alienigenas,1,-1 do
@@ -1257,8 +1257,7 @@ end
 local function dibujarProyectil(p)
     love.graphics.push()
     love.graphics.translate(p.x,p.y); love.graphics.rotate(p.angulo)
-    love.graphics.setColor(1,0.8,0.4,1); love.graphics.rectangle("fill",-2,0,4,1)
-    love.graphics.setColor(1,1,1,1); love.graphics.rectangle("fill",1,0,1,1)
+    love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",-2,0,5,1)
     love.graphics.pop()
 end
 
