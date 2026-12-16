@@ -1280,6 +1280,24 @@ local function dibujarMundo()
         love.graphics.rectangle("line",objetivo.x-8.5,objetivo.y-8.5,17,17)
     end
     dibujarModulo()
+    if modoConstruccion and raton.y>=MAPA_OY and raton.y<MAPA_OY+FILAS*T then
+        local tx,ty=math.floor(raton.x/T),math.floor((raton.y-MAPA_OY)/T)
+        local def=DEF_EDIFICIOS[modoConstruccion]
+        local vale=esConstruible(tx,ty) and conectadoSin(tx,ty)
+            and almacen.piedra>=def.piedra and almacen.metal>=def.metal
+        love.graphics.setColor(0,0,0,1)
+        love.graphics.rectangle("line",tx*T+0.5,MAPA_OY+ty*T+0.5,T-1,T-1)
+        if modoConstruccion=="invernadero" then
+            love.graphics.rectangle("line",tx*T+2.5,MAPA_OY+ty*T+4.5,11,9)
+        else
+            love.graphics.rectangle("fill",tx*T+7,MAPA_OY+ty*T+8,2,6)
+            love.graphics.rectangle("line",tx*T+2.5,MAPA_OY+ty*T+2.5,11,6)
+        end
+        if not vale then
+            love.graphics.line(tx*T+2,MAPA_OY+ty*T+2,tx*T+T-2,MAPA_OY+ty*T+T-2)
+            love.graphics.line(tx*T+T-2,MAPA_OY+ty*T+2,tx*T+2,MAPA_OY+ty*T+T-2)
+        end
+    end
     for _,iv in ipairs(invernaderos) do dibujarInvernadero(iv) end
     for _,p in ipairs(paneles) do dibujarPanel(p) end
     for _,e in ipairs(alienigenas) do dibujarAlien(e) end
