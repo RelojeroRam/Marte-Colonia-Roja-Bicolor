@@ -41,6 +41,7 @@ local CAP_O2, CAP_PIE, CAP_MET, CAP_RAC, CAP_SEM = 200, 200, 60, 99, 20
 
 local base = { vida=150, vidaMax=150, nivel=1, radioOxigeno=42 }
 local marcas = {}
+local capsulas = {}   -- sustitutos en camino
 local objetivo = nil   -- enemigo seleccionado con click
 local avisoMarcas = false
 local avisoEnergia = false
@@ -1047,9 +1048,39 @@ local function updateMundo(dt)
                 flotanteEn(PUERTA.x,PUERTA.y-14,"PERDIDO "..a.nombre,{1,0.4,0.3})
             end
             if selAstro==a then selAstro=nil end
+            capsulas[#capsulas+1]={t=8+math.random()*6,fase="espera"}
 liberarNodo(a)
          liberarMarcasDe(a)
             table.remove(astronautas,i)
+        end
+    end
+
+    -- capsulas de sustituto: caen, se estrellan y sale el nuevo
+    for i=#capsulas,1,-1 do
+        local c=capsulas[i]
+        if c.fase=="espera" then
+            c.t=c.t-dt
+            if c.t<=0 then
+                for _=1,30 do
+                    local tx,ty=math.random(3,COLS-3),math.random(0,FILAS-1)
+                    if not esSolido(tx,ty) then
+                        c.x,c.y=tx*T+8,MAPA_OY+ty*T+8; break
+                    end
+                end
+                c.x=c.x or 160; c.y=c.y or 100
+                c.fase="cae"; c.alt=90
+                flotanteCentro("CAPSULA EN CAMINO",{0,0,0})
+            end
+        elseif c.fase=="cae" then
+            c.alt=c.alt-55*dt
+            if c.alt<=0 then
+                explosionParticulas(c.x,c.y,{0,0,0},16,60)
+                shake=math.max(shake,0.35); play("base",0.6)
+                local a=crearAstronauta()
+                a.x,a.y=c.x,c.y
+                flotanteCentro("LLEGA "..a.nombre,{0,0,0})
+                table.remove(capsulas,i)
+            end
         end
     end
 
@@ -1072,7 +1103,7 @@ liberarNodo(a)
 
     updateFX(dt)
 
-    if #astronautas==0 then
+    if #astronautas==0 and #capsulas==0 then
         estado=MODO_FIN; motivoFin="tripulacion"; play("derrota",0.8)
     end
 end
@@ -1085,6 +1116,7 @@ local function nuevoJuego()
     CAP_O2=200
     base={vida=150,vidaMax=150,nivel=1,radioOxigeno=42}
     astronautas,invernaderos,paneles,alienigenas={},{},{},{}
+    capsulas={}
     proyectiles,particulas,flotantes={},{},{}
     edificiosEnTile={}
 nodosReclamados={}
@@ -1321,6 +1353,17 @@ local function dibujarMundo()
         love.graphics.rectangle("line",selAstro.x-6.5,selAstro.y-7.5,13,15)
     end
     for _,p in ipairs(proyectiles) do dibujarProyectil(p) end
+    for _,c in ipairs(capsulas) do
+        if c.fase=="cae" then
+            local cx,cy=c.x-c.alt*0.4,c.y-c.alt
+            love.graphics.setColor(0,0,0,1)
+            love.graphics.rectangle("fill",cx-3,cy-6,7,8)
+            love.graphics.rectangle("fill",cx-1,cy+2,3,3)
+            love.graphics.rectangle("fill",cx-5,cy-9,2,3)
+            love.graphics.rectangle("fill",cx+4,cy-9,2,3)
+            love.graphics.rectangle("line",c.x-6.5,c.y-3.5,13,7)
+        end
+    end
     local curando,durmiendo=false,false
     for _,a in ipairs(astronautas) do
         if a.dentro and a.motivo=="curarse" then curando=true end
