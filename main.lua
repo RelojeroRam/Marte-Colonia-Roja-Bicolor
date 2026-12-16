@@ -42,6 +42,7 @@ local CAP_O2, CAP_PIE, CAP_MET, CAP_RAC, CAP_SEM = 200, 200, 60, 99, 20
 local base = { vida=150, vidaMax=150, nivel=1, radioOxigeno=42 }
 local marcas = {}
 local capsulas = {}   -- sustitutos en camino
+local semillaMapa = 0  -- cambia en cada partida: un Marte distinto
 local objetivo = nil   -- enemigo seleccionado con click
 local avisoMarcas = false
 local avisoEnergia = false
@@ -217,8 +218,8 @@ local function dibujarTileBase(px,py,tipo,tx,ty)
         -- piedra: pixeles negros, cada losa distinta segun su semilla
         love.graphics.setColor(0,0,0,1)
         for i=1,8 do
-            local hx=hash2(tx*17+i*3,ty*23+i)
-            local hy=hash2(tx*29+i,ty*13+i*7)
+            local hx=hash2(tx*17+i*3+semillaMapa,ty*23+i)
+            local hy=hash2(tx*29+i+semillaMapa,ty*13+i*7)
             local w=1+math.floor(hash2(tx+i*11,ty+i*5)*3)
             local h=1+math.floor(hash2(tx+i*7,ty+i*19)*2)
             love.graphics.rectangle("fill",px+1+math.floor(hx*13),
@@ -227,10 +228,10 @@ local function dibujarTileBase(px,py,tipo,tx,ty)
     elseif tipo==T_VETA then
         -- metal: rombos negros, cantidad y sitios segun la semilla
         love.graphics.setColor(0,0,0,1)
-        local n=4+math.floor(hash2(tx*31,ty*37)*3)
+        local n=4+math.floor(hash2(tx*31+semillaMapa,ty*37)*3)
         for i=1,n do
-            local cx=3+math.floor(hash2(tx*41+i*3,ty*43+i)*11)
-            local cy=4+math.floor(hash2(tx*47+i,ty*53+i*7)*10)
+            local cx=3+math.floor(hash2(tx*41+i*3+semillaMapa,ty*43+i)*11)
+            local cy=4+math.floor(hash2(tx*47+i+semillaMapa,ty*53+i*7)*10)
             local r=1+math.floor(hash2(tx+i*13,ty+i*17)*3)
             for dy=-r,r do
                 local w=(r-math.abs(dy))*2+1
@@ -249,9 +250,9 @@ local function construirMapa()
     for ty=0,FILAS-1 do for tx=0,COLS-1 do
         if gridGet(tx,ty)==T_SUELO and not enPlaza(tx,ty) and tx<COLS-2
            and dist(tx,ty,2,8)>3 then
-            local h=hash2(tx*13,ty*17)
+            local h=hash2(tx*13+semillaMapa,ty*17+semillaMapa)
             if h>0.925 then gridSet(tx,ty,T_ROCA)
-            elseif hash2(tx*29,ty*31)>0.965 then gridSet(tx,ty,T_VETA) end
+            elseif hash2(tx*29+semillaMapa,ty*31+semillaMapa)>0.965 then gridSet(tx,ty,T_VETA) end
         end
     end end
 end
@@ -1117,6 +1118,7 @@ end
 -- ================= NUEVO JUEGO =================
 local function nuevoJuego()
     math.randomseed(os.time())
+    semillaMapa=math.random(1,99999)
     construirMapa(); renderMapa()
     almacen={piedra=20,metal=5,semillas=6,raciones=50,oxigeno=150}
     CAP_O2=200
