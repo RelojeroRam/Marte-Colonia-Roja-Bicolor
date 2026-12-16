@@ -647,7 +647,13 @@ local function actualizarAstronauta(a,dt)
             a.estado="combatir"
             local dx,dy=enemigo.x-a.x,enemigo.y-a.y
             local d=math.sqrt(dx*dx+dy*dy)
-            if a.accion=="atacar" and d>a.rangoDisparo then moverRecto(a,enemigo.x,enemigo.y,dt) end
+            if a.accion=="atacar" and d>a.rangoDisparo then
+                moverRecto(a,enemigo.x,enemigo.y,dt)
+            elseif a.accion=="atacar" and d<34-20*a.valentia and d>0.5 then
+                -- esquiva: retrocede manteniendo la distancia de respeto,
+                -- poca si es valiente, mucha si es miedoso
+                moverRecto(a,a.x-dx/d*24,a.y-dy/d*24,dt)
+            end
             -- dudar: se queda quieto, temblando en el dibujo
             if d<=a.rangoDisparo and a.cd<=0 then
                 a.cd=a.cadencia
