@@ -930,7 +930,7 @@ local function actualizarAliens(dt)
             -- personalidad: cada bicho nace con su paciencia, y
             -- de principio todos tienden mucho a quedarse quietos
             if not e.paciencia then
-                e.paciencia=0.55+math.random()*0.40
+                e.paciencia=0.35+math.random()*0.40
                 e.velBase=e.vel
             end
             e.vel=e.velBase*(1+0.35*rampa)
@@ -987,7 +987,7 @@ local function actualizarAliens(dt)
                         or (e.antesX-e.x)*rumbo>8
                         or math.abs(e.antesX-e.x)<=16)
                     if math.random()<e.paciencia*(1-0.5*rampa) then
-                        e.quieto=(3+math.random()*(4+e.paciencia*14))
+                        e.quieto=(2+math.random()*(3+e.paciencia*8))
                             *(1-0.5*rampa)
                         e.decidiendo=true; e.tMira=0.8+math.random()*1.4
                     elseif vueltaOk and math.random()<0.25 then
@@ -996,20 +996,27 @@ local function actualizarAliens(dt)
                         e.antesX,e.antesY=nil,nil
                     else
                         e.decidiendo=false
-                        -- nueva casilla de paseo: libre y a 2-7 losas;
-                        -- solo un 3% de las veces tira hacia la nave
-                        local haciaNave=math.random()<0.03
+                        -- nueva casilla de paseo; en un 30% tira
+                        -- hacia la colonia: nave o cultivos
+                        local haciaColonia=math.random()<0.30
                         local dPuerta=dist(e.x,e.y,PUERTA.x,PUERTA.y)
                         for _=1,24 do
                             local gx,gy=math.random(0,COLS-1),math.random(0,FILAS-1)
                             local x,y=gx*T+8,MAPA_OY+gy*T+8
                             local d=dist(e.x,e.y,x,y)
+                            local cercaCultivo=false
+                            for _,iv in ipairs(invernaderos) do
+                                if dist(x,y,iv.x,iv.y)<48 then
+                                    cercaCultivo=true; break
+                                end
+                            end
                             if not esSolido(gx,gy)
-                                and d>=16+16*rampa and d<=56+56*rampa
-                                and (not rumbo or (x-e.x)*rumbo>8
+                                and d>=24+8*rampa and d<=80+32*rampa
+                                and (haciaColonia or not rumbo
+                                    or (x-e.x)*rumbo>8
                                     or math.abs(x-e.x)<=16)
-                                and (not haciaNave
-                                    or dist(x,y,PUERTA.x,PUERTA.y)<dPuerta-24) then
+                                and (not haciaColonia or cercaCultivo
+                                    or dist(x,y,PUERTA.x,PUERTA.y)<dPuerta-16) then
                                 e.px,e.py=x,y; break
                             end
                         end
