@@ -624,7 +624,7 @@ local function actualizarAstronauta(a,dt)
     if a.satisfaccion<=0 then a.vida=a.vida-0.4*dt end
     -- oxígeno personal: fuera de la nave siempre baja;
     -- solo se repone dentro, cada uno a su tasa
-    a.o2=math.max(0,a.o2-0.45*dt)
+    a.o2=math.max(0,a.o2-0.225*dt)
     if a.o2<=0 then a.vida=a.vida-2*dt end
  local llamada=objetivo and not objetivo.muerto
     -- volviendo a la nave por una necesidad: camina hasta la
@@ -924,10 +924,10 @@ local function actualizarAliens(dt)
         if e.muerto then table.remove(alienigenas,i)
         else
             e.flash=math.max(0,e.flash-dt)
-            -- personalidad: cada bicho nace con su paciencia; unos
-            -- apenas paran y otros se quedan quietos a cada rato
+            -- personalidad: cada bicho nace con su paciencia, y
+            -- de principio todos tienden mucho a quedarse quietos
             if not e.paciencia then
-                e.paciencia=0.05+math.random()^2*0.6
+                e.paciencia=0.30+math.random()*0.55
             end
             e.quieto=math.max(0,(e.quieto or 0)-dt)
             -- en la parada se espeja de vez en cuando, como si
@@ -1132,7 +1132,7 @@ local function updateMundo(dt)
     -- soporte vital de la base
     almacen.oxigeno=math.min(CAP_O2,almacen.oxigeno+NAVE_O2*dt)
     almacen.raciones=math.min(CAP_RAC,almacen.raciones+NAVE_RACIONES*dt)
-    almacen.oxigeno=math.max(0,almacen.oxigeno-#astronautas*0.22*dt)
+    almacen.oxigeno=math.max(0,almacen.oxigeno-#astronautas*0.11*dt)
     if almacen.oxigeno<=0 then
         for _,a in ipairs(astronautas) do
             if a.dentro or a.o2<=0 then a.vida=a.vida-1*dt end
