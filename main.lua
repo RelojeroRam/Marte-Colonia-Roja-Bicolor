@@ -51,7 +51,8 @@ local proyectiles, particulas, flotantes = {}, {}, {}
 local edificiosEnTile = {}
 
 local tiempo, tiempoUI, shake, doorT, zzT = 0, 0, 0, 0, 0
-local tormenta = {activa=false, t=0, dur=12, proxima=60+math.random()*90}
+local tormenta = {activa=false, t=0, dur=12, proxima=60+math.random()*90,
+    meta=0, puestos=0, tSiembra=0}
 local timerSpawn = 35
 local energiaF = 0
 local grid, canvasMapa = {}, nil
@@ -1054,22 +1055,26 @@ end
 local function actualizarTormenta(dt)
     if tormenta.activa then
         tormenta.t=tormenta.t-dt
+        -- siembra poco a poco mientras dura: nada de popup al final,
+        -- las rocas van apareciendo tapadas por la propia tormenta
+        tormenta.tSiembra=tormenta.tSiembra-dt
+        if tormenta.tSiembra<=0 and tormenta.puestos<tormenta.meta then
+            tormenta.tSiembra=tormenta.dur/tormenta.meta
+            for intento=1,30 do
+                local tx=math.random(0,COLS-3)
+                local ty=math.random(0,FILAS-1)
+                if gridGet(tx,ty)==T_SUELO and not enPlaza(tx,ty)
+                   and not edificioEn(tx,ty) then
+                    gridSet(tx,ty,math.random()<0.65 and T_ROCA or T_VETA)
+                    tormenta.puestos=tormenta.puestos+1
+                    versionGrid=versionGrid+1; renderMapa()
+                    break
+                end
+            end
+        end
         if tormenta.t<=0 then
             tormenta.activa=false
             tormenta.proxima=45+math.random()*150
-            -- la tormenta deja rocas y minerales: mas larga, mas deja
-            local meta=math.floor(2+tormenta.dur*0.45)
-            local puestos=0
-            for intento=1,90 do
-                if puestos>=meta then break end
-                local tx=math.random(0,COLS-3)
-                local ty=math.random(0,FILAS-1)
-                if gridGet(tx,ty)==T_SUELO and not enPlaza(tx,ty) and not edificioEn(tx,ty) then
-                    gridSet(tx,ty,math.random()<0.65 and T_ROCA or T_VETA)
-                    puestos=puestos+1
-                end
-            end
-            versionGrid=versionGrid+1; renderMapa()
             flotanteCentro("LA TORMENTA DEJA ROCAS Y MINERALES",{1,0.85,0.5})
         end
     else
@@ -1078,6 +1083,10 @@ local function actualizarTormenta(dt)
             tormenta.activa=true
             tormenta.dur=6+math.random()*16
             tormenta.t=tormenta.dur
+            -- mas larga, mas deja: el total se reparte en la duracion
+            tormenta.meta=math.floor(2+tormenta.dur*0.45)
+            tormenta.puestos=0
+            tormenta.tSiembra=tormenta.dur/tormenta.meta
             flotanteCentro("TORMENTA: TODOS A LA NAVE",{1,0.7,0.4})
         end
     end
@@ -1680,11 +1689,11 @@ local function dibujarTormenta()
     local fuerza=math.min(1,tormenta.t/3,(tormenta.dur-tormenta.t)/2)
     -- como la presentacion, pero tupida: rayas y puntos negros
     love.graphics.setColor(0,0,0,fuerza)
-    for i=1,220 do
+    for i=1,320 do
         local h=hash2(i,7); local h2=hash2(i,13)
         local x=(h*360+tiempoUI*(120+h*140))%360-20
         local y=MAPA_OY+h2*(FILAS*T)
-        love.graphics.rectangle("fill",x,y,3+h*8,1)
+        love.graphics.rectangle("fill",x,y,4+h*10,1)
     end
 end
 
