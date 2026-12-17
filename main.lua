@@ -59,6 +59,8 @@ local versionGrid = 0
 local raton = { x=0, y=0 }
 local modoConstruccion = nil
 local selAstro = nil
+local selGrupo = {}
+local arrastre = nil
 local velocidadJuego = 1
 
 local edificiosEnTile = {}
@@ -1134,6 +1136,9 @@ local function updateMundo(dt)
                 flotanteEn(PUERTA.x,PUERTA.y-14,"PERDIDO "..a.nombre,{1,0.4,0.3})
             end
             if selAstro==a then selAstro=nil end
+            for j=#selGrupo,1,-1 do
+                if selGrupo[j]==a then table.remove(selGrupo,j) end
+            end
             capsulas[#capsulas+1]={t=8+math.random()*6,fase="espera"}
 liberarNodo(a)
          liberarMarcasDe(a)
@@ -1211,7 +1216,8 @@ nodosReclamados={}
     for i=1,5 do crearAstronauta() end
     tiempo,shake,doorT,zzT=0,0,0,0
     enemigos.reset()
-    modoConstruccion=nil; selAstro=nil; velocidadJuego=1
+    modoConstruccion=nil; selAstro=nil; selGrupo={}; arrastre=nil
+    velocidadJuego=1
     avisoEnergia=false
     versionGrid=versionGrid+1
     motivoFin="base"
@@ -1341,8 +1347,34 @@ local function dibujarAlien(e)
     local w=e.tipo=="bruto" and s-2 or 2
     local dir=e.dir or -1
     love.graphics.setColor(0,0,0,0.25); love.graphics.rectangle("fill",x-w,y+s+1,w*2,1)
-    -- dos patas por lado, alternantes
     local fase=math.floor(e.anim)%2
+    if e.tipo=="bruto" then
+        -- el grande ya no es araña: robot de seis patas, cuerpo
+        -- de caja, patas articuladas rectas y un solo ojo rojo
+        love.graphics.setColor(cuerpo,cuerpo,cuerpo,1)
+        for i=0,2 do
+            local paso=((fase+i)%2==0) and 0 or 1
+            local yy=y-3+i*3
+            love.graphics.rectangle("fill",x-8,yy-paso,3,1)
+            love.graphics.rectangle("fill",x-8,yy+1-paso,1,2)
+            love.graphics.rectangle("fill",x+5,yy-(1-paso),3,1)
+            love.graphics.rectangle("fill",x+7,yy+2-paso,1,2)
+        end
+        love.graphics.rectangle("fill",x-5,y-6,10,11)
+        if e.flash>0 then love.graphics.setColor(0,0,0,1)
+        else love.graphics.setColor(1,0,0,1) end
+        love.graphics.rectangle("fill",x-5,y-6,10,1)
+        love.graphics.rectangle("fill",x+dir*3-1,y-3,2,2)
+        love.graphics.rectangle("fill",x-3,y+2,6,1)
+        love.graphics.setColor(cuerpo,cuerpo,cuerpo,1)
+        love.graphics.rectangle("fill",x-1,y-9,1,3)
+        if e.flash>0 then love.graphics.setColor(0,0,0,1)
+        else love.graphics.setColor(1,0,0,1) end
+        love.graphics.rectangle("fill",x-1,y-10,1,1)
+        if e.vida<e.vidaMax then barra(x-w,y-s-7,w*2,2,e.vida/e.vidaMax) end
+        return
+    end
+    -- dos patas por lado, alternantes
     love.graphics.setColor(cuerpo,cuerpo,cuerpo,1)
     for i=0,1 do
         local lIz=((fase+i)%2==0) and 0 or 1
@@ -1380,10 +1412,6 @@ local function dibujarAlien(e)
     love.graphics.setColor(cuerpo,cuerpo,cuerpo,1)
     love.graphics.rectangle("fill",hx-1,y-4-ond,1,2)
     love.graphics.rectangle("fill",hx+1,y-4-(1-ond),1,2)
-    if e.tipo=="bruto" then
-        if e.flash>0 then love.graphics.setColor(0,0,0,1) else love.graphics.setColor(1,0,0,1) end
-        love.graphics.rectangle("fill",x-w,y-s-1,1,3); love.graphics.rectangle("fill",x+w-1,y-s-1,1,3)
-    end
     if e.vida<e.vidaMax then barra(x-w,y-s-7,w*2,2,e.vida/e.vidaMax) end
 end
 
@@ -1435,9 +1463,22 @@ local function dibujarMundo()
     for _,p in ipairs(paneles) do dibujarPanel(p) end
     for _,e in ipairs(alienigenas) do dibujarAlien(e) end
     for _,a in ipairs(astronautas) do if not a.dentro then dibujarAstronauta(a) end end
-    if selAstro and not selAstro.dentro then
-        love.graphics.setColor(0,0,0,1)
+    love.graphics.setColor(0,0,0,1)
+    if #selGrupo>0 then
+        for _,a in ipairs(selGrupo) do
+            if not a.dentro then
+                love.graphics.rectangle("line",
+                    a.x-T/2+0.5,a.y-T/2+0.5,T-1,T-1)
+            end
+        end
+    elseif selAstro and not selAstro.dentro then
         love.graphics.rectangle("line",selAstro.x-T/2+0.5,selAstro.y-T/2+0.5,T-1,T-1)
+    end
+    if arrastre then
+        local x0=math.min(arrastre.x,raton.x)
+        local y0=math.min(arrastre.y,raton.y)
+        love.graphics.rectangle("line",x0+0.5,y0+0.5,
+            math.abs(raton.x-arrastre.x),math.abs(raton.y-arrastre.y))
     end
     for _,p in ipairs(proyectiles) do dibujarProyectil(p) end
     for _,c in ipairs(capsulas) do
@@ -1498,7 +1539,10 @@ local function filaColonos(x,y)
     for i=1,5 do
         local a=astronautas[i]
         local bx=x+(i-1)*10
-        if a and selAstro==a then love.graphics.setColor(1,1,1,1)
+        local enGrupo=false
+        for _,g in ipairs(selGrupo) do if g==a then enGrupo=true end end
+        if a and (selAstro==a or enGrupo) then
+            love.graphics.setColor(1,1,1,1)
         else love.graphics.setColor(1,0,0,1) end
         love.graphics.rectangle("line",bx+0.5,y+0.5,9,11)
         if a then miniColono(bx+2,y+1,{1,0,0})
@@ -1746,12 +1790,63 @@ function love.keypressed(k)
     elseif k=="4" then cancelarMarcas()
         elseif k=="escape" then
             if modoConstruccion then modoConstruccion=nil
-            elseif selAstro then selAstro=nil
+            elseif selAstro then selAstro=nil; selGrupo={}
             else estado=MODO_MENU; intro.reiniciar() end
         end
     elseif estado==MODO_FIN then
         if k=="return" or k=="kpenter" then nuevoJuego()
         elseif k=="escape" then estado=MODO_MENU; intro.reiniciar() end
+    end
+end
+
+-- clic suelto en el mapa: marca, objetivo, elegir colono u ordenar
+local function clickMapa(mx,my)
+    if my>=MAPA_OY and my<MAPA_OY+FILAS*T then
+        local tx,ty=math.floor(mx/T),math.floor((my-MAPA_OY)/T)
+        local g=gridGet(tx,ty)
+        if g==T_ROCA or g==T_VETA or esCultivo(tx,ty) then
+            alternarMarca(tx,ty); return
+        end
+    end
+    for _,e in ipairs(alienigenas) do
+        if not e.muerto and dist(mx,my,e.x,e.y)<10 then
+            if objetivo~=e and cupoLleno() then return end
+            objetivo=(objetivo==e) and nil or e
+            play("construir",0.3); return
+        end
+    end
+    local elegido=nil
+    for _,a in ipairs(astronautas) do
+        if not a.dentro and dist(mx,my,a.x,a.y)<8 then elegido=a break end
+    end
+    if elegido then
+        selAstro=elegido; selGrupo={}
+    elseif #selGrupo>0 and my<240-BARRA_ALTO then
+        -- mandar al grupo: cada orden nueva cuenta en el cupo de 5
+        local nuevas=0
+        for _,a in ipairs(selGrupo) do
+            if not a.dentro and a.tarea~="orden" then nuevas=nuevas+1 end
+        end
+        if ordenesVivas()+nuevas>MARCAS_MAX then
+            flotanteCentro("MAXIMO 5 ORDENES",{0,0,0}); play("error",0.4)
+            return
+        end
+        for i,a in ipairs(selGrupo) do
+            if not a.dentro then
+                a.ordenX=mx+((i-1)%3-1)*10
+                a.ordenY=my+(math.floor((i-1)/3)-0.5)*10
+                a.tarea="orden"; a.estado="tarea"
+                liberarMarcasDe(a)
+            end
+        end
+        play("construir",0.3)
+    elseif selAstro and my<240-BARRA_ALTO then
+        if selAstro.tarea~="orden" and cupoLleno() then return end
+        -- dirigir al seleccionado a cualquier parte del campamento
+        selAstro.ordenX,selAstro.ordenY=mx,my
+        selAstro.tarea="orden"; selAstro.estado="tarea"
+        liberarMarcasDe(selAstro)
+        play("construir",0.3)
     end
 end
 
@@ -1778,7 +1873,8 @@ function love.mousepressed(x,y,b)
                 local bx=168+(i-1)*10
                 if astronautas[i] and mx>=bx and mx<=bx+9
                    and my>=yBarra+1 and my<=yBarra+12 then
-                    selAstro=astronautas[i]; play("construir",0.3); return
+                    selAstro=astronautas[i]; selGrupo={}
+                    play("construir",0.3); return
                 end
             end
             return
@@ -1787,32 +1883,29 @@ function love.mousepressed(x,y,b)
             colocarEdificio(math.floor(mx/T),math.floor((my-MAPA_OY)/T),modoConstruccion)
             return
         end
-        if my>=MAPA_OY and my<MAPA_OY+FILAS*T then
-            local tx,ty=math.floor(mx/T),math.floor((my-MAPA_OY)/T)
-            local g=gridGet(tx,ty)
-            if g==T_ROCA or g==T_VETA or esCultivo(tx,ty) then alternarMarca(tx,ty); return end
-        end
-        for _,e in ipairs(alienigenas) do
-            if not e.muerto and dist(mx,my,e.x,e.y)<10 then
-                if objetivo~=e and cupoLleno() then return end
-                objetivo=(objetivo==e) and nil or e
-                play("construir",0.3); return
-            end
-        end
-        local elegido=nil
-        for _,a in ipairs(astronautas) do
-            if not a.dentro and dist(mx,my,a.x,a.y)<8 then elegido=a break end
-        end
-        if elegido then selAstro=elegido
-        elseif selAstro and my<240-BARRA_ALTO then
-            if selAstro.tarea~="orden" and cupoLleno() then return end
-            -- dirigir al seleccionado a cualquier parte del campamento
-            selAstro.ordenX,selAstro.ordenY=mx,my
-            selAstro.tarea="orden"; selAstro.estado="tarea"
-            liberarMarcasDe(selAstro)
-            play("construir",0.3)
-        end
+        -- en el mapa se espera a soltar: clic suelto o arrastre
+        -- con rectangulo negro para seleccionar varios colonos
+        arrastre={x=mx,y=my}
     elseif b==2 then
-        modoConstruccion=nil; selAstro=nil
+        modoConstruccion=nil; selAstro=nil; selGrupo={}; arrastre=nil
     end
+end
+
+function love.mousereleased(x,y,b)
+    if b~=1 or not arrastre then return end
+    local x0,x1=math.min(arrastre.x,raton.x),math.max(arrastre.x,raton.x)
+    local y0,y1=math.min(arrastre.y,raton.y),math.max(arrastre.y,raton.y)
+    local eraClic=(x1-x0<4 and y1-y0<4)
+    arrastre=nil
+    if estado~=MODO_JUGAR or pausa.estaEnPausa() then return end
+    if eraClic then clickMapa(raton.x,raton.y); return end
+    selGrupo={}
+    for _,a in ipairs(astronautas) do
+        if not a.dentro and a.x>=x0 and a.x<=x1
+           and a.y>=y0 and a.y<=y1 then
+            selGrupo[#selGrupo+1]=a
+        end
+    end
+    selAstro=selGrupo[1]
+    if #selGrupo>0 then play("construir",0.3) end
 end
