@@ -886,8 +886,10 @@ end
 -- ================= ALIENÍGENAS (insectoides) =================
 local function actualizarAliens(dt)
     -- aparición aleatoria por la oquedad (generador en enemigos.lua)
+    -- tope de 5 enemigos vivos en total, como los 5 colonos
     local yc=MAPA_OY+((CUEVA_Y0+CUEVA_Y1)/2)*T+8
-    local nuevo=enemigos.update(dt,tiempo,(COLS-2)*T+8,yc)  -- en la boca, no dentro
+    local nuevo=#alienigenas<5
+        and enemigos.update(dt,tiempo,(COLS-2)*T+8,yc) or nil
     if nuevo then alienigenas[#alienigenas+1]=nuevo; play("alien",0.35) end
 
     for i=#alienigenas,1,-1 do
