@@ -747,11 +747,11 @@ local function actualizarAstronauta(a,dt)
             if a.tAccion>=ciclo then
                 a.tAccion=0
                 if math.random()<a.torpeza*0.3 then
-                    explosionParticulas(a.txObj*T+8,MAPA_OY+a.tyObj*T+8,{0.6,0.5,0.4},3,20)
+                    explosionParticulas(a.txObj*T+8,MAPA_OY+a.tyObj*T+8,{0,0,0},6,20)
                 else
                     if esPiedra then
                         a.carga.piedra=a.carga.piedra+3
-                        explosionParticulas(a.txObj*T+8,MAPA_OY+a.tyObj*T+8,{0.62,0.58,0.55},3,20)
+                        explosionParticulas(a.txObj*T+8,MAPA_OY+a.tyObj*T+8,{0,0,0},6,20)
                         a.nodosHP=(a.nodosHP or 0)+1
                         if a.nodosHP>=3 then
                             a.nodosHP=0; gridSet(a.txObj,a.tyObj,T_SUELO)
@@ -760,7 +760,7 @@ nodosReclamados[a.tyObj*COLS+a.txObj]=nil
                         end
                     else
                         a.carga.metal=a.carga.metal+1
-                        explosionParticulas(a.txObj*T+8,MAPA_OY+a.tyObj*T+8,{0.95,0.85,0.5},3,20)
+                        explosionParticulas(a.txObj*T+8,MAPA_OY+a.tyObj*T+8,{0,0,0},6,20)
                         a.nodosHP=(a.nodosHP or 0)+1
                         if a.nodosHP>=4 then
                             a.nodosHP=0; gridSet(a.txObj,a.tyObj,T_SUELO)
@@ -917,7 +917,10 @@ local function actualizarAliens(dt)
         if e.muerto then table.remove(alienigenas,i)
         else
             e.flash=math.max(0,e.flash-dt)
-            e.anim=e.anim+dt*(e.vel/8)*6
+            e.quieto=math.max(0,(e.quieto or 0)-dt)
+            if e.quieto<=0 or e.presa then
+                e.anim=e.anim+dt*(e.vel/8)*6
+            end
             e.cd=math.max(0,e.cd-dt)
             -- merodeo paciente: pasea por casillas libres, a veces
             -- vuelve sobre sus pasos, y solo caza si un colono
@@ -936,18 +939,23 @@ local function actualizarAliens(dt)
                         if d<nilD then nilD=d; e.presa=a end
                     end
                 end
-                if e.presa then e.px,e.py,e.antesX,e.antesY=nil,nil,nil,nil end
+                if e.presa then
+                    e.px,e.py,e.antesX,e.antesY,e.quieto=nil,nil,nil,nil,0
+                end
             end
             local tgt=e.presa
             local tx,ty
             if tgt then
                 tx,ty=tgt.x,tgt.y
             elseif dist(e.x,e.y,PUERTA.x,PUERTA.y)<80 then
+                e.quieto=0
                 tx,ty=PUERTA.x,PUERTA.y   -- ve la nave: va a por ella
             else
-                if not e.px then
+                if not e.px and e.quieto<=0 then
                     e.desdeX,e.desdeY=e.x,e.y
-                    if e.antesX and math.random()<0.25 then
+                    if math.random()<0.20 then
+                        e.quieto=2+math.random()*3  -- se queda husmeando
+                    elseif e.antesX and math.random()<0.25 then
                         e.px,e.py=e.antesX,e.antesY  -- vuelta atras
                         e.antesX,e.antesY=nil,nil
                     else
@@ -968,7 +976,7 @@ local function actualizarAliens(dt)
                         if not e.px then e.px,e.py=e.x,e.y end
                     end
                 end
-                tx,ty=e.px,e.py
+                tx,ty=e.px or e.x,e.py or e.y
             end
             local dx,dy=tx-e.x,ty-e.y
             local d=math.sqrt(dx*dx+dy*dy)
@@ -995,7 +1003,7 @@ local function actualizarAliens(dt)
                 -- los bichos detectan las cajas: misma colision y
                 -- mismas rutas por casillas que los colonos
                 e.esAlien=true
-                if moverRecto(e,tx,ty,dt) and not tgt then
+                if moverRecto(e,tx,ty,dt) and not tgt and e.px then
                     -- llego: recuerda de donde venia, por si vuelve
                     e.antesX,e.antesY=e.desdeX,e.desdeY
                     e.px,e.py=nil,nil
