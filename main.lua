@@ -287,6 +287,7 @@ local function estadoTexto(a)
         else return "DENTRO: REFUGIADO" end
     end
     if a.estado=="volverHerido" then return "VOLVIENDO HERIDO" end
+    if a.estado=="volver" then return "VOLVIENDO A LA NAVE" end
     if a.estado=="refugioTormenta" then return "A REFUGIARSE" end
     if a.estado=="combatir" then return "COMBATIENDO" end
     if a.estado=="huir" then return "HUYENDO" end
@@ -614,18 +615,37 @@ local function actualizarAstronauta(a,dt)
     a.sueno=math.min(100,a.sueno+dt*(100/260)*a.suenoNeed)
     a.satisfaccion=math.max(0,a.satisfaccion-dt*(100/300)*a.glotoneria)
     if a.satisfaccion<=0 then a.vida=a.vida-0.4*dt end
- local llamada=objetivo and not objetivo.muerto
- if not llamada and a.sueno >= 95-a.suenoNeed*15 then entrarModulo(a,"dormir"); return end
- if not llamada and a.satisfaccion <= 50-a.glotoneria*15 and almacen.raciones>0.5 then entrarModulo(a,"comer"); return end
     -- oxígeno personal: fuera de la nave siempre baja;
     -- solo se repone dentro, cada uno a su tasa
     a.o2=math.max(0,a.o2-0.45*dt)
     if a.o2<=0 then a.vida=a.vida-2*dt end
-    if not llamada and a.o2<28 then entrarModulo(a,"reponer"); return end
+ local llamada=objetivo and not objetivo.muerto
+    -- volviendo a la nave por una necesidad: camina hasta la
+    -- puerta y solo entra al llegar, nada de teletransporte
+    if a.estado=="volver" and not llamada then
+        if dist(a.x,a.y,PUERTA.x,PUERTA.y)<10 then
+            entrarModulo(a,a.motivoVolver); return
+        end
+        moverRecto(a,PUERTA.x,PUERTA.y,dt)
+        return
+    end
+ if not llamada and a.sueno >= 95-a.suenoNeed*15 then
+     a.estado="volver"; a.motivoVolver="dormir"; a.tarea="idle"
+     liberarMarcasDe(a); return end
+ if not llamada and a.satisfaccion <= 50-a.glotoneria*15 and almacen.raciones>0.5 then
+     a.estado="volver"; a.motivoVolver="comer"; a.tarea="idle"
+     liberarMarcasDe(a); return end
+    if not llamada and a.o2<28 then
+        a.estado="volver"; a.motivoVolver="reponer"; a.tarea="idle"
+        liberarMarcasDe(a); return end
 
     -- ¿entrar a dormir o comer?
-    if not llamada and a.sueno>=85 then entrarModulo(a,"dormir"); return end
-    if not llamada and a.satisfaccion<=35 and almacen.raciones>0.5 then entrarModulo(a,"comer"); return end
+    if not llamada and a.sueno>=85 then
+        a.estado="volver"; a.motivoVolver="dormir"; a.tarea="idle"
+        liberarMarcasDe(a); return end
+    if not llamada and a.satisfaccion<=35 and almacen.raciones>0.5 then
+        a.estado="volver"; a.motivoVolver="comer"; a.tarea="idle"
+        liberarMarcasDe(a); return end
 
     -- alienígena cerca: combatir o huir según valentía
     local enemigo,nilD=nil,70
