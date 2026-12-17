@@ -222,16 +222,16 @@ local function dibujarTileBase(px,py,tipo,tx,ty)
             local hy=hash2(tx*29+i+semillaMapa,ty*13+i*7)
             local w=1+math.floor(hash2(tx+i*11,ty+i*5)*3)
             local h=1+math.floor(hash2(tx+i*7,ty+i*19)*2)
-            love.graphics.rectangle("fill",px+1+math.floor(hx*13),
-                py+3+math.floor(hy*11),w,h)
+            love.graphics.rectangle("fill",px+math.floor(hx*14),
+                py+math.floor(hy*15),w,h)
         end
     elseif tipo==T_VETA then
         -- metal: rombos negros, cantidad y sitios segun la semilla
         love.graphics.setColor(0,0,0,1)
         local n=4+math.floor(hash2(tx*31+semillaMapa,ty*37)*3)
         for i=1,n do
-            local cx=3+math.floor(hash2(tx*41+i*3+semillaMapa,ty*43+i)*11)
-            local cy=4+math.floor(hash2(tx*47+i+semillaMapa,ty*53+i*7)*10)
+            local cx=3+math.floor(hash2(tx*41+i*3+semillaMapa,ty*43+i)*10)
+            local cy=3+math.floor(hash2(tx*47+i+semillaMapa,ty*53+i*7)*10)
             local r=1+math.floor(hash2(tx+i*13,ty+i*17)*3)
             for dy=-r,r do
                 local w=(r-math.abs(dy))*2+1
