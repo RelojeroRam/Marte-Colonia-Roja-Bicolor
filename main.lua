@@ -378,6 +378,10 @@ local function buscarRuta(sx,sy,tx,ty)
 end
 
 local function moverRecto(c,x,y,dt)
+    -- nadie fuera del mapa: pegado al borde, las esquinas del
+    -- cuerpo caian fuera y libre() lo dejaba atrapado para siempre
+    c.x=clamp(c.x,3,COLS*T-4)
+    c.y=clamp(c.y,MAPA_OY+2,MAPA_OY+FILAS*T-6)
     if dist(c.x,c.y,x,y)<2 then c.ruta=nil; return true end
     local tx,ty=math.floor(x/T),math.floor((y-MAPA_OY)/T)
     local clave=versionGrid*100+#invernaderos+#paneles
@@ -1118,8 +1122,8 @@ local function updateMundo(dt)
                      if dist(a.x,a.y,PUERTA.x,PUERTA.y)<22 then e=0 end
                      local nax,nay=a.x-ux*e,a.y-uy*e
                      local nbx,nby=b.x+ux*e,b.y+uy*e
-                     if not esSolido(math.floor(nax/T),math.floor((nay-MAPA_OY)/T)) then a.x,a.y=nax,nay end
-                     if not esSolido(math.floor(nbx/T),math.floor((nby-MAPA_OY)/T)) then b.x,b.y=nbx,nby end
+                     if libre(nax,nay) then a.x,a.y=nax,nay end
+                     if libre(nbx,nby) then b.x,b.y=nbx,nby end
                  end
              end
          end
@@ -1505,8 +1509,8 @@ local function dibujarMundo()
     end
     if durmiendo then
         local sube=(tiempo*5)%12
-        fp.print("Z",PUERTA.x+5,PUERTA.y-22-sube,1,1,1,1)
-        fp.print("Z",PUERTA.x+10,PUERTA.y-28-sube,1,1,1,1)
+        fp.print("Z",PUERTA.x+5,PUERTA.y-22-sube,1,1,0,0)
+        fp.print("Z",PUERTA.x+10,PUERTA.y-28-sube,1,1,0,0)
     end
     for _,p in ipairs(particulas) do
         love.graphics.setColor(p.color[1],p.color[2],p.color[3],math.max(0,p.vida/p.vidaMax))
@@ -1801,6 +1805,8 @@ end
 
 -- clic suelto en el mapa: marca, objetivo, elegir colono u ordenar
 local function clickMapa(mx,my)
+    mx=clamp(mx,4,COLS*T-4)
+    my=clamp(my,MAPA_OY+3,MAPA_OY+FILAS*T-6)
     if my>=MAPA_OY and my<MAPA_OY+FILAS*T then
         local tx,ty=math.floor(mx/T),math.floor((my-MAPA_OY)/T)
         local g=gridGet(tx,ty)
@@ -1833,8 +1839,9 @@ local function clickMapa(mx,my)
         end
         for i,a in ipairs(selGrupo) do
             if not a.dentro then
-                a.ordenX=mx+((i-1)%3-1)*10
-                a.ordenY=my+(math.floor((i-1)/3)-0.5)*10
+                a.ordenX=clamp(mx+((i-1)%3-1)*10,4,COLS*T-4)
+                a.ordenY=clamp(my+(math.floor((i-1)/3)-0.5)*10,
+                    MAPA_OY+3,MAPA_OY+FILAS*T-6)
                 a.tarea="orden"; a.estado="tarea"
                 liberarMarcasDe(a)
             end
