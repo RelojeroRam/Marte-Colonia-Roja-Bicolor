@@ -1361,7 +1361,7 @@ local function dibujarMundo()
     for _,e in ipairs(alienigenas) do dibujarAlien(e) end
     for _,a in ipairs(astronautas) do if not a.dentro then dibujarAstronauta(a) end end
     if selAstro and not selAstro.dentro then
-        love.graphics.setColor(1,1,1,1)
+        love.graphics.setColor(0,0,0,1)
         love.graphics.rectangle("line",selAstro.x-6.5,selAstro.y-7.5,13,15)
     end
     for _,p in ipairs(proyectiles) do dibujarProyectil(p) end
@@ -1423,25 +1423,24 @@ local function filaColonos(x,y)
     for i=1,5 do
         local a=astronautas[i]
         local bx=x+(i-1)*10
-        love.graphics.setColor(1,0,0,1)
+        if a and selAstro==a then love.graphics.setColor(1,1,1,1)
+        else love.graphics.setColor(1,0,0,1) end
         love.graphics.rectangle("line",bx+0.5,y+0.5,9,11)
-        if a and selAstro==a then
-            love.graphics.setColor(1,1,1,1)
-            love.graphics.rectangle("line",bx-0.5,y-0.5,11,13)
-        end
         if a then miniColono(bx+2,y+1,{1,0,0})
         else miniColono(bx+2,y+1,{0.25,0.25,0.25}) end
     end
 end
 
 local function fichaColono(a,y)
-    retrato.dibujar(a,168,y,1)
-    fp.print(a.nombre.."  "..estadoTexto(a),192,y+1,1,1,1,1)
+    -- el retrato vive en la esquina derecha del panel, sin pisar
+    -- ni los cinco recuadros ni las tres lineas de la ficha
+    retrato.dibujar(a,298,y-2,1)
+    fp.print(a.nombre.."  "..estadoTexto(a),168,y+1,1,1,1,1)
     local rasgos=rasgosDe(a)
     if fp.ancho(rasgos,1)>124 then rasgos=rasgos:sub(1,30) end
-    fp.print(rasgos,192,y+8,1,1,0,0)
-    fp.print("O2",192,y+15,1,1,1,1); barraInfo(206,y+15,44,a.o2/a.o2Max)
-    fp.print("VIDA",256,y+15,1,1,1,1); barraInfo(276,y+15,40,a.vida/a.vidaMax)
+    fp.print(rasgos,168,y+7,1,1,0,0)
+    fp.print("O2",168,y+13,1,1,1,1); barraInfo(182,y+13,44,a.o2/a.o2Max)
+    fp.print("VIDA",232,y+13,1,1,1,1); barraInfo(252,y+13,40,a.vida/a.vidaMax)
 end
 
 local function fichaEnemigo(e,y)
@@ -1457,9 +1456,9 @@ local function fichaEnemigo(e,y)
     love.graphics.rectangle("fill",174,y+6,1,1)
     love.graphics.rectangle("fill",178,y+6,1,1)
     fp.print(e.tipo:upper(),192,y+1,1,1,1,1)
-    fp.print(objetivo==e and "OBJETIVO MARCADO" or "CLICK: MARCAR",192,y+8,1,1,0,0)
-    fp.print("VIDA",192,y+15,1,1,1,1)
-    barraInfo(214,y+15,70,e.vida/e.vidaMax)
+    fp.print(objetivo==e and "OBJETIVO MARCADO" or "CLICK: MARCAR",192,y+7,1,1,0,0)
+    fp.print("VIDA",192,y+13,1,1,1,1)
+    barraInfo(214,y+13,70,e.vida/e.vidaMax)
 end
 
 local function fichaItem(titulo,linea,y)
@@ -1494,9 +1493,9 @@ local function dibujarFicha(y)
     end
     if raton.x>=6 and raton.x<=46 and raton.y>=MAPA_OY+80 and raton.y<=MAPA_OY+132 then
         fp.print("NAVE NIVEL "..base.nivel,168,cy+1,1,1,1,1)
-        fp.print("VIDA",168,cy+9,1,1,1,1)
-        barraInfo(190,cy+9,70,base.vida/base.vidaMax)
-        fp.print("PANEL+CULTIVO: PARA 2",168,cy+16,1,1,0,0)
+        fp.print("VIDA",168,cy+7,1,1,1,1)
+        barraInfo(190,cy+7,70,base.vida/base.vidaMax)
+        fp.print("PANEL+CULTIVO: PARA 2",168,cy+13,1,1,0,0)
         return
     end
     if raton.y>=MAPA_OY and raton.y<MAPA_OY+FILAS*T then
@@ -1568,25 +1567,25 @@ local function dibujarBarra()
     for _,a in ipairs(astronautas) do if a.dentro then dentro=dentro+1 end end
     fp.print("O2 "..math.floor(almacen.oxigeno).." PIE "..math.floor(almacen.piedra)
         .." MET "..math.floor(almacen.metal).." SEM "..math.floor(almacen.semillas)
-        .." RAC "..math.floor(almacen.raciones),4,y+3,1,1,1,1)
+        .." RAC "..math.floor(almacen.raciones),4,y+2,1,1,1,1)
     fp.print("ENERGIA +"..prod.."/-"..cons.."  COLONOS "..#astronautas.."/5 D:"..dentro
-        ..(velocidadJuego>1 and "  X2" or ""),4,y+10,1,1,1,1)
+        ..(velocidadJuego>1 and "  X2" or ""),4,y+9,1,1,1,1)
     -- botones de construir
     for i,key in ipairs(ORDEN_EDIF) do
         local def=DEF_EDIFICIOS[key]; local x=3+(i-1)*52
         local sel=modoConstruccion==key
         if sel then love.graphics.setColor(1,1,1,1) else love.graphics.setColor(0,0,0,1) end
-        love.graphics.rectangle("fill",x,y+18,50,12)
-        love.graphics.setColor(1,1,1,1); love.graphics.rectangle("line",x+0.5,y+18.5,49,11)
+        love.graphics.rectangle("fill",x,y+17,50,14)
+        love.graphics.setColor(1,1,1,1); love.graphics.rectangle("line",x+0.5,y+17.5,49,13)
         local tinta=sel and 0 or 1
-        fp.print(def.tecla.." "..def.piedra.."P "..def.metal.."M",x+2,y+19,1,tinta,tinta,tinta)
-        fp.print(def.nombre:sub(1,8),x+2,y+25,1,tinta,tinta,tinta)
+        fp.print(def.tecla.." "..def.piedra.."P "..def.metal.."M",x+2,y+18,1,tinta,tinta,tinta)
+        fp.print(def.nombre:sub(1,8),x+2,y+24,1,tinta,tinta,tinta)
     end
     local x=107
-    love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",x,y+18,50,12)
-    love.graphics.setColor(1,1,1,1); love.graphics.rectangle("line",x+0.5,y+18.5,49,11)
-    fp.print("3 "..COSTE_AMPLIAR.piedra.."P "..COSTE_AMPLIAR.metal.."M",x+2,y+19,1,1,1,1)
-    fp.print("AMPLIA N"..base.nivel,x+2,y+25,1,1,1,1)
+    love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",x,y+17,50,14)
+    love.graphics.setColor(1,1,1,1); love.graphics.rectangle("line",x+0.5,y+17.5,49,13)
+    fp.print("3 "..COSTE_AMPLIAR.piedra.."P "..COSTE_AMPLIAR.metal.."M",x+2,y+18,1,1,1,1)
+    fp.print("AMPLIA N"..base.nivel,x+2,y+24,1,1,1,1)
     dibujarFicha(y)
 end
 
@@ -1692,12 +1691,12 @@ function love.mousepressed(x,y,b)
         if my>=yBarra then
             for i,key in ipairs(ORDEN_EDIF) do
                 local bx=3+(i-1)*52
-                if mx>=bx and mx<=bx+50 and my>=yBarra+18 and my<=yBarra+30 then
+                if mx>=bx and mx<=bx+50 and my>=yBarra+17 and my<=yBarra+31 then
                     modoConstruccion=(modoConstruccion==key) and nil or key
                     play("construir",0.3); return
                 end
             end
-            if mx>=107 and mx<=157 and my>=yBarra+18 and my<=yBarra+30 then
+            if mx>=107 and mx<=157 and my>=yBarra+17 and my<=yBarra+31 then
                 intentarAmpliar(); return
             end
             for i=1,5 do
