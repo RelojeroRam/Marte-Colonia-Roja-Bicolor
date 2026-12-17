@@ -1358,23 +1358,30 @@ local function dibujarAlien(e)
         love.graphics.setColor(cuerpo,cuerpo,cuerpo,1)
         for i=0,2 do
             local paso=((fase+i)%2==0) and 0 or 1
-            local yy=y-3+i*3
-            love.graphics.rectangle("fill",x-8,yy-paso,3,1)
-            love.graphics.rectangle("fill",x-8,yy+1-paso,1,2)
-            love.graphics.rectangle("fill",x+5,yy-(1-paso),3,1)
-            love.graphics.rectangle("fill",x+7,yy+2-paso,1,2)
+            local yy=y-4+i*4
+            love.graphics.rectangle("fill",x-10,yy-paso,4,1)
+            love.graphics.rectangle("fill",x-10,yy+1-paso,1,3)
+            love.graphics.rectangle("fill",x-11,yy+3-paso,3,1)
+            love.graphics.rectangle("fill",x+6,yy-(1-paso),4,1)
+            love.graphics.rectangle("fill",x+9,yy+2-paso,1,3)
+            love.graphics.rectangle("fill",x+8,yy+4-paso,3,1)
         end
-        love.graphics.rectangle("fill",x-5,y-6,10,11)
+        -- caja ancha con hombros: nada de abdomen de araña
+        love.graphics.rectangle("fill",x-6,y-7,12,13)
+        love.graphics.rectangle("fill",x-8,y-5,2,4)
+        love.graphics.rectangle("fill",x+6,y-5,2,4)
         if e.flash>0 then love.graphics.setColor(0,0,0,1)
         else love.graphics.setColor(1,0,0,1) end
-        love.graphics.rectangle("fill",x-5,y-6,10,1)
-        love.graphics.rectangle("fill",x+dir*3-1,y-3,2,2)
-        love.graphics.rectangle("fill",x-3,y+2,6,1)
+        love.graphics.rectangle("fill",x-6,y-7,12,1)
+        love.graphics.rectangle("fill",x+dir*3-1,y-4,3,3)
+        love.graphics.rectangle("fill",x-1,y+1,1,4)
+        love.graphics.rectangle("fill",x-4,y+5,8,1)
         love.graphics.setColor(cuerpo,cuerpo,cuerpo,1)
-        love.graphics.rectangle("fill",x-1,y-9,1,3)
+        love.graphics.rectangle("fill",x+dir*3,y-3,1,1)
+        love.graphics.rectangle("fill",x-1,y-10,1,3)
         if e.flash>0 then love.graphics.setColor(0,0,0,1)
         else love.graphics.setColor(1,0,0,1) end
-        love.graphics.rectangle("fill",x-1,y-10,1,1)
+        love.graphics.rectangle("fill",x-2,y-11,3,1)
         if e.vida<e.vidaMax then barra(x-w,y-s-7,w*2,2,e.vida/e.vidaMax) end
         return
     end
