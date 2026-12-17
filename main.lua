@@ -642,7 +642,7 @@ local function actualizarAstronauta(a,dt)
  if not llamada and a.satisfaccion <= 50-a.glotoneria*15 and almacen.raciones>0.5 then
      a.estado="volver"; a.motivoVolver="comer"; a.tarea="idle"
      liberarMarcasDe(a); return end
-    if not llamada and a.o2<28 then
+    if not llamada and a.o2<a.o2Max/2 then
         a.estado="volver"; a.motivoVolver="reponer"; a.tarea="idle"
         liberarMarcasDe(a); return end
 
@@ -1730,19 +1730,36 @@ local function dibujarBarra()
     local prod=NAVE_ENERGIA+#paneles*3; local cons=2+2*#invernaderos
     local dentro=0
     for _,a in ipairs(astronautas) do if a.dentro then dentro=dentro+1 end end
-    fp.print("O2 "..math.floor(almacen.oxigeno).." PIE "..math.floor(almacen.piedra)
-        .." MET "..math.floor(almacen.metal).." SEM "..math.floor(almacen.semillas)
-        .." RAC "..math.floor(almacen.raciones),4,y+2,1,1,1,1)
-    fp.print("ENERGIA +"..prod.."/-"..cons.."  COLONOS "..#astronautas.."/5 D:"..dentro
-        ..(velocidadJuego>1 and "  X2" or ""),4,y+9,1,1,1,1)
+    -- HUD blanco con toques rojos: el oxigeno almacenado en la
+    -- nave manda, en numeros grandes; rojo si baja de la mitad
+    local o2bajo=almacen.oxigeno<CAP_O2/2
+    fp.print("O2",4,y+1,2,1,0,0)
+    if o2bajo then fp.print(math.floor(almacen.oxigeno),24,y+1,2,1,0,0)
+    else fp.print(math.floor(almacen.oxigeno),24,y+1,2,1,1,1) end
+    love.graphics.setColor(1,0,0,1)
+    love.graphics.rectangle("line",4.5,y+15.5,47,1)
+    love.graphics.rectangle("fill",5,y+16,46*almacen.oxigeno/CAP_O2,1)
+    fp.print("PIE",58,y+2,1,1,0,0)
+    fp.print(math.floor(almacen.piedra),74,y+2,1,1,1,1)
+    fp.print("MET",94,y+2,1,1,0,0)
+    fp.print(math.floor(almacen.metal),110,y+2,1,1,1,1)
+    fp.print("SEM",130,y+2,1,1,0,0)
+    fp.print(math.floor(almacen.semillas),146,y+2,1,1,1,1)
+    fp.print("RAC",58,y+9,1,1,0,0)
+    fp.print(math.floor(almacen.raciones),74,y+9,1,1,1,1)
+    fp.print("EN",94,y+9,1,1,0,0)
+    fp.print("+"..prod.."/-"..cons,104,y+9,1,1,1,1)
+    fp.print("COL",130,y+9,1,1,0,0)
+    fp.print(#astronautas.."/5",146,y+9,1,1,1,1)
+    if velocidadJuego>1 then fp.print("X2",156,y+2,1,1,0,0) end
     -- botones de construir
     for i,key in ipairs(ORDEN_EDIF) do
         local def=DEF_EDIFICIOS[key]; local x=3+(i-1)*52
         local sel=modoConstruccion==key
-        if sel then love.graphics.setColor(1,1,1,1) else love.graphics.setColor(0,0,0,1) end
+        if sel then love.graphics.setColor(1,0,0,1) else love.graphics.setColor(0,0,0,1) end
         love.graphics.rectangle("fill",x,y+17,50,14)
         love.graphics.setColor(1,1,1,1); love.graphics.rectangle("line",x+0.5,y+17.5,49,13)
-        local tinta=sel and 0 or 1
+        local tinta=1
         fp.print(def.tecla.." "..def.piedra.."P "..def.metal.."M",x+2,y+18,1,tinta,tinta,tinta)
         fp.print(def.nombre:sub(1,8),x+2,y+24,1,tinta,tinta,tinta)
     end
