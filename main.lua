@@ -949,7 +949,7 @@ local function actualizarAliens(dt)
                     tgt.vida=tgt.vida-e.danno; tgt.flash=0.15; tgt.herido=true
                     explosionParticulas(tgt.x,tgt.y,{1,0.4,0.3},3,25)
                 end
-            elseif not tgt and d<18 then
+            elseif not tgt and dist(e.x,e.y,PUERTA.x,PUERTA.y)<18 then
                 if e.cd<=0 then
                     e.cd=e.cad
                     base.vida=base.vida-e.danno
