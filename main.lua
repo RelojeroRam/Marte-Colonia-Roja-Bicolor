@@ -924,7 +924,21 @@ local function actualizarAliens(dt)
         if e.muerto then table.remove(alienigenas,i)
         else
             e.flash=math.max(0,e.flash-dt)
+            -- personalidad: cada bicho nace con su paciencia; unos
+            -- apenas paran y otros se quedan quietos a cada rato
+            if not e.paciencia then
+                e.paciencia=0.05+math.random()^2*0.6
+            end
             e.quieto=math.max(0,(e.quieto or 0)-dt)
+            -- en la parada se espeja de vez en cuando, como si
+            -- mirara a un lado y a otro decidiendo su ruta
+            if e.quieto>0 and not e.presa then
+                e.tMira=(e.tMira or 0)-dt
+                if e.tMira<=0 then
+                    e.dir=-(e.dir or -1)
+                    e.tMira=0.8+math.random()*1.4
+                end
+            end
             if e.quieto<=0 or e.presa then
                 e.anim=e.anim+dt*(e.vel/8)*6
             end
@@ -948,6 +962,7 @@ local function actualizarAliens(dt)
                 end
                 if e.presa then
                     e.px,e.py,e.antesX,e.antesY,e.quieto=nil,nil,nil,nil,0
+                    e.decidiendo=false
                 end
             end
             local tgt=e.presa
@@ -955,17 +970,26 @@ local function actualizarAliens(dt)
             if tgt then
                 tx,ty=tgt.x,tgt.y
             elseif dist(e.x,e.y,PUERTA.x,PUERTA.y)<80 then
-                e.quieto=0
+                e.quieto=0; e.decidiendo=false
                 tx,ty=PUERTA.x,PUERTA.y   -- ve la nave: va a por ella
             else
                 if not e.px and e.quieto<=0 then
                     e.desdeX,e.desdeY=e.x,e.y
-                    if math.random()<0.20 then
-                        e.quieto=2+math.random()*3  -- se queda husmeando
-                    elseif e.antesX and math.random()<0.25 then
+                    -- si viene de una parada, echa a andar hacia
+                    -- donde miraba al final, o arriba/abajo
+                    local rumbo=e.decidiendo and (e.dir or -1) or nil
+                    local vueltaOk=e.antesX and (not rumbo
+                        or (e.antesX-e.x)*rumbo>8
+                        or math.abs(e.antesX-e.x)<=16)
+                    if math.random()<e.paciencia then
+                        e.quieto=1.5+math.random()*(2+e.paciencia*7)
+                        e.decidiendo=true; e.tMira=0.8+math.random()*1.4
+                    elseif vueltaOk and math.random()<0.25 then
+                        e.decidiendo=false
                         e.px,e.py=e.antesX,e.antesY  -- vuelta atras
                         e.antesX,e.antesY=nil,nil
                     else
+                        e.decidiendo=false
                         -- nueva casilla de paseo: libre y a 2-7 losas;
                         -- solo un 3% de las veces tira hacia la nave
                         local haciaNave=math.random()<0.03
@@ -975,6 +999,8 @@ local function actualizarAliens(dt)
                             local x,y=gx*T+8,MAPA_OY+gy*T+8
                             local d=dist(e.x,e.y,x,y)
                             if not esSolido(gx,gy) and d>=32 and d<=112
+                                and (not rumbo or (x-e.x)*rumbo>8
+                                    or math.abs(x-e.x)<=16)
                                 and (not haciaNave
                                     or dist(x,y,PUERTA.x,PUERTA.y)<dPuerta-24) then
                                 e.px,e.py=x,y; break
