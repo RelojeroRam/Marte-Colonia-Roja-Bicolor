@@ -897,9 +897,11 @@ local function actualizarAliens(dt)
             e.flash=math.max(0,e.flash-dt)
             e.anim=e.anim+dt*(e.vel/8)*6
             e.cd=math.max(0,e.cd-dt)
-            -- merodeo con deriva: pasea por casillas libres tendiendo
-            -- hacia la colonia, y solo caza si un colono exterior
-            -- entra en su radio de cercania (56); lo pierde a los 72
+            -- merodeo paciente: pasea por casillas libres, a veces
+            -- vuelve sobre sus pasos, y solo caza si un colono
+            -- exterior entra en su radio de cercania (56); lo
+            -- pierde a los 72. Hacia la nave solo va si la ve
+            -- (puerta a menos de 80) o en un 3% de sus paseos
             if e.presa and (e.presa.dentro or e.presa.vida<=0
                 or dist(e.x,e.y,e.presa.x,e.presa.y)>72) then
                 e.presa=nil
@@ -912,30 +914,37 @@ local function actualizarAliens(dt)
                         if d<nilD then nilD=d; e.presa=a end
                     end
                 end
-                if e.presa then e.px,e.py=nil,nil end
+                if e.presa then e.px,e.py,e.antesX,e.antesY=nil,nil,nil,nil end
             end
             local tgt=e.presa
             local tx,ty
             if tgt then
                 tx,ty=tgt.x,tgt.y
-            elseif dist(e.x,e.y,PUERTA.x,PUERTA.y)<18 then
-                tx,ty=PUERTA.x,PUERTA.y   -- llego a la puerta: la ataca
+            elseif dist(e.x,e.y,PUERTA.x,PUERTA.y)<80 then
+                tx,ty=PUERTA.x,PUERTA.y   -- ve la nave: va a por ella
             else
                 if not e.px then
-                    -- nueva casilla de paseo: libre, a 2-7 losas, y
-                    -- casi siempre algo mas cerca de la colonia
-                    local dPuerta=dist(e.x,e.y,PUERTA.x,PUERTA.y)
-                    for _=1,24 do
-                        local gx,gy=math.random(0,COLS-1),math.random(0,FILAS-1)
-                        local x,y=gx*T+8,MAPA_OY+gy*T+8
-                        local d=dist(e.x,e.y,x,y)
-                        if not esSolido(gx,gy) and d>=32 and d<=112
-                            and (math.random()<0.3
-                                or dist(x,y,PUERTA.x,PUERTA.y)<dPuerta+16) then
-                            e.px,e.py=x,y; break
+                    e.desdeX,e.desdeY=e.x,e.y
+                    if e.antesX and math.random()<0.25 then
+                        e.px,e.py=e.antesX,e.antesY  -- vuelta atras
+                        e.antesX,e.antesY=nil,nil
+                    else
+                        -- nueva casilla de paseo: libre y a 2-7 losas;
+                        -- solo un 3% de las veces tira hacia la nave
+                        local haciaNave=math.random()<0.03
+                        local dPuerta=dist(e.x,e.y,PUERTA.x,PUERTA.y)
+                        for _=1,24 do
+                            local gx,gy=math.random(0,COLS-1),math.random(0,FILAS-1)
+                            local x,y=gx*T+8,MAPA_OY+gy*T+8
+                            local d=dist(e.x,e.y,x,y)
+                            if not esSolido(gx,gy) and d>=32 and d<=112
+                                and (not haciaNave
+                                    or dist(x,y,PUERTA.x,PUERTA.y)<dPuerta-24) then
+                                e.px,e.py=x,y; break
+                            end
                         end
+                        if not e.px then e.px,e.py=e.x,e.y end
                     end
-                    if not e.px then e.px,e.py=e.x,e.y end
                 end
                 tx,ty=e.px,e.py
             end
@@ -965,7 +974,9 @@ local function actualizarAliens(dt)
                 -- mismas rutas por casillas que los colonos
                 e.esAlien=true
                 if moverRecto(e,tx,ty,dt) and not tgt then
-                    e.px,e.py=nil,nil   -- llego: a elegir otra casilla
+                    -- llego: recuerda de donde venia, por si vuelve
+                    e.antesX,e.antesY=e.desdeX,e.desdeY
+                    e.px,e.py=nil,nil
                 end
             end
         end
