@@ -897,16 +897,48 @@ local function actualizarAliens(dt)
             e.flash=math.max(0,e.flash-dt)
             e.anim=e.anim+dt*(e.vel/8)*6
             e.cd=math.max(0,e.cd-dt)
-            -- objetivo: astronauta exterior cercano o la puerta del módulo
-            local tgt,nilD=nil,90
-            for _,a in ipairs(astronautas) do
-                if not a.dentro then
-                    local d=dist(e.x,e.y,a.x,a.y)
-                    if d<nilD then nilD=d; tgt=a end
-                end
+            -- merodeo con deriva: pasea por casillas libres tendiendo
+            -- hacia la colonia, y solo caza si un colono exterior
+            -- entra en su radio de cercania (56); lo pierde a los 72
+            if e.presa and (e.presa.dentro or e.presa.vida<=0
+                or dist(e.x,e.y,e.presa.x,e.presa.y)>72) then
+                e.presa=nil
             end
+            if not e.presa then
+                local nilD=56
+                for _,a in ipairs(astronautas) do
+                    if not a.dentro then
+                        local d=dist(e.x,e.y,a.x,a.y)
+                        if d<nilD then nilD=d; e.presa=a end
+                    end
+                end
+                if e.presa then e.px,e.py=nil,nil end
+            end
+            local tgt=e.presa
             local tx,ty
-            if tgt then tx,ty=tgt.x,tgt.y else tx,ty=PUERTA.x,PUERTA.y end
+            if tgt then
+                tx,ty=tgt.x,tgt.y
+            elseif dist(e.x,e.y,PUERTA.x,PUERTA.y)<18 then
+                tx,ty=PUERTA.x,PUERTA.y   -- llego a la puerta: la ataca
+            else
+                if not e.px then
+                    -- nueva casilla de paseo: libre, a 2-7 losas, y
+                    -- casi siempre algo mas cerca de la colonia
+                    local dPuerta=dist(e.x,e.y,PUERTA.x,PUERTA.y)
+                    for _=1,24 do
+                        local gx,gy=math.random(0,COLS-1),math.random(0,FILAS-1)
+                        local x,y=gx*T+8,MAPA_OY+gy*T+8
+                        local d=dist(e.x,e.y,x,y)
+                        if not esSolido(gx,gy) and d>=32 and d<=112
+                            and (math.random()<0.3
+                                or dist(x,y,PUERTA.x,PUERTA.y)<dPuerta+16) then
+                            e.px,e.py=x,y; break
+                        end
+                    end
+                    if not e.px then e.px,e.py=e.x,e.y end
+                end
+                tx,ty=e.px,e.py
+            end
             local dx,dy=tx-e.x,ty-e.y
             local d=math.sqrt(dx*dx+dy*dy)
             if d>0.5 then e.dir=dx>0 and 1 or -1 end
@@ -932,7 +964,9 @@ local function actualizarAliens(dt)
                 -- los bichos detectan las cajas: misma colision y
                 -- mismas rutas por casillas que los colonos
                 e.esAlien=true
-                moverRecto(e,tx,ty,dt)
+                if moverRecto(e,tx,ty,dt) and not tgt then
+                    e.px,e.py=nil,nil   -- llego: a elegir otra casilla
+                end
             end
         end
     end
