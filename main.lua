@@ -624,7 +624,7 @@ local function actualizarAstronauta(a,dt)
     if a.satisfaccion<=0 then a.vida=a.vida-0.4*dt end
     -- oxígeno personal: fuera de la nave siempre baja;
     -- solo se repone dentro, cada uno a su tasa
-    a.o2=math.max(0,a.o2-0.225*dt)
+    a.o2=math.max(0,a.o2-0.1125*dt)
     if a.o2<=0 then a.vida=a.vida-2*dt end
  local llamada=objetivo and not objetivo.muerto
     -- volviendo a la nave por una necesidad: camina hasta la
@@ -918,6 +918,9 @@ local function actualizarAliens(dt)
     local nuevo=#alienigenas<5
         and enemigos.update(dt,tiempo,(COLS-2)*T+8,yc) or nil
     if nuevo then alienigenas[#alienigenas+1]=nuevo; play("alien",0.35) end
+    -- rampa de dificultad: calma hasta el sol 5, y entre el 5
+    -- y el 6 los bichos se aceleran y paran menos
+    local rampa=clamp(tiempo/120-5,0,1)
 
     for i=#alienigenas,1,-1 do
         local e=alienigenas[i]
@@ -927,8 +930,10 @@ local function actualizarAliens(dt)
             -- personalidad: cada bicho nace con su paciencia, y
             -- de principio todos tienden mucho a quedarse quietos
             if not e.paciencia then
-                e.paciencia=0.30+math.random()*0.55
+                e.paciencia=0.55+math.random()*0.40
+                e.velBase=e.vel
             end
+            e.vel=e.velBase*(1+0.35*rampa)
             e.quieto=math.max(0,(e.quieto or 0)-dt)
             -- en la parada se espeja de vez en cuando, como si
             -- mirara a un lado y a otro decidiendo su ruta
@@ -981,8 +986,9 @@ local function actualizarAliens(dt)
                     local vueltaOk=e.antesX and (not rumbo
                         or (e.antesX-e.x)*rumbo>8
                         or math.abs(e.antesX-e.x)<=16)
-                    if math.random()<e.paciencia then
-                        e.quieto=1.5+math.random()*(2+e.paciencia*7)
+                    if math.random()<e.paciencia*(1-0.5*rampa) then
+                        e.quieto=(3+math.random()*(4+e.paciencia*14))
+                            *(1-0.5*rampa)
                         e.decidiendo=true; e.tMira=0.8+math.random()*1.4
                     elseif vueltaOk and math.random()<0.25 then
                         e.decidiendo=false
@@ -998,7 +1004,8 @@ local function actualizarAliens(dt)
                             local gx,gy=math.random(0,COLS-1),math.random(0,FILAS-1)
                             local x,y=gx*T+8,MAPA_OY+gy*T+8
                             local d=dist(e.x,e.y,x,y)
-                            if not esSolido(gx,gy) and d>=32 and d<=112
+                            if not esSolido(gx,gy)
+                                and d>=16+16*rampa and d<=56+56*rampa
                                 and (not rumbo or (x-e.x)*rumbo>8
                                     or math.abs(x-e.x)<=16)
                                 and (not haciaNave
@@ -1132,7 +1139,7 @@ local function updateMundo(dt)
     -- soporte vital de la base
     almacen.oxigeno=math.min(CAP_O2,almacen.oxigeno+NAVE_O2*dt)
     almacen.raciones=math.min(CAP_RAC,almacen.raciones+NAVE_RACIONES*dt)
-    almacen.oxigeno=math.max(0,almacen.oxigeno-#astronautas*0.11*dt)
+    almacen.oxigeno=math.max(0,almacen.oxigeno-#astronautas*0.055*dt)
     if almacen.oxigeno<=0 then
         for _,a in ipairs(astronautas) do
             if a.dentro or a.o2<=0 then a.vida=a.vida-1*dt end
