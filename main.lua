@@ -1363,8 +1363,8 @@ local function dibujarAlien(e)
             love.graphics.rectangle("fill",x-10,yy+1-paso,1,3)
             love.graphics.rectangle("fill",x-11,yy+3-paso,3,1)
             love.graphics.rectangle("fill",x+6,yy-(1-paso),4,1)
-            love.graphics.rectangle("fill",x+9,yy+2-paso,1,3)
-            love.graphics.rectangle("fill",x+8,yy+4-paso,3,1)
+            love.graphics.rectangle("fill",x+9,yy+1-(1-paso),1,3)
+            love.graphics.rectangle("fill",x+8,yy+3-(1-paso),3,1)
         end
         -- caja ancha con hombros: nada de abdomen de araña
         love.graphics.rectangle("fill",x-6,y-7,12,13)
