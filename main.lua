@@ -1362,7 +1362,7 @@ local function dibujarMundo()
     for _,a in ipairs(astronautas) do if not a.dentro then dibujarAstronauta(a) end end
     if selAstro and not selAstro.dentro then
         love.graphics.setColor(0,0,0,1)
-        love.graphics.rectangle("line",selAstro.x-6.5,selAstro.y-7.5,13,15)
+        love.graphics.rectangle("line",selAstro.x-T/2+0.5,selAstro.y-T/2+0.5,T-1,T-1)
     end
     for _,p in ipairs(proyectiles) do dibujarProyectil(p) end
     for _,c in ipairs(capsulas) do
