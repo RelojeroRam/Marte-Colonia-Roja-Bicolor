@@ -1856,6 +1856,41 @@ local function icono(tipo,x,y,tinta)
     end
 end
 
+-- siluetas de los botones: el edificio se reconoce sin nombre
+local function miniEdificio(tipo,x,y,sel)
+    love.graphics.setColor(1,1,1,1)
+    if tipo=="invernadero" then
+        love.graphics.rectangle("line",x+0.5,y+2.5,11,9)
+        love.graphics.rectangle("fill",x+4,y,4,2)
+        if sel then love.graphics.setColor(1,1,1,1)
+        else love.graphics.setColor(1,0,0,1) end
+        love.graphics.rectangle("fill",x+5,y+6,1,4)
+        love.graphics.rectangle("fill",x+3,y+5,2,1)
+        love.graphics.rectangle("fill",x+6,y+5,2,1)
+    elseif tipo=="solar" then
+        love.graphics.rectangle("line",x+0.5,y+0.5,11,7)
+        love.graphics.rectangle("fill",x+4,y+1,1,6)
+        love.graphics.rectangle("fill",x+8,y+1,1,6)
+        love.graphics.rectangle("fill",x+1,y+4,10,1)
+        love.graphics.rectangle("fill",x+5,y+8,1,3)
+        love.graphics.rectangle("fill",x+3,y+11,5,1)
+    else  -- ampliar: la nave con un mas
+        love.graphics.rectangle("fill",x+3,y,5,3)
+        love.graphics.rectangle("fill",x+1,y+3,9,7)
+        if sel then love.graphics.setColor(1,0,0,1)
+        else love.graphics.setColor(0,0,0,1) end
+        love.graphics.rectangle("fill",x+5,y+6,1,4)
+        love.graphics.setColor(1,0,0,1)
+        love.graphics.rectangle("fill",x+9,y+1,1,5)
+        love.graphics.rectangle("fill",x+7,y+3,5,1)
+    end
+end
+
+local function costeIconos(x,y,piedra,metal)
+    icono("piedra",x,y+1); fp.print(piedra,x+8,y+1,1,1,1,1)
+    icono("metal",x,y+8);  fp.print(metal,x+8,y+8,1,1,1,1)
+end
+
 local function dibujarBarra()
     local y=240-BARRA_ALTO
     love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",0,y,320,BARRA_ALTO)
@@ -1892,15 +1927,20 @@ local function dibujarBarra()
         if sel then love.graphics.setColor(1,0,0,1) else love.graphics.setColor(0,0,0,1) end
         love.graphics.rectangle("fill",x,y+17,50,14)
         love.graphics.setColor(1,1,1,1); love.graphics.rectangle("line",x+0.5,y+17.5,49,13)
-        local tinta=1
-        fp.print(def.tecla.." "..def.piedra.."P "..def.metal.."M",x+2,y+18,1,tinta,tinta,tinta)
-        fp.print(def.nombre:sub(1,8),x+2,y+24,1,tinta,tinta,tinta)
+        fp.print(def.tecla,x+2,y+18,1,1,1,1)
+        miniEdificio(key,x+9,y+18,sel)
+        costeIconos(x+26,y+17,def.piedra,def.metal)
     end
     local x=107
     love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",x,y+17,50,14)
     love.graphics.setColor(1,1,1,1); love.graphics.rectangle("line",x+0.5,y+17.5,49,13)
-    fp.print("3 "..COSTE_AMPLIAR.piedra.."P "..COSTE_AMPLIAR.metal.."M",x+2,y+18,1,1,1,1)
-    fp.print("AMPLIA N"..base.nivel,x+2,y+24,1,1,1,1)
+    fp.print("3",x+2,y+18,1,1,1,1)
+    miniEdificio("ampliar",x+9,y+18,false)
+    costeIconos(x+26,y+17,COSTE_AMPLIAR.piedra,COSTE_AMPLIAR.metal)
+    for i=1,base.nivel do  -- nivel de la nave en puntos rojos
+        love.graphics.setColor(1,0,0,1)
+        love.graphics.rectangle("fill",x+9+(i-1)*4,y+29,2,1)
+    end
     dibujarFicha(y)
 end
 
