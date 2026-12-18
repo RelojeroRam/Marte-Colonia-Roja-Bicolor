@@ -31,7 +31,7 @@ function enemigos.update(dt, tiempo, x, y)
     local r = math.random()
     if tiempo > 480 and r < 0.15 then tipo = "comeminerales"
     elseif tiempo > 240 and r < 0.40 then tipo = "comepiedras"
-    elseif tiempo > 180 and r < 0.65 then tipo = "bruto" end
+    elseif tiempo > 180 and r >= 0.40 and r < 0.65 then tipo = "bruto" end
     local def = DEF[tipo]
     local mult = 1 + math.min(2, tiempo / 240) * 0.5
     return {
