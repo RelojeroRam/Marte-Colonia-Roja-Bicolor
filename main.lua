@@ -1539,7 +1539,7 @@ local function dibujarAlien(e)
         love.graphics.setColor(cuerpo,cuerpo,cuerpo,1)
         for i=0,1 do
             local paso=((fase+i)%2==0) and 0 or 1
-            local yy=y+1+i*3
+            local yy=y-1+i*3   -- dentro del cuerpo: si no, flotan
             love.graphics.rectangle("fill",x-6,yy-paso,4,1)
             love.graphics.rectangle("fill",x-6,yy+1-paso,1,3)
             love.graphics.rectangle("fill",x+3,yy-(1-paso),4,1)
@@ -1565,7 +1565,7 @@ local function dibujarAlien(e)
         love.graphics.setColor(cuerpo,cuerpo,cuerpo,1)
         for i=0,2 do
             local paso=((fase+i)%2==0) and 0 or 1
-            local yy=y-1+i*2
+            local yy=y-2+i*2   -- dentro del cuerpo: si no, flotan
             love.graphics.rectangle("fill",x-6,yy-paso,3,1)
             love.graphics.rectangle("fill",x-6,yy+1-paso,1,2)
             love.graphics.rectangle("fill",x+4,yy-(1-paso),3,1)
