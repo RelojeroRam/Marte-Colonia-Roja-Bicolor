@@ -1024,6 +1024,20 @@ local function actualizarAliens(dt)
                 else
                     tx,ty=e.x,e.y  -- sin comida a la vista: espera
                 end
+                -- no caza, pero defiende su comida a mordiscos
+                -- si un colono se le pega demasiado
+                if e.cd<=0 then
+                    for _,a in ipairs(astronautas) do
+                        if not a.dentro
+                            and dist(e.x,e.y,a.x,a.y)<14 then
+                            e.cd=e.cad
+                            a.vida=a.vida-2; a.flash=0.15
+                            a.herido=true
+                            explosionParticulas(a.x,a.y,{1,0.4,0.3},3,25)
+                            break
+                        end
+                    end
+                end
             elseif tgt then
                 tx,ty=tgt.x,tgt.y
             elseif dist(e.x,e.y,PUERTA.x,PUERTA.y)<80 then
@@ -1153,11 +1167,11 @@ local function actualizarTormenta(dt)
         tormenta.tSiembra=tormenta.tSiembra-dt
         if tormenta.tSiembra<=0 and tormenta.puestos<tormenta.meta then
             tormenta.tSiembra=tormenta.dur/tormenta.meta
-            for intento=1,30 do
+            for intento=1,60 do
                 local tx=math.random(0,COLS-3)
                 local ty=math.random(0,FILAS-1)
                 if gridGet(tx,ty)==T_SUELO and not enPlaza(tx,ty)
-                   and not cercaCasa(tx,ty)
+                   and not cercaCasa(tx,ty) and conectadoSin(tx,ty)
                    and not edificioEn(tx,ty) then
                     gridSet(tx,ty,math.random()<0.65 and T_ROCA or T_VETA)
                     tormenta.puestos=tormenta.puestos+1
@@ -1178,7 +1192,9 @@ local function actualizarTormenta(dt)
             tormenta.dur=6+math.random()*16
             tormenta.t=tormenta.dur
             -- mas larga, mas deja: el total se reparte en la duracion
-            tormenta.meta=math.floor(2+tormenta.dur*0.45)
+            -- mucha siembra: la orografia se vuelve estrategia,
+            -- cada tormenta redibuja los caminos del centro
+            tormenta.meta=math.floor(8+tormenta.dur*1.1)
             tormenta.puestos=0
             tormenta.tSiembra=tormenta.dur/tormenta.meta
             flotanteCentro("TORMENTA: TODOS A LA NAVE",{1,0.7,0.4})
@@ -1488,9 +1504,35 @@ local function dibujarAlien(e)
         if e.vida<e.vidaMax then barra(x-w,y-s-7,w*2,2,e.vida/e.vidaMax) end
         return
     end
-    if e.tipo=="comepiedras" or e.tipo=="comeminerales" then
-        -- robotito arácnido: seis patitas, caja mínima y
-        -- broca roja delante, que es su boca
+    if e.tipo=="comeminerales" then
+        -- radicalmente distinto: taladro alto y estrecho sobre
+        -- cuatro patas largas, rombo rojo en el pecho
+        love.graphics.setColor(cuerpo,cuerpo,cuerpo,1)
+        for i=0,1 do
+            local paso=((fase+i)%2==0) and 0 or 1
+            local yy=y+1+i*3
+            love.graphics.rectangle("fill",x-6,yy-paso,4,1)
+            love.graphics.rectangle("fill",x-6,yy+1-paso,1,3)
+            love.graphics.rectangle("fill",x+3,yy-(1-paso),4,1)
+            love.graphics.rectangle("fill",x+6,yy+1-(1-paso),1,3)
+        end
+        love.graphics.rectangle("fill",x-2,y-8,5,11)
+        love.graphics.rectangle("fill",x-1,y-10,3,2)
+        if e.flash>0 then love.graphics.setColor(0,0,0,1)
+        else love.graphics.setColor(1,0,0,1) end
+        love.graphics.rectangle("fill",x,y-9,1,1)       -- ojo
+        love.graphics.rectangle("fill",x,y-5,1,1)       -- rombo
+        love.graphics.rectangle("fill",x-1,y-4,3,1)
+        love.graphics.rectangle("fill",x,y-3,1,1)
+        local bx=x+dir*3-(dir>0 and 0 or 3)
+        love.graphics.rectangle("fill",bx,y-1,4,1)      -- broca
+        love.graphics.rectangle("fill",bx+(dir>0 and 4 or -1),y-1,1,1)
+        if e.vida<e.vidaMax then barra(x-2,y-13,5,2,e.vida/e.vidaMax) end
+        return
+    end
+    if e.tipo=="comepiedras" then
+        -- robotito arácnido bajo y ancho: seis patitas, caja
+        -- mínima y broca roja delante, que es su boca
         love.graphics.setColor(cuerpo,cuerpo,cuerpo,1)
         for i=0,2 do
             local paso=((fase+i)%2==0) and 0 or 1
