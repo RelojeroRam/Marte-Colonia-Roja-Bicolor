@@ -1681,8 +1681,9 @@ local function filaColonos(x,y)
             love.graphics.setColor(1,1,1,1)
         else love.graphics.setColor(1,0,0,1) end
         love.graphics.rectangle("line",bx+0.5,y+0.5,9,11)
-        if a then miniColono(bx+2,y+1,{1,0,0})
-        else miniColono(bx+2,y+1,{0.25,0.25,0.25}) end
+        -- vivos en blanco, muertos en rojo: sin palabras
+        if a then miniColono(bx+2,y+1,{1,1,1})
+        else miniColono(bx+2,y+1,{1,0,0}) end
     end
 end
 
@@ -1726,7 +1727,6 @@ local function dibujarFicha(y)
     love.graphics.rectangle("fill",162,y+2,1,28)
     -- los cinco recuadros, siempre en el mismo panel negro
     filaColonos(168,y+1)
-    fp.print("SOL "..math.floor(tiempo/120),224,y+3,1,1,1,1)
     local cy=y+13
     if modoConstruccion then
         local def=DEF_EDIFICIOS[modoConstruccion]
@@ -1813,6 +1813,47 @@ local function dibujarTormenta()
     end
 end
 
+-- iconos del HUD: dibujos en vez de palabras, blanco y rojo
+local function icono(tipo,x,y)
+    love.graphics.setColor(1,1,1,1)
+    if tipo=="piedra" then
+        love.graphics.rectangle("fill",x,y+3,3,2)
+        love.graphics.rectangle("fill",x+3,y+1,3,3)
+        love.graphics.rectangle("fill",x+1,y,2,2)
+    elseif tipo=="metal" then
+        love.graphics.rectangle("fill",x+2,y,2,1)
+        love.graphics.rectangle("fill",x+1,y+1,4,1)
+        love.graphics.rectangle("fill",x,y+2,6,1)
+        love.graphics.rectangle("fill",x+1,y+3,4,1)
+        love.graphics.rectangle("fill",x+2,y+4,2,1)
+    elseif tipo=="semilla" then
+        love.graphics.rectangle("fill",x+2,y+3,2,2)
+        love.graphics.rectangle("fill",x+2,y+1,1,2)
+        love.graphics.rectangle("fill",x,y,2,1)
+        love.graphics.rectangle("fill",x+3,y,2,1)
+    elseif tipo=="racion" then
+        love.graphics.rectangle("line",x+0.5,y+0.5,5,5)
+        love.graphics.setColor(1,0,0,1)
+        love.graphics.rectangle("fill",x+1,y+1,4,1)
+    elseif tipo=="energia" then
+        love.graphics.setColor(1,0,0,1)
+        love.graphics.rectangle("fill",x+3,y,2,1)
+        love.graphics.rectangle("fill",x+2,y+1,2,2)
+        love.graphics.rectangle("fill",x+1,y+3,3,1)
+        love.graphics.rectangle("fill",x+1,y+4,2,2)
+    elseif tipo=="sol" then
+        love.graphics.rectangle("fill",x+2,y+2,3,3)
+        love.graphics.rectangle("fill",x+3,y,1,1)
+        love.graphics.rectangle("fill",x+3,y+6,1,1)
+        love.graphics.rectangle("fill",x,y+3,1,1)
+        love.graphics.rectangle("fill",x+6,y+3,1,1)
+        love.graphics.rectangle("fill",x+1,y+1,1,1)
+        love.graphics.rectangle("fill",x+5,y+1,1,1)
+        love.graphics.rectangle("fill",x+1,y+5,1,1)
+        love.graphics.rectangle("fill",x+5,y+5,1,1)
+    end
+end
+
 local function dibujarBarra()
     local y=240-BARRA_ALTO
     love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",0,y,320,BARRA_ALTO)
@@ -1829,18 +1870,18 @@ local function dibujarBarra()
     love.graphics.setColor(1,0,0,1)
     love.graphics.rectangle("line",4.5,y+15.5,47,1)
     love.graphics.rectangle("fill",5,y+16,46*almacen.oxigeno/CAP_O2,1)
-    fp.print("PIE",58,y+2,1,1,0,0)
-    fp.print(math.floor(almacen.piedra),74,y+2,1,1,1,1)
-    fp.print("MET",94,y+2,1,1,0,0)
-    fp.print(math.floor(almacen.metal),110,y+2,1,1,1,1)
-    fp.print("SEM",130,y+2,1,1,0,0)
-    fp.print(math.floor(almacen.semillas),146,y+2,1,1,1,1)
-    fp.print("RAC",58,y+9,1,1,0,0)
-    fp.print(math.floor(almacen.raciones),74,y+9,1,1,1,1)
-    fp.print("EN",94,y+9,1,1,0,0)
-    fp.print("+"..prod.."/-"..cons,104,y+9,1,1,1,1)
-    fp.print("COL",130,y+9,1,1,0,0)
-    fp.print(#astronautas.."/5",146,y+9,1,1,1,1)
+    icono("piedra",58,y+2)
+    fp.print(math.floor(almacen.piedra),66,y+2,1,1,1,1)
+    icono("metal",86,y+2)
+    fp.print(math.floor(almacen.metal),94,y+2,1,1,1,1)
+    icono("semilla",114,y+2)
+    fp.print(math.floor(almacen.semillas),122,y+2,1,1,1,1)
+    icono("racion",58,y+9)
+    fp.print(math.floor(almacen.raciones),66,y+9,1,1,1,1)
+    icono("energia",86,y+9)
+    fp.print("+"..prod.."/-"..cons,94,y+9,1,1,1,1)
+    icono("sol",126,y+8)
+    fp.print(math.floor(tiempo/120),135,y+9,1,1,1,1)
     if velocidadJuego>1 then fp.print("X2",156,y+2,1,1,0,0) end
     -- botones de construir
     for i,key in ipairs(ORDEN_EDIF) do
