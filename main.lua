@@ -963,6 +963,8 @@ local function actualizarAliens(dt)
             end
             local come=e.tipo=="comepiedras"
                 or e.tipo=="comeminerales"
+                or e.tipo=="comecultivos"
+                or e.tipo=="comepaneles"
             if not e.presa and not come then
                 local nilD=56
                 for _,a in ipairs(astronautas) do
@@ -979,21 +981,39 @@ local function actualizarAliens(dt)
             local tgt=e.presa
             local tx,ty
             if come then
-                -- no caza gente: busca su losa y se la come
-                local dieta=e.tipo=="comepiedras"
-                    and T_ROCA or T_VETA
-                if not e.txComida
-                    or gridGet(e.txComida,e.tyComida)~=dieta then
+                -- no caza gente: busca su comida y se la come;
+                -- losa de piedra/metal o edificio de su dieta
+                local dieta=nil
+                if e.tipo=="comepiedras" then dieta=T_ROCA
+                elseif e.tipo=="comeminerales" then dieta=T_VETA end
+                local edDieta=e.tipo=="comecultivos"
+                    and "invernadero" or "solar"
+                local comidaValida=e.txComida and ((dieta
+                    and gridGet(e.txComida,e.tyComida)==dieta)
+                    or (not dieta and edificioEn(e.txComida,e.tyComida)
+                        and edificioEn(e.txComida,e.tyComida).tipo==edDieta))
+                if not comidaValida then
                     e.txComida,e.tComer=nil,0
                     local mejorD=1e9
-                    for gy=0,FILAS-1 do for gx=0,COLS-1 do
-                        if gridGet(gx,gy)==dieta then
-                            local d=dist(e.x,e.y,gx*T+8,MAPA_OY+gy*T+8)
+                    if dieta then
+                        for gy=0,FILAS-1 do for gx=0,COLS-1 do
+                            if gridGet(gx,gy)==dieta then
+                                local d=dist(e.x,e.y,gx*T+8,MAPA_OY+gy*T+8)
+                                if d<mejorD then
+                                    mejorD=d; e.txComida,e.tyComida=gx,gy
+                                end
+                            end
+                        end end
+                    else
+                        local lista=edDieta=="invernadero"
+                            and invernaderos or paneles
+                        for _,ed in ipairs(lista) do
+                            local d=dist(e.x,e.y,ed.x,ed.y)
                             if d<mejorD then
-                                mejorD=d; e.txComida,e.tyComida=gx,gy
+                                mejorD=d; e.txComida,e.tyComida=ed.tx,ed.ty
                             end
                         end
-                    end end
+                    end
                 end
                 if e.txComida then
                     local cx,cy=e.txComida*T+8,MAPA_OY+e.tyComida*T+8
@@ -1006,9 +1026,27 @@ local function actualizarAliens(dt)
                             e.tChispa=0.4
                             explosionParticulas(cx,cy,{0,0,0},4,18)
                         end
-                        local tiempoComer=dieta==T_ROCA and 12 or 16
+                        local tiempoComer=16
+                        if dieta==T_ROCA then tiempoComer=12
+                        elseif not dieta then
+                            tiempoComer=edDieta=="invernadero" and 18 or 14
+                        end
                         if e.tComer>=tiempoComer then
-                            gridSet(e.txComida,e.tyComida,T_SUELO)
+                            if dieta then
+                                gridSet(e.txComida,e.tyComida,T_SUELO)
+                            else
+                                local lista=edDieta=="invernadero"
+                                    and invernaderos or paneles
+                                for li=#lista,1,-1 do
+                                    if lista[li].tx==e.txComida
+                                        and lista[li].ty==e.tyComida then
+                                        table.remove(lista,li)
+                                    end
+                                end
+                                edificiosEnTile[e.tyComida+1][e.txComida+1]=nil
+                                explosionParticulas(cx,cy,{0,0,0},12,40)
+                                play("base",0.5)
+                            end
                             for mi=#marcas,1,-1 do
                                 if marcas[mi].tx==e.txComida
                                     and marcas[mi].ty==e.tyComida then
@@ -1171,7 +1209,7 @@ local function actualizarTormenta(dt)
                 local tx=math.random(0,COLS-3)
                 local ty=math.random(0,FILAS-1)
                 if gridGet(tx,ty)==T_SUELO and not enPlaza(tx,ty)
-                   and not cercaCasa(tx,ty) and conectadoSin(tx,ty)
+                   and not cercaCasa(tx,ty)
                    and not edificioEn(tx,ty) then
                     gridSet(tx,ty,math.random()<0.65 and T_ROCA or T_VETA)
                     tormenta.puestos=tormenta.puestos+1
@@ -1192,9 +1230,14 @@ local function actualizarTormenta(dt)
             tormenta.dur=6+math.random()*16
             tormenta.t=tormenta.dur
             -- mas larga, mas deja: el total se reparte en la duracion
-            -- mucha siembra: la orografia se vuelve estrategia,
-            -- cada tormenta redibuja los caminos del centro
-            tormenta.meta=math.floor(8+tormenta.dur*1.1)
+            -- dos clases de tormenta: de pocas piedras y de
+            -- muchas; las de muchas pueden dejar zonas
+            -- incomunicadas, que colonos y bichos minan
+            if math.random()<0.5 then
+                tormenta.meta=math.floor(2+tormenta.dur*0.45)
+            else
+                tormenta.meta=math.floor(8+tormenta.dur*1.1)
+            end
             tormenta.puestos=0
             tormenta.tSiembra=tormenta.dur/tormenta.meta
             flotanteCentro("TORMENTA: TODOS A LA NAVE",{1,0.7,0.4})
@@ -1528,6 +1571,34 @@ local function dibujarAlien(e)
         love.graphics.rectangle("fill",bx,y-1,4,1)      -- broca
         love.graphics.rectangle("fill",bx+(dir>0 and 4 or -1),y-1,1,1)
         if e.vida<e.vidaMax then barra(x-2,y-13,5,2,e.vida/e.vidaMax) end
+        return
+    end
+    if e.tipo=="comecultivos" or e.tipo=="comepaneles" then
+        -- comecultivos: tijera roja de podar; comepaneles:
+        -- lomo plano con rejilla roja, como su comida
+        love.graphics.setColor(cuerpo,cuerpo,cuerpo,1)
+        for i=0,2 do
+            local paso=((fase+i)%2==0) and 0 or 1
+            local yy=y-1+i*2
+            love.graphics.rectangle("fill",x-6,yy-paso,3,1)
+            love.graphics.rectangle("fill",x-6,yy+1-paso,1,2)
+            love.graphics.rectangle("fill",x+4,yy-(1-paso),3,1)
+            love.graphics.rectangle("fill",x+6,yy+1-(1-paso),1,2)
+        end
+        love.graphics.rectangle("fill",x-3,y-3,7,6)
+        if e.flash>0 then love.graphics.setColor(0,0,0,1)
+        else love.graphics.setColor(1,0,0,1) end
+        love.graphics.rectangle("fill",x+dir*2,y-2,1,1)  -- ojo
+        if e.tipo=="comecultivos" then
+            local bx=x+dir*4-(dir>0 and 0 or 3)
+            love.graphics.rectangle("fill",bx,y-2,4,1)   -- tijera
+            love.graphics.rectangle("fill",bx,y+1,4,1)
+        else
+            love.graphics.rectangle("fill",x-2,y-2,1,4)  -- rejilla
+            love.graphics.rectangle("fill",x+1,y-2,1,4)
+            love.graphics.rectangle("fill",x-3,y,7,1)
+        end
+        if e.vida<e.vidaMax then barra(x-3,y-7,7,2,e.vida/e.vidaMax) end
         return
     end
     if e.tipo=="comepiedras" then

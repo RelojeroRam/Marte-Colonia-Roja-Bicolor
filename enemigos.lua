@@ -11,6 +11,8 @@ local DEF = {
     bruto    = { vida=55, vel=11, tam=7, danno=8, cad=1.6, color={0.34,0.20,0.26} },
     comepiedras    = { vida=8, vel=20, tam=3, danno=1, cad=1.0, color={0,0,0} },
     comeminerales  = { vida=8, vel=24, tam=3, danno=1, cad=1.0, color={0,0,0} },
+    comecultivos   = { vida=10, vel=18, tam=3, danno=1, cad=1.0, color={0,0,0} },
+    comepaneles    = { vida=10, vel=22, tam=3, danno=1, cad=1.0, color={0,0,0} },
 }
 enemigos.DEF = DEF
 
@@ -29,9 +31,11 @@ function enemigos.update(dt, tiempo, x, y)
     -- pesos de la fauna: luego se ajustan, son la dificultad
     local tipo = "corredor"
     local r = math.random()
-    if tiempo > 480 and r < 0.15 then tipo = "comeminerales"
-    elseif tiempo > 240 and r < 0.40 then tipo = "comepiedras"
-    elseif tiempo > 180 and r >= 0.40 and r < 0.65 then tipo = "bruto" end
+    if tiempo > 600 and r < 0.10 then tipo = "comepaneles"
+    elseif tiempo > 360 and r < 0.20 then tipo = "comecultivos"
+    elseif tiempo > 480 and r < 0.30 then tipo = "comeminerales"
+    elseif tiempo > 240 and r < 0.50 then tipo = "comepiedras"
+    elseif tiempo > 180 and r >= 0.50 and r < 0.70 then tipo = "bruto" end
     local def = DEF[tipo]
     local mult = 1 + math.min(2, tiempo / 240) * 0.5
     return {
