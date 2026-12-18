@@ -389,8 +389,14 @@ local function moverRecto(c,x,y,dt)
     local v=c.vel*dt
     local nx=c.x+dx/d*v; local ny=c.y+dy/d*v
     local mx,my=c.x,c.y
-    if libre(nx,c.y) then mx=nx end
-    if libre(mx,ny) then my=ny end
+    if not libre(c.x,c.y) then
+        -- atrapado en una losa solida (roca de tormenta o edificio
+        -- puesto encima): salir sin comprobar, o no se mueve nunca
+        mx,my=nx,ny
+    else
+        if libre(nx,c.y) then mx=nx end
+        if libre(mx,ny) then my=ny end
+    end
     if mx==c.x and my==c.y then
         c.ruta=nil   -- algo cambio: recalcular en el siguiente paso
         c.atasco=(c.atasco or 0)+dt
