@@ -63,6 +63,7 @@ local selAstro = nil
 local selGrupo = {}
 local arrastre = nil
 local velocidadJuego = 1
+local ayuda = false  -- F1: reglas en rojo y negro, ES y EN
 
 local edificiosEnTile = {}
 local nodosReclamados = {}   -- clave ty*COLS+tx -> astronauta dueño
@@ -1814,8 +1815,9 @@ local function dibujarTormenta()
 end
 
 -- iconos del HUD: dibujos en vez de palabras, blanco y rojo
-local function icono(tipo,x,y)
-    love.graphics.setColor(1,1,1,1)
+local function icono(tipo,x,y,tinta)
+    tinta=tinta or 1
+    love.graphics.setColor(tinta,tinta,tinta,1)
     if tipo=="piedra" then
         love.graphics.rectangle("fill",x,y+3,3,2)
         love.graphics.rectangle("fill",x+3,y+1,3,3)
@@ -1833,10 +1835,10 @@ local function icono(tipo,x,y)
         love.graphics.rectangle("fill",x+3,y,2,1)
     elseif tipo=="racion" then
         love.graphics.rectangle("line",x+0.5,y+0.5,5,5)
-        love.graphics.setColor(1,0,0,1)
+        love.graphics.setColor(tinta,0,0,1)
         love.graphics.rectangle("fill",x+1,y+1,4,1)
     elseif tipo=="energia" then
-        love.graphics.setColor(1,0,0,1)
+        love.graphics.setColor(tinta,0,0,1)
         love.graphics.rectangle("fill",x+3,y,2,1)
         love.graphics.rectangle("fill",x+2,y+1,2,2)
         love.graphics.rectangle("fill",x+1,y+3,3,1)
@@ -1902,6 +1904,42 @@ local function dibujarBarra()
     dibujarFicha(y)
 end
 
+-- F1: las reglas del juego, pantalla roja y letras negras,
+-- español e inglés a la vez, columna contra columna
+local AYUDA={
+    {"CLIC: MARCAR PIEDRA/METAL","CLICK: MARK STONE/METAL"},
+    {"CLIC INVERNADERO: COSECHAR","CLICK GREENHOUSE: HARVEST"},
+    {"CLIC BICHO: TODOS A LUCHAR","CLICK BUG: ALL FIGHT"},
+    {"CLIC COLONO O RECUADRO: ELEGIR","CLICK COLONIST OR BOX: PICK"},
+    {"ARRASTRAR: ELEGIR GRUPO","DRAG: PICK A GROUP"},
+    {"CLIC SUELO: MOVER ELEGIDOS","CLICK GROUND: MOVE PICKED"},
+    {"DCHO O ESC: SOLTAR","RIGHT OR ESC: RELEASE"},
+    {"1 INVERNADERO   2 PANEL","1 GREENHOUSE   2 PANEL"},
+    {"3 AMPLIAR NAVE  4 SIN MARCAS","3 EXPAND SHIP  4 CLEAR MARKS"},
+    {"ESPACIO: X2     P: PAUSA","SPACE: X2      P: PAUSE"},
+    {"MAXIMO 5 ORDENES VIVAS","MAX 5 ORDERS AT ONCE"},
+    {"LA NAVE DA O2 Y COMIDA PARA 2","SHIP GIVES O2+FOOD FOR 2"},
+    {"CULTIVA PARA LOS 5","GROW FOOD FOR THE 5"},
+    {"TORMENTA: REFUGIO Y ROCAS","STORM: SHELTER AND ROCKS"},
+    {"LOS COMEDORES COMEN RECURSOS","EATERS EAT YOUR RESOURCES"},
+    {"SOBREVIVE SOLES","SURVIVE THE SUNS"},
+}
+local function dibujarAyuda()
+    love.graphics.setColor(1,0,0,1)
+    love.graphics.rectangle("fill",0,0,320,240)
+    fp.centrado("MARTE: COLONIA ROJA / RED COLONY",160,8,2,0,0,0)
+    love.graphics.setColor(0,0,0,1)
+    love.graphics.rectangle("fill",159,26,1,182)
+    for i,par in ipairs(AYUDA) do
+        local y=30+(i-1)*11
+        fp.print(par[1],8,y,1,0,0,0)
+        fp.print(par[2],166,y,1,0,0,0)
+    end
+    local tipos={"piedra","metal","semilla","racion","energia","sol"}
+    for i,t in ipairs(tipos) do icono(t,92+(i-1)*24,214,0) end
+    fp.centrado("F1 O ESC: VOLVER / BACK",160,228,1,0,0,0)
+end
+
 local function dibujarFin()
     love.graphics.setColor(0,0,0,0.65); love.graphics.rectangle("fill",0,0,320,240)
     local txt = motivoFin=="tripulacion" and "SIN TRIPULACION" or "EL MODULO HA CAIDO"
@@ -1937,7 +1975,7 @@ function love.update(dt)
     local mx,my=love.mouse.getPosition()
     raton.x=(mx-video.offset_x)/video.scale
     raton.y=(my-video.offset_y)/video.scale
-    if pausa.estaEnPausa() then return end
+    if pausa.estaEnPausa() or ayuda then return end
     if estado~=MODO_MENU or intro.musica() then
         percusion.update(dt, #alienigenas>0)
         fx.update(dt, #alienigenas>0)
@@ -1964,6 +2002,7 @@ function love.draw()
         fp.centrado("R: REINICIAR PARTIDA",160,124,1,0.95,0.8,0.4)
         fp.centrado("M: VOLVER AL MENU",160,138,1,0.95,0.55,0.4)
     end
+    if ayuda then dibujarAyuda() end
     video.endFrame()
 end
 
@@ -1971,6 +2010,8 @@ function love.resize(w,h) video.resize(w,h) end
 function love.focus(f) pausa.focus(f) end
 
 function love.keypressed(k)
+    if k=="f1" then ayuda=not ayuda return end
+    if ayuda and k=="escape" then ayuda=false return end
     if k=="f11" or k=="f" then video.toggleFullscreen() return end
     if pausa.keypressed(k) then return end
     if estado==MODO_MENU then
@@ -2048,6 +2089,7 @@ local function clickMapa(mx,my)
 end
 
 function love.mousepressed(x,y,b)
+    if ayuda then ayuda=false return end
     if pausa.estaEnPausa() then return end
     local mx,my=raton.x,raton.y
     if b==1 then
