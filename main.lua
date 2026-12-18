@@ -186,27 +186,6 @@ local function esConstruible(tx,ty)
     return true
 end
 
--- conectividad: nunca sellar el mapa con un edificio
-local function conectadoSin(bx,by)
-    local total, reach = 0, 0
-    for ty=0,FILAS-1 do for tx=0,COLS-1 do
-        if not (tx==bx and ty==by) and not esSolido(tx,ty) then total=total+1 end
-    end end
-    local visto={}; local cola={{2,8}}
-    visto[8*COLS+2]=true
-    local head=1
-    while head<=#cola do
-        local c=cola[head]; head=head+1; reach=reach+1
-        for _,d in ipairs(DIRS) do
-            local nx,ny=c[1]+d[1],c[2]+d[2]; local k=ny*COLS+nx
-            if tileValido(nx,ny) and not (nx==bx and ny==by) and not visto[k] and not esSolido(nx,ny) then
-                visto[k]=true; cola[#cola+1]={nx,ny}
-            end
-        end
-    end
-    return reach>=total
-end
-
 -- BICOLOR paso 1: solo el suelo. Rojo ZX brillante, motas rojo normal,
 -- cueva y puntos de mineral en negro. El resto del juego aun va en color.
 local function dibujarTileBase(px,py,tipo,tx,ty)
@@ -892,7 +871,8 @@ end
 local function colocarEdificio(tx,ty,tipo)
     local def=DEF_EDIFICIOS[tipo]
     if not def then return end
-    if not esConstruible(tx,ty) or not conectadoSin(tx,ty) then play("error",0.4); return end
+    -- construir tambien puede sellar: se sale minando
+    if not esConstruible(tx,ty) then play("error",0.4); return end
     if not gastar(def) then play("error",0.4); flotanteEn(tx*T+8,MAPA_OY+ty*T-4,"FALTAN RECURSOS",{1,0.4,0.3}); return end
     local e={tipo=tipo,tx=tx,ty=ty,x=tx*T+T/2,y=MAPA_OY+ty*T+T/2,slots={}}
     if tipo=="invernadero" then invernaderos[#invernaderos+1]=e
@@ -1694,7 +1674,7 @@ local function dibujarMundo()
     if modoConstruccion and raton.y>=MAPA_OY and raton.y<MAPA_OY+FILAS*T then
         local tx,ty=math.floor(raton.x/T),math.floor((raton.y-MAPA_OY)/T)
         local def=DEF_EDIFICIOS[modoConstruccion]
-        local vale=esConstruible(tx,ty) and conectadoSin(tx,ty)
+        local vale=esConstruible(tx,ty)
             and almacen.piedra>=def.piedra and almacen.metal>=def.metal
         love.graphics.setColor(0,0,0,1)
         love.graphics.rectangle("line",tx*T+0.5,MAPA_OY+ty*T+0.5,T-1,T-1)
