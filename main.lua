@@ -162,6 +162,9 @@ local function tileValido(tx,ty) return tx>=0 and tx<COLS and ty>=0 and ty<FILAS
 local function gridGet(tx,ty) return grid[ty+1][tx+1] end
 local function gridSet(tx,ty,v) grid[ty+1][tx+1]=v end
 local function enPlaza(tx,ty) return tx>=PLAZA.x0 and tx<=PLAZA.x1 and ty>=PLAZA.y0 and ty<=PLAZA.y1 end
+-- inmediaciones de las dos casas: ni piedras ni metales
+-- junto a la nave (izquierda) ni junto a la cueva (derecha)
+local function cercaCasa(tx,ty) return tx<=4 or tx>=16 end
 local function edificioEn(tx,ty) return edificiosEnTile[ty+1] and edificiosEnTile[ty+1][tx+1] end
 
 local function esSolido(tx,ty)
@@ -251,8 +254,8 @@ local function construirMapa()
     for ty=CUEVA_Y0,CUEVA_Y1 do gridSet(COLS-1,ty,T_CUEVA) end
     -- rocas (piedra) y vetas (metal)
     for ty=0,FILAS-1 do for tx=0,COLS-1 do
-        if gridGet(tx,ty)==T_SUELO and not enPlaza(tx,ty) and tx<COLS-2
-           and dist(tx,ty,2,8)>3 then
+        if gridGet(tx,ty)==T_SUELO and not enPlaza(tx,ty)
+           and not cercaCasa(tx,ty) then
             local h=hash2(tx*13+semillaMapa,ty*17+semillaMapa)
             if h>0.925 then gridSet(tx,ty,T_ROCA)
             elseif hash2(tx*29+semillaMapa,ty*31+semillaMapa)>0.965 then gridSet(tx,ty,T_VETA) end
@@ -957,7 +960,9 @@ local function actualizarAliens(dt)
                 or dist(e.x,e.y,e.presa.x,e.presa.y)>72) then
                 e.presa=nil
             end
-            if not e.presa then
+            local come=e.tipo=="comepiedras"
+                or e.tipo=="comeminerales"
+            if not e.presa and not come then
                 local nilD=56
                 for _,a in ipairs(astronautas) do
                     if not a.dentro then
@@ -972,7 +977,53 @@ local function actualizarAliens(dt)
             end
             local tgt=e.presa
             local tx,ty
-            if tgt then
+            if come then
+                -- no caza gente: busca su losa y se la come
+                local dieta=e.tipo=="comepiedras"
+                    and T_ROCA or T_VETA
+                if not e.txComida
+                    or gridGet(e.txComida,e.tyComida)~=dieta then
+                    e.txComida,e.tComer=nil,0
+                    local mejorD=1e9
+                    for gy=0,FILAS-1 do for gx=0,COLS-1 do
+                        if gridGet(gx,gy)==dieta then
+                            local d=dist(e.x,e.y,gx*T+8,MAPA_OY+gy*T+8)
+                            if d<mejorD then
+                                mejorD=d; e.txComida,e.tyComida=gx,gy
+                            end
+                        end
+                    end end
+                end
+                if e.txComida then
+                    local cx,cy=e.txComida*T+8,MAPA_OY+e.tyComida*T+8
+                    if dist(e.x,e.y,cx,cy)<20 then
+                        tx,ty=e.x,e.y  -- pegado a la losa: a comer
+                        e.dir=cx>=e.x and 1 or -1
+                        e.tComer=(e.tComer or 0)+dt
+                        e.tChispa=(e.tChispa or 0)-dt
+                        if e.tChispa<=0 then
+                            e.tChispa=0.4
+                            explosionParticulas(cx,cy,{0,0,0},4,18)
+                        end
+                        local tiempoComer=dieta==T_ROCA and 12 or 16
+                        if e.tComer>=tiempoComer then
+                            gridSet(e.txComida,e.tyComida,T_SUELO)
+                            for mi=#marcas,1,-1 do
+                                if marcas[mi].tx==e.txComida
+                                    and marcas[mi].ty==e.tyComida then
+                                    quitarMarca(mi)
+                                end
+                            end
+                            e.txComida,e.tComer=nil,0
+                            versionGrid=versionGrid+1; renderMapa()
+                        end
+                    else
+                        tx,ty=cx,cy
+                    end
+                else
+                    tx,ty=e.x,e.y  -- sin comida a la vista: espera
+                end
+            elseif tgt then
                 tx,ty=tgt.x,tgt.y
             elseif dist(e.x,e.y,PUERTA.x,PUERTA.y)<80 then
                 e.quieto=0; e.decidiendo=false
@@ -1035,7 +1086,8 @@ local function actualizarAliens(dt)
                     tgt.vida=tgt.vida-e.danno; tgt.flash=0.15; tgt.herido=true
                     explosionParticulas(tgt.x,tgt.y,{1,0.4,0.3},3,25)
                 end
-            elseif not tgt and dist(e.x,e.y,PUERTA.x,PUERTA.y)<18 then
+            elseif not tgt and not come
+                and dist(e.x,e.y,PUERTA.x,PUERTA.y)<18 then
                 if e.cd<=0 then
                     e.cd=e.cad
                     base.vida=base.vida-e.danno
@@ -1104,6 +1156,7 @@ local function actualizarTormenta(dt)
                 local tx=math.random(0,COLS-3)
                 local ty=math.random(0,FILAS-1)
                 if gridGet(tx,ty)==T_SUELO and not enPlaza(tx,ty)
+                   and not cercaCasa(tx,ty)
                    and not edificioEn(tx,ty) then
                     gridSet(tx,ty,math.random()<0.65 and T_ROCA or T_VETA)
                     tormenta.puestos=tormenta.puestos+1
@@ -1432,6 +1485,29 @@ local function dibujarAlien(e)
         else love.graphics.setColor(1,0,0,1) end
         love.graphics.rectangle("fill",x-2,y-11,3,1)
         if e.vida<e.vidaMax then barra(x-w,y-s-7,w*2,2,e.vida/e.vidaMax) end
+        return
+    end
+    if e.tipo=="comepiedras" or e.tipo=="comeminerales" then
+        -- robotito arácnido: seis patitas, caja mínima y
+        -- broca roja delante, que es su boca
+        love.graphics.setColor(cuerpo,cuerpo,cuerpo,1)
+        for i=0,2 do
+            local paso=((fase+i)%2==0) and 0 or 1
+            local yy=y-2+i*2
+            love.graphics.rectangle("fill",x-5,yy-paso,3,1)
+            love.graphics.rectangle("fill",x-5,yy+1-paso,1,2)
+            love.graphics.rectangle("fill",x+3,yy-(1-paso),3,1)
+            love.graphics.rectangle("fill",x+5,yy+1-(1-paso),1,2)
+        end
+        love.graphics.rectangle("fill",x-2,y-3,5,6)
+        if e.flash>0 then love.graphics.setColor(0,0,0,1)
+        else love.graphics.setColor(1,0,0,1) end
+        love.graphics.rectangle("fill",x-2,y-3,5,1)
+        love.graphics.rectangle("fill",x+dir*1,y-1,1,1)  -- ojo
+        local bx=x+dir*3-(dir>0 and 0 or 2)
+        love.graphics.rectangle("fill",bx,y,3,1)          -- broca
+        love.graphics.rectangle("fill",bx+(dir>0 and 3 or -1),y,1,1)
+        if e.vida<e.vidaMax then barra(x-2,y-8,5,2,e.vida/e.vidaMax) end
         return
     end
     -- dos patas por lado, alternantes
