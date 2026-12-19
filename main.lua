@@ -1028,9 +1028,20 @@ local function actualizarAliens(dt)
                 if not comidaValida then
                     e.txComida,e.tComer=nil,0
                     local mejorD=1e9
+                    -- cada comedor reclama su comida: si otro ya va
+                    -- a por esa losa, este busca la siguiente
+                    local function reclamada(gx,gy)
+                        for _,o in ipairs(alienigenas) do
+                            if o~=e and not o.muerto
+                               and o.txComida==gx and o.tyComida==gy then
+                                return true
+                            end
+                        end
+                        return false
+                    end
                     if dieta then
                         for gy=0,FILAS-1 do for gx=0,COLS-1 do
-                            if gridGet(gx,gy)==dieta then
+                            if gridGet(gx,gy)==dieta and not reclamada(gx,gy) then
                                 local d=dist(e.x,e.y,gx*T+8,MAPA_OY+gy*T+8)
                                 if d<mejorD then
                                     mejorD=d; e.txComida,e.tyComida=gx,gy
@@ -1041,7 +1052,8 @@ local function actualizarAliens(dt)
                         local lista=edDieta=="invernadero"
                             and invernaderos or paneles
                         for _,ed in ipairs(lista) do
-                            local d=dist(e.x,e.y,ed.x,ed.y)
+                            local d=reclamada(ed.tx,ed.ty) and 1e9
+                                or dist(e.x,e.y,ed.x,ed.y)
                             if d<mejorD then
                                 mejorD=d; e.txComida,e.tyComida=ed.tx,ed.ty
                             end
