@@ -749,7 +749,9 @@ local function actualizarAstronauta(a,dt)
         local g=gridGet(a.txObj,a.tyObj)
         local esPiedra=(a.tarea=="picarPiedra")
         if (esPiedra and g~=T_ROCA) or (not esPiedra and g~=T_VETA) then
-            a.tarea="idle"; return
+            -- losa agotada: a entregar lo minado, no a otra marca
+            a.tarea=(a.carga.piedra+a.carga.metal>0) and "depositar" or "idle"
+            return
         end
         local lleno=(esPiedra and a.carga.piedra>=12) or (not esPiedra and a.carga.metal>=6)
         if lleno then a.tarea="depositar"; return end
@@ -851,10 +853,18 @@ nodosReclamados[a.tyObj*COLS+a.txObj]=nil
 
     if a.tarea=="depositar" then
         if moverRecto(a,PUERTA.x,PUERTA.y,dt) or dist(a.x,a.y,PUERTA.x,PUERTA.y)<20 then
+            -- la puntuacion sube aqui, al entregar en la puerta
+            if a.carga.piedra>0 then
+                flotanteEn(PUERTA.x+10,PUERTA.y-12,"+"..a.carga.piedra.." PIEDRA",{0,0,0})
+            end
+            if a.carga.metal>0 then
+                flotanteEn(PUERTA.x+10,PUERTA.y-12,"+"..a.carga.metal.." METAL",{0,0,0})
+            end
             almacen.piedra=math.min(CAP_PIE,almacen.piedra+a.carga.piedra)
             almacen.metal=math.min(CAP_MET,almacen.metal+a.carga.metal)
             a.carga.piedra=0; a.carga.metal=0
             a.tarea="idle"
+            play("construir",0.2)
         end
         return
     end
