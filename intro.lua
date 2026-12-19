@@ -5,6 +5,8 @@
 -- Para otro proyecto basta cambiar el bloque CONFIG.
 
 local fp = require "fuente_pixel"
+-- cartel de presentacion: los cinco en pina bajo el cielo negro
+local okPoster, poster = pcall(require, "poster")
 local okAstro, astronauta = pcall(require, "astronauta")
 
 local intro = {}
@@ -102,6 +104,21 @@ function intro.dibujar(datos)
         return
     end
     local tt = okAstro and (t - CONFIG.carga) or t
+    if okPoster then
+        love.graphics.setColor(1, 1, 1, 1)
+        love.graphics.draw(poster, 0, 0)
+        if datos and datos.record and datos.record > 0 then
+            love.graphics.setColor(0, 0, 0, 1)
+            love.graphics.rectangle("fill", 104, 204, 112, 11)
+            fp.centrado("RECORD: " .. datos.record .. " SOLES", 160, 206, 1, 1, 1, 1)
+        end
+        if math.floor(tt * 2) % 2 == 0 then
+            love.graphics.setColor(0, 0, 0, 1)
+            love.graphics.rectangle("fill", 112, 222, 96, 11)
+            fp.centrado("PULSA ESPACIO", 160, 224, 1, 1, 1, 1)
+        end
+        return
+    end
     -- border
     love.graphics.setColor(CONFIG.border[1], CONFIG.border[2], CONFIG.border[3], 1)
     love.graphics.rectangle("fill", 0, 0, 320, 240)
