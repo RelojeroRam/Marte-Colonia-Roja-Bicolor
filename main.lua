@@ -74,6 +74,7 @@ local DEF_EDIFICIOS = {
 }
 local ORDEN_EDIF = { "invernadero", "solar" }
 local COSTE_AMPLIAR = { piedra=40, metal=20 }
+local COSTE_REPARAR = { piedra=50, metal=30 }  -- solo la nave
 
 local DEF_ALIENS = {
     corredor = { vida=14, vel=26, tam=4, danno=3, cad=1.0, color={0.30,0.34,0.22} },
@@ -280,6 +281,7 @@ local function estadoTexto(a)
     if a.tarea=="picarPiedra" then return "MINANDO PIEDRA" end
     if a.tarea=="picarMetal" then return "MINANDO METAL" end
     if a.tarea=="cultivar" then return "CULTIVANDO" end
+    if a.tarea=="reparar" then return "REPARANDO LA NAVE" end
     if a.tarea=="depositar" then return "LLEVANDO CARGA" end
     if a.tarea=="orden" then return "CUMPLIENDO ORDEN" end
     return "CAMINANDO"
@@ -500,6 +502,19 @@ local function cupoLleno()
 end
 
 local function alternarMarca(tx,ty)
+    if tx<=2 and ty>=5 and ty<=7 then   -- clic en la nave: repararla
+        local i=marcaEn(1,7)
+        if i then quitarMarca(i); play("construir",0.25); return end
+        if base.vida>=base.vidaMax then
+            flotanteCentro("LA NAVE ESTA ENTERA",{0,0,0}); return
+        end
+        if almacen.piedra<COSTE_REPARAR.piedra or almacen.metal<COSTE_REPARAR.metal then
+            play("error",0.4); flotanteCentro("REPARAR: 50 PIEDRA 30 METAL",{0,0,0}); return
+        end
+        if cupoLleno() then return end
+        marcas[#marcas+1]={tx=1,ty=7,dueno=nil,reparar=true}
+        play("construir",0.35); return
+    end
     local g=gridGet(tx,ty)
     if g~=T_ROCA and g~=T_VETA and not esCultivo(tx,ty) then return end
     local i=marcaEn(tx,ty)
@@ -522,7 +537,9 @@ local function limpiarMarcas()
     for i=#marcas,1,-1 do
         local m=marcas[i]
         local g=gridGet(m.tx,m.ty)
-        if g~=T_ROCA and g~=T_VETA and not esCultivo(m.tx,m.ty) then quitarMarca(i) end
+        if m.reparar then
+            if base.vida>=base.vidaMax then quitarMarca(i) end
+        elseif g~=T_ROCA and g~=T_VETA and not esCultivo(m.tx,m.ty) then quitarMarca(i) end
     end
 end
 
@@ -543,7 +560,8 @@ local function decidirTrabajo(a)
     end
     if mejor then
         local g=gridGet(mejor.tx,mejor.ty)
-        if esCultivo(mejor.tx,mejor.ty) then a.tarea="cultivar"
+        if mejor.reparar then a.tarea="reparar"
+        elseif esCultivo(mejor.tx,mejor.ty) then a.tarea="cultivar"
         else a.tarea = (g==T_ROCA) and "picarPiedra" or "picarMetal" end
         a.txObj,a.tyObj=mejor.tx,mejor.ty
         a.tAccion=0
@@ -801,6 +819,35 @@ nodosReclamados[a.tyObj*COLS+a.txObj]=nil
         return
     end
 
+
+    if a.tarea=="reparar" then
+        -- un colono junto a la puerta, 20 segundos de trabajo;
+        -- el coste se paga al empezar, no al marcar
+        if moverRecto(a,PUERTA.x+16,PUERTA.y,dt) or dist(a.x,a.y,PUERTA.x+16,PUERTA.y)<6 then
+            local marca=marcas[marcaEn(1,7) or 0]
+            if not (marca and marca.pagada) then
+                if almacen.piedra<COSTE_REPARAR.piedra or almacen.metal<COSTE_REPARAR.metal then
+                    play("error",0.4); flotanteCentro("FALTAN RECURSOS",{0,0,0})
+                    local i=marcaEn(1,7); if i then quitarMarca(i) end
+                    a.tarea="idle"; return
+                end
+                almacen.piedra=almacen.piedra-COSTE_REPARAR.piedra
+                almacen.metal=almacen.metal-COSTE_REPARAR.metal
+                if marca then marca.pagada=true end
+            end
+            a.tAccion=a.tAccion+dt*labor
+            base.vida=math.min(base.vidaMax,base.vida+base.vidaMax*dt*labor/20)
+            if math.random()<dt*4 then
+                explosionParticulas(PUERTA.x+8,PUERTA.y-6,{0,0,0},2,16)
+                play("construir",0.15)
+            end
+            if base.vida>=base.vidaMax then
+                a.tarea="idle"
+                flotanteCentro("NAVE REPARADA",{0,0,0}); play("mejora",0.6)
+            end
+        end
+        return
+    end
 
     if a.tarea=="depositar" then
         if moverRecto(a,PUERTA.x,PUERTA.y,dt) or dist(a.x,a.y,PUERTA.x,PUERTA.y)<20 then
@@ -1462,7 +1509,7 @@ local function dibujarAstronauta(a)
         x=x+(math.floor(tiempoUI*18)%2)   -- temblor de un pixel, sin saltos
     end
     local trabajando=(a.tarea=="picarPiedra" or a.tarea=="picarMetal"
-        or a.tarea=="cultivar") and a.tAccion>0
+        or a.tarea=="cultivar" or a.tarea=="reparar") and a.tAccion>0
     local paso=trabajando and 2 or math.floor(a.anim*4)%2
     love.graphics.setColor(0,0,0,0.25); love.graphics.rectangle("fill",x-2,y+4,5,1)
     love.graphics.setColor(0,0,0,1)
@@ -1850,7 +1897,11 @@ local function dibujarFicha(y)
         fp.print("NAVE NIVEL "..base.nivel,168,cy+1,1,1,1,1)
         fp.print("VIDA",168,cy+7,1,1,1,1)
         barraInfo(190,cy+7,70,base.vida/base.vidaMax)
-        fp.print("PANEL+CULTIVO: PARA 2",168,cy+13,1,1,0,0)
+        if base.vida<base.vidaMax then
+            fp.print("CLIC: REPARAR 50P 30M",168,cy+13,1,1,0,0)
+        else
+            fp.print("PANEL+CULTIVO: PARA 2",168,cy+13,1,1,0,0)
+        end
         return
     end
     if raton.y>=MAPA_OY and raton.y<MAPA_OY+FILAS*T then
@@ -2061,6 +2112,7 @@ local AYUDA={
     {"CULTIVA PARA LOS 5","GROW FOOD FOR THE 5"},
     {"TORMENTA: REFUGIO Y ROCAS","STORM: SHELTER AND ROCKS"},
     {"LOS COMEDORES COMEN RECURSOS","EATERS EAT YOUR RESOURCES"},
+    {"CLIC NAVE HERIDA: REPARAR","CLICK HURT SHIP: REPAIR"},
     {"SOBREVIVE SOLES","SURVIVE THE SUNS"},
 }
 local function dibujarAyuda()
@@ -2070,7 +2122,7 @@ local function dibujarAyuda()
     love.graphics.setColor(0,0,0,1)
     love.graphics.rectangle("fill",159,26,1,182)
     for i,par in ipairs(AYUDA) do
-        local y=30+(i-1)*11
+        local y=28+(i-1)*10
         fp.print(par[1],8,y,1,0,0,0)
         fp.print(par[2],166,y,1,0,0,0)
     end
@@ -2180,7 +2232,8 @@ local function clickMapa(mx,my)
     if my>=MAPA_OY and my<MAPA_OY+FILAS*T then
         local tx,ty=math.floor(mx/T),math.floor((my-MAPA_OY)/T)
         local g=gridGet(tx,ty)
-        if g==T_ROCA or g==T_VETA or esCultivo(tx,ty) then
+        if g==T_ROCA or g==T_VETA or esCultivo(tx,ty)
+           or (tx<=2 and ty>=5 and ty<=7) then
             alternarMarca(tx,ty); return
         end
     end
