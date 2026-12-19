@@ -88,10 +88,19 @@ local function dibujarCarga()
         end
         love.graphics.rectangle("fill", 0, banda * altoBanda, 320, altoBanda)
     end
-    love.graphics.setColor(CONFIG.papel[1], CONFIG.papel[2], CONFIG.papel[3], 1)
-    love.graphics.rectangle("fill", X, Y, W, H)
     local fraccion = (t - CONFIG.piloto) / (CONFIG.carga - CONFIG.piloto - 0.5)
-    astronauta.dibujarCargando(X, Y, math.max(0, math.min(1, fraccion)))
+    fraccion = math.max(0, math.min(1, fraccion))
+    if okPoster then
+        -- el cartel se carga linea a linea, como en la cinta
+        love.graphics.setScissor(0, 0, 320, math.floor(240 * fraccion))
+        love.graphics.setColor(1, 1, 1, 1)
+        love.graphics.draw(poster, 0, 0)
+        love.graphics.setScissor()
+    else
+        love.graphics.setColor(CONFIG.papel[1], CONFIG.papel[2], CONFIG.papel[3], 1)
+        love.graphics.rectangle("fill", X, Y, W, H)
+        astronauta.dibujarCargando(X, Y, fraccion)
+    end
     love.graphics.setColor(0, 0, 0, 1)
     love.graphics.rectangle("fill", 132, 222, 56, 11)
     fp.centrado("CARGANDO", 160, 224, 1, 1, 1, 1)
@@ -109,15 +118,15 @@ function intro.dibujar(datos)
         love.graphics.draw(poster, 0, 0)
         if datos and datos.record and datos.record > 0 then
             love.graphics.setColor(0, 0, 0, 1)
-            love.graphics.rectangle("fill", 104, 204, 112, 11)
-            fp.centrado("RECORD: " .. datos.record .. " SOLES", 160, 206, 1, 1, 1, 1)
+            love.graphics.rectangle("fill", 104, 196, 112, 11)
+            fp.centrado("RECORD: " .. datos.record .. " SOLES", 160, 198, 1, 1, 0, 0)
         end
         if math.floor(tt * 2) % 2 == 0 then
             love.graphics.setColor(0, 0, 0, 1)
-            love.graphics.rectangle("fill", 64, 222, 96, 11)
-            fp.centrado("PULSA ESPACIO", 112, 224, 1, 1, 1, 1)
+            love.graphics.rectangle("fill", 112, 210, 96, 11)
+            fp.centrado("PULSA ESPACIO", 160, 212, 1, 1, 0, 0)
         end
-        fp.print("RELOJERORAM AND MUSE", 196, 224, 1, 0, 0, 0)
+        fp.centrado("RELOJERORAM AND MUSE", 160, 226, 1, 0, 0, 0)
         return
     end
     -- border
