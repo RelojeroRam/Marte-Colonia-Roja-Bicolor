@@ -42,6 +42,8 @@ local CAP_O2, CAP_PIE, CAP_MET, CAP_RAC, CAP_SEM = 200, 200, 60, 99, 20
 local base = { vida=150, vidaMax=150, nivel=1, radioOxigeno=42 }
 local marcas = {}
 local capsulas = {}   -- sustitutos en camino
+local sustitutos = 0  -- bajas esperando plataforma
+local plataforma = nil -- plataforma de aterrizaje construida
 local semillaMapa = 0  -- cambia en cada partida: un Marte distinto
 local objetivo = nil   -- enemigo seleccionado con click
 local avisoMarcas = false
@@ -74,7 +76,7 @@ local DEF_EDIFICIOS = {
 }
 local ORDEN_EDIF = { "invernadero", "solar" }
 local COSTE_AMPLIAR = { piedra=40, metal=20 }
-local COSTE_REPARAR = { piedra=50, metal=30 }  -- solo la nave
+local COSTE_PLATAFORMA = { piedra=40, metal=25 }
 
 
 local NOMBRES = { "ARTE", "NOVA", "KIRA", "JUNO", "RHEA", "SOL", "VESTA", "ORION", "LIBRA", "IRIS" }
@@ -277,7 +279,7 @@ local function estadoTexto(a)
     if a.tarea=="picarPiedra" then return "MINANDO PIEDRA" end
     if a.tarea=="picarMetal" then return "MINANDO METAL" end
     if a.tarea=="cultivar" then return "CULTIVANDO" end
-    if a.tarea=="reparar" then return "REPARANDO LA NAVE" end
+    if a.tarea=="plataforma" then return "CONSTRUYENDO PLATAFORMA" end
     if a.tarea=="depositar" then return "LLEVANDO CARGA" end
     if a.tarea=="orden" then return "CUMPLIENDO ORDEN" end
     return "CAMINANDO"
@@ -508,17 +510,17 @@ local function cupoLleno()
 end
 
 local function alternarMarca(tx,ty)
-    if tx<=2 and ty>=5 and ty<=7 then   -- clic en la nave: repararla
+    if tx<=2 and ty>=5 and ty<=7 then   -- clic en la nave: plataforma
         local i=marcaEn(1,7)
         if i then quitarMarca(i); play("construir",0.25); return end
-        if base.vida>=base.vidaMax then
-            flotanteCentro("LA NAVE ESTA ENTERA",{0,0,0}); return
+        if sustitutos<=0 then
+            flotanteCentro("SIN BAJAS: NO HACE FALTA PLATAFORMA",{0,0,0}); return
         end
-        if almacen.piedra<COSTE_REPARAR.piedra or almacen.metal<COSTE_REPARAR.metal then
-            play("error",0.4); flotanteCentro("REPARAR: 50 PIEDRA 30 METAL",{0,0,0}); return
+        if almacen.piedra<COSTE_PLATAFORMA.piedra or almacen.metal<COSTE_PLATAFORMA.metal then
+            play("error",0.4); flotanteCentro("PLATAFORMA: 40 PIEDRA 25 METAL",{0,0,0}); return
         end
         if cupoLleno() then return end
-        marcas[#marcas+1]={tx=1,ty=7,dueno=nil,reparar=true}
+        marcas[#marcas+1]={tx=1,ty=7,dueno=nil,plataforma=true}
         play("construir",0.35); return
     end
     local g=gridGet(tx,ty)
@@ -543,8 +545,8 @@ local function limpiarMarcas()
     for i=#marcas,1,-1 do
         local m=marcas[i]
         local g=gridGet(m.tx,m.ty)
-        if m.reparar then
-            if base.vida>=base.vidaMax then quitarMarca(i) end
+        if m.plataforma then
+            if sustitutos<=0 then quitarMarca(i) end
         elseif g~=T_ROCA and g~=T_VETA and not esCultivo(m.tx,m.ty) then quitarMarca(i) end
     end
 end
@@ -566,7 +568,7 @@ local function decidirTrabajo(a)
     end
     if mejor then
         local g=gridGet(mejor.tx,mejor.ty)
-        if mejor.reparar then a.tarea="reparar"
+        if mejor.plataforma then a.tarea="plataforma"
         elseif esCultivo(mejor.tx,mejor.ty) then a.tarea="cultivar"
         else a.tarea = (g==T_ROCA) and "picarPiedra" or "picarMetal" end
         a.txObj,a.tyObj=mejor.tx,mejor.ty
@@ -830,30 +832,34 @@ nodosReclamados[a.tyObj*COLS+a.txObj]=nil
     end
 
 
-    if a.tarea=="reparar" then
-        -- un colono junto a la puerta, 20 segundos de trabajo;
+    if a.tarea=="plataforma" then
+        -- construir la plataforma junto a la plaza, 20 segundos;
         -- el coste se paga al empezar, no al marcar
-        if moverRecto(a,PUERTA.x+16,PUERTA.y,dt) or dist(a.x,a.y,PUERTA.x+16,PUERTA.y)<6 then
+        local px,py=4*T+8,MAPA_OY+8*T+8
+        if moverRecto(a,px-18,py,dt) or dist(a.x,a.y,px-18,py)<6 then
             local marca=marcas[marcaEn(1,7) or 0]
             if not (marca and marca.pagada) then
-                if almacen.piedra<COSTE_REPARAR.piedra or almacen.metal<COSTE_REPARAR.metal then
+                if almacen.piedra<COSTE_PLATAFORMA.piedra or almacen.metal<COSTE_PLATAFORMA.metal then
                     play("error",0.4); flotanteCentro("FALTAN RECURSOS",{0,0,0})
                     local i=marcaEn(1,7); if i then quitarMarca(i) end
                     a.tarea="idle"; return
                 end
-                almacen.piedra=almacen.piedra-COSTE_REPARAR.piedra
-                almacen.metal=almacen.metal-COSTE_REPARAR.metal
+                almacen.piedra=almacen.piedra-COSTE_PLATAFORMA.piedra
+                almacen.metal=almacen.metal-COSTE_PLATAFORMA.metal
                 if marca then marca.pagada=true end
             end
             a.tAccion=a.tAccion+dt*labor
-            base.vida=math.min(base.vidaMax,base.vida+base.vidaMax*dt*labor/20)
             if math.random()<dt*4 then
-                explosionParticulas(PUERTA.x+8,PUERTA.y-6,{0,0,0},2,16)
+                explosionParticulas(px,py,{0,0,0},2,16)
                 play("construir",0.15)
             end
-            if base.vida>=base.vidaMax then
-                a.tarea="idle"
-                flotanteCentro("NAVE REPARADA",{0,0,0}); play("mejora",0.6)
+            if a.tAccion>=20 then
+                a.tarea="idle"; a.tAccion=0
+                plataforma={x=px,y=py}
+                sustitutos=math.max(0,sustitutos-1)
+                capsulas[#capsulas+1]={t=3,fase="espera",x=px,y=py}
+                local i=marcaEn(1,7); if i then quitarMarca(i) end
+                flotanteCentro("PLATAFORMA LISTA",{0,0,0}); play("mejora",0.6)
             end
         end
         return
@@ -1344,7 +1350,8 @@ local function updateMundo(dt)
             for j=#selGrupo,1,-1 do
                 if selGrupo[j]==a then table.remove(selGrupo,j) end
             end
-            capsulas[#capsulas+1]={t=8+math.random()*6,fase="espera"}
+            sustitutos=sustitutos+1
+            flotanteCentro("CLIC EN LA NAVE: PLATAFORMA",{0,0,0})
 liberarNodo(a)
          liberarMarcasDe(a)
             table.remove(astronautas,i)
@@ -1357,12 +1364,6 @@ liberarNodo(a)
         if c.fase=="espera" then
             c.t=c.t-dt
             if c.t<=0 then
-                for _=1,30 do
-                    local tx,ty=math.random(3,COLS-3),math.random(0,FILAS-1)
-                    if not esSolido(tx,ty) then
-                        c.x,c.y=tx*T+8,MAPA_OY+ty*T+8; break
-                    end
-                end
                 c.x=c.x or 160; c.y=c.y or 100
                 c.fase="cae"; c.alt=90
                 flotanteCentro("CAPSULA EN CAMINO",{0,0,0})
@@ -1372,6 +1373,7 @@ liberarNodo(a)
             if c.alt<=0 then
                 explosionParticulas(c.x,c.y,{0,0,0},16,60)
                 shake=math.max(shake,0.35); play("base",0.6)
+                plataforma=nil   -- la plataforma se destruye al aterrizar
                 local a=crearAstronauta()
                 a.x,a.y=c.x,c.y
                 flotanteCentro("LLEGA "..a.nombre,{0,0,0})
@@ -1413,7 +1415,7 @@ local function nuevoJuego()
     CAP_O2=200
     base={vida=150,vidaMax=150,nivel=1,radioOxigeno=42}
     astronautas,invernaderos,paneles,alienigenas={},{},{},{}
-    capsulas={}
+    capsulas={}; sustitutos=0; plataforma=nil
     proyectiles,particulas,flotantes={},{},{}
     edificiosEnTile={}
 nodosReclamados={}
@@ -1515,7 +1517,7 @@ local function dibujarAstronauta(a)
         x=x+(math.floor(tiempoUI*18)%2)   -- temblor de un pixel, sin saltos
     end
     local trabajando=(a.tarea=="picarPiedra" or a.tarea=="picarMetal"
-        or a.tarea=="cultivar" or a.tarea=="reparar") and a.tAccion>0
+        or a.tarea=="cultivar" or a.tarea=="plataforma") and a.tAccion>0
     local paso=trabajando and 2 or math.floor(a.anim*4)%2
     love.graphics.setColor(0,0,0,0.25); love.graphics.rectangle("fill",x-2,y+4,5,1)
     love.graphics.setColor(0,0,0,1)
@@ -1770,6 +1772,17 @@ local function dibujarMundo()
             math.abs(raton.x-arrastre.x),math.abs(raton.y-arrastre.y))
     end
     for _,p in ipairs(proyectiles) do dibujarProyectil(p) end
+    if plataforma then
+        love.graphics.setColor(0,0,0,1)
+        love.graphics.rectangle("fill",plataforma.x-14,plataforma.y+2,28,4)
+        love.graphics.rectangle("fill",plataforma.x-10,plataforma.y+6,3,4)
+        love.graphics.rectangle("fill",plataforma.x+7,plataforma.y+6,3,4)
+        if math.floor(tiempo*2)%2==0 then
+            love.graphics.setColor(1,0,0,1)
+            love.graphics.rectangle("fill",plataforma.x-14,plataforma.y,2,2)
+            love.graphics.rectangle("fill",plataforma.x+12,plataforma.y,2,2)
+        end
+    end
     for _,c in ipairs(capsulas) do
         if c.fase=="cae" then
             local cx,cy=c.x-c.alt*0.4,c.y-c.alt
@@ -1903,8 +1916,8 @@ local function dibujarFicha(y)
         fp.print("NAVE NIVEL "..base.nivel,168,cy+1,1,1,1,1)
         fp.print("VIDA",168,cy+7,1,1,1,1)
         barraInfo(190,cy+7,70,base.vida/base.vidaMax)
-        if base.vida<base.vidaMax then
-            fp.print("CLIC: REPARAR 50P 30M",168,cy+13,1,1,0,0)
+        if sustitutos>0 then
+            fp.print("CLIC: PLATAFORMA 40P 25M",168,cy+13,1,1,0,0)
         else
             fp.print("PANEL+CULTIVO: PARA 2",168,cy+13,1,1,0,0)
         end
@@ -2118,7 +2131,7 @@ local AYUDA={
     {"CULTIVA PARA LOS 5","GROW FOOD FOR THE 5"},
     {"TORMENTA: REFUGIO Y ROCAS","STORM: SHELTER AND ROCKS"},
     {"LOS COMEDORES COMEN RECURSOS","EATERS EAT YOUR RESOURCES"},
-    {"CLIC NAVE HERIDA: REPARAR","CLICK HURT SHIP: REPAIR"},
+    {"CLIC NAVE: PLATAFORMA SUSTITUTO","CLICK SHIP: LANDING PAD"},
     {"SOBREVIVE SOLES","SURVIVE THE SUNS"},
 }
 local function dibujarAyuda()
