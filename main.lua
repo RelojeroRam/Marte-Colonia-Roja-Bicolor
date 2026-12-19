@@ -76,10 +76,6 @@ local ORDEN_EDIF = { "invernadero", "solar" }
 local COSTE_AMPLIAR = { piedra=40, metal=20 }
 local COSTE_REPARAR = { piedra=50, metal=30 }  -- solo la nave
 
-local DEF_ALIENS = {
-    corredor = { vida=14, vel=26, tam=4, danno=3, cad=1.0, color={0.30,0.34,0.22} },
-    bruto    = { vida=55, vel=11, tam=7, danno=8, cad=1.6, color={0.34,0.20,0.26} },
-}
 
 local NOMBRES = { "ARTE", "NOVA", "KIRA", "JUNO", "RHEA", "SOL", "VESTA", "ORION", "LIBRA", "IRIS" }
 
@@ -1124,7 +1120,7 @@ local function actualizarAliens(dt)
                         if not a.dentro
                             and dist(e.x,e.y,a.x,a.y)<14 then
                             e.cd=e.cad
-                            a.vida=a.vida-2; a.flash=0.15
+                            a.vida=a.vida-4; a.flash=0.15
                             a.herido=true
                             explosionParticulas(a.x,a.y,{1,0.4,0.3},3,25)
                             break

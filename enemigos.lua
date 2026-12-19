@@ -7,12 +7,12 @@
 local enemigos = {}
 
 local DEF = {
-    corredor = { vida=14, vel=26, tam=4, danno=3, cad=1.0, color={0.30,0.34,0.22} },
-    bruto    = { vida=55, vel=11, tam=7, danno=8, cad=1.6, color={0.34,0.20,0.26} },
-    comepiedras    = { vida=8, vel=20, tam=3, danno=1, cad=1.0, color={0,0,0} },
-    comeminerales  = { vida=8, vel=24, tam=3, danno=1, cad=1.0, color={0,0,0} },
-    comecultivos   = { vida=10, vel=18, tam=3, danno=1, cad=1.0, color={0,0,0} },
-    comepaneles    = { vida=10, vel=22, tam=3, danno=1, cad=1.0, color={0,0,0} },
+    corredor = { vida=28, vel=26, tam=4, danno=6, cad=1.0, color={0.30,0.34,0.22} },
+    bruto    = { vida=110, vel=11, tam=7, danno=16, cad=1.6, color={0.34,0.20,0.26} },
+    comepiedras    = { vida=16, vel=20, tam=3, danno=2, cad=1.0, color={0,0,0} },
+    comeminerales  = { vida=16, vel=24, tam=3, danno=2, cad=1.0, color={0,0,0} },
+    comecultivos   = { vida=20, vel=18, tam=3, danno=2, cad=1.0, color={0,0,0} },
+    comepaneles    = { vida=20, vel=22, tam=3, danno=2, cad=1.0, color={0,0,0} },
 }
 enemigos.DEF = DEF
 
