@@ -1330,30 +1330,6 @@ local function updateMundo(dt)
     end
 
     for _,a in ipairs(astronautas) do actualizarAstronauta(a,dt) end
- -- separación: evita que se apilen en el mismo tile
- for i=1,#astronautas do
-     local a=astronautas[i]
-     if not a.dentro then
-         for j=i+1,#astronautas do
-             local b=astronautas[j]
-             if not b.dentro then
-                 local dx,dy=b.x-a.x,b.y-a.y
-                 local d2=dx*dx+dy*dy
-                 if d2<64 then
-                     local d=math.sqrt(d2)
-                     if d<0.001 then dx,dy=1,0; d=1 end
-                     local ux,uy=dx/d,dy/d
-                     local e=(8-d)*0.35
-                     if dist(a.x,a.y,PUERTA.x,PUERTA.y)<22 then e=0 end
-                     local nax,nay=a.x-ux*e,a.y-uy*e
-                     local nbx,nby=b.x+ux*e,b.y+uy*e
-                     if libre(nax,nay) then a.x,a.y=nax,nay end
-                     if libre(nbx,nby) then b.x,b.y=nbx,nby end
-                 end
-             end
-         end
-     end
- end
     -- bajas y limpieza de selección
     for i=#astronautas,1,-1 do
         local a=astronautas[i]
