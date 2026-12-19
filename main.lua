@@ -411,7 +411,17 @@ local function adyacenteLibre(tx,ty,c)
     local mejor,mejorD=nil,math.huge
     for _,d in ipairs(DIRS) do
         local nx,ny=tx+d[1],ty+d[2]
-        if not esSolido(nx,ny) then
+        -- cada colono reclama su puesto: nadie trabaja pegado
+        -- en la misma losa que otro
+        local ocupado=false
+        for _,o in ipairs(astronautas) do
+            if o~=c and o.txPuesto==nx and o.tyPuesto==ny
+               and (o.tarea=="picarPiedra" or o.tarea=="picarMetal"
+                    or o.tarea=="cultivar") then
+                ocupado=true; break
+            end
+        end
+        if not ocupado and not esSolido(nx,ny) then
             local dd=dist(c.x,c.y,nx*T+8,MAPA_OY+ny*T+8)
             if dd<mejorD then mejorD=dd; mejor={tx=nx,ty=ny} end
         end
@@ -753,6 +763,7 @@ local function actualizarAstronauta(a,dt)
         if lleno then a.tarea="depositar"; return end
         local adj=adyacenteLibre(a.txObj,a.tyObj,a)
         if not adj then a.tarea="idle"; return end
+        a.txPuesto,a.tyPuesto=adj.tx,adj.ty
         if moverRecto(a,adj.tx*T+8,MAPA_OY+adj.ty*T+8,dt) then
             a.tAccion=a.tAccion+dt*labor
             local ciclo=esPiedra and 2.2 or 2.6
@@ -791,6 +802,7 @@ nodosReclamados[a.tyObj*COLS+a.txObj]=nil
         if not iv or iv.tipo~="invernadero" then a.tarea="idle"; return end
         local adj=adyacenteLibre(a.txObj,a.tyObj,a)
         if not adj then a.tarea="idle"; return end
+        a.txPuesto,a.tyPuesto=adj.tx,adj.ty
         if moverRecto(a,adj.tx*T+8,MAPA_OY+adj.ty*T+8,dt) then
             a.tAccion=a.tAccion+dt*labor
             if a.tAccion>=3 then
