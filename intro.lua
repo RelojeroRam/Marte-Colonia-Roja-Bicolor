@@ -19,7 +19,7 @@ local CONFIG = {
     tinta     = {0, 0, 0},   -- negro
     pxMax     = 4,           -- tamano final del titulo
     paso      = 0.8,         -- segundos por escalon de crecimiento
-    carga     = 7.2,         -- segundos de carga y contemplacion
+    carga     = 8.2,         -- segundos de carga y contemplacion
     piloto    = 1.0,         -- segundos de silencio antes de los datos
 }
 
@@ -114,9 +114,10 @@ function intro.dibujar(datos)
         end
         if math.floor(tt * 2) % 2 == 0 then
             love.graphics.setColor(0, 0, 0, 1)
-            love.graphics.rectangle("fill", 112, 222, 96, 11)
-            fp.centrado("PULSA ESPACIO", 160, 224, 1, 1, 1, 1)
+            love.graphics.rectangle("fill", 64, 222, 96, 11)
+            fp.centrado("PULSA ESPACIO", 112, 224, 1, 1, 1, 1)
         end
+        fp.print("RELOJERORAM AND MUSE", 196, 224, 1, 0, 0, 0)
         return
     end
     -- border
