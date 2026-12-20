@@ -556,6 +556,12 @@ local function liberarMarcasDe(a)
 end
 
 local function decidirTrabajo(a)
+    -- con carga encima, primero se entrega en la puerta:
+    -- sin esto, una interrupcion dejaba al colono paseando
+    -- frente a la nave con la carga sin descargar
+    if a.carga.piedra+a.carga.metal>0 then
+        a.tarea="depositar"; return
+    end
     liberarMarcasDe(a)
     local mejor,mejorD=nil,math.huge
     for _,m in ipairs(marcas) do
