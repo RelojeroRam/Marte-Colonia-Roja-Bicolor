@@ -279,6 +279,608 @@ local function estadoTexto(a)
     if a.tarea=="picarMetal" then return "MINANDO METAL" end
     if a.tarea=="cultivar" then return "CULTIVANDO" end
     if a.tarea=="plataforma" then return "CONSTRUYENDO PLATAFORMA" end
+    if a.tarea=="depositar" then return "LLEVANDO CARGA" end
+    if a.tarea=="orden" then return "CUMPLIENDO ORDEN" end
+    return "CAMINANDO"
+end
+
+local function crearAstronauta()
+    local a={
+        nombre=NOMBRES[math.random(#NOMBRES)]..math.random(1,9),
+        x=PUERTA.x+math.random(-18,18), y=PUERTA.y+math.random(2,14),
+        vida=30, vidaMax=30,
+        o2=100, o2Max=100,
+        sueno=math.random(10,40), satisfaccion=70+math.random()*20,
+        velM=0.85+math.random()*0.35,
+        suenoNeed=0.8+math.random()*0.5,
+        glotoneria=0.8+math.random()*0.5,
+        torpeza=math.random(),
+        valentia=math.random(),
+        dentro=false, motivo=nil,
+        estado="tarea", tarea="idle",
+        carga={piedra=0,metal=0},
+        txObj=nil, tyObj=nil, tAccion=0,
+        cd=0, anim=math.random()*10, flash=0, stuckT=0,
+        rangoDisparo=55, cadencia=0.9,
+semilla=math.random(1,99999),
+prefMetal=math.random(),
+explorador=math.random(),
+reposicion=0.7+math.random()*0.7,
+    }
+    a.vel=30*a.velM
+    astronautas[#astronautas+1]=a
+    return a
+end
+
+local function tileDe(x,y) return math.floor(x/T), math.floor((y-MAPA_OY)/T) end
+
+local function enBase(a) return dist(a.x,a.y,PUERTA.x,PUERTA.y)<base.radioOxigeno end
+
+-- moverRecto: línea recta con deslizamiento contra sólidos.
+-- El cuerpo ocupa unos pixeles, no solo el punto central.
+local function libre(x,y)
+    for _,ox in ipairs({-3,3}) do
+        for _,oy in ipairs({-2,5}) do
+            if esSolido(math.floor((x+ox)/T),math.floor((y+oy-MAPA_OY)/T)) then
+                return false
+            end
+        end
+    end
+    return true
+end
+
+-- Ruta por casillas (busqueda en anchura sobre 20x13): el colono
+-- rodea nave, rocas, vetas y edificios sin atorarse. Se recalcula
+-- solo si cambia el destino o el mapa.
+local function buscarRuta(sx,sy,tx,ty)
+    if sx==tx and sy==ty then return {} end
+    local visto={}; local cola={{sx,sy}}; local padre={}
+    visto[sy*COLS+sx]=true
+    local head=1
+    while head<=#cola do
+        local c=cola[head]; head=head+1
+        for _,d in ipairs(DIRS) do
+            local nx,ny=c[1]+d[1],c[2]+d[2]
+            local k=ny*COLS+nx
+            if tileValido(nx,ny) and not visto[k]
+               and (not esSolido(nx,ny) or (nx==tx and ny==ty)) then
+                visto[k]=true; padre[k]=c
+                if nx==tx and ny==ty then
+                    local ruta={}; local cur={nx,ny}
+                    while not (cur[1]==sx and cur[2]==sy) do
+                        table.insert(ruta,1,cur)
+                        cur=padre[cur[2]*COLS+cur[1]]
+                    end
+                    return ruta
+                end
+                cola[#cola+1]={nx,ny}
+            end
+        end
+    end
+    return nil
+end
+
+local function moverRecto(c,x,y,dt)
+    -- nadie fuera del mapa: pegado al borde, las esquinas del
+    -- cuerpo caian fuera y libre() lo dejaba atrapado para siempre
+    c.x=clamp(c.x,3,COLS*T-4)
+    c.y=clamp(c.y,MAPA_OY+2,MAPA_OY+FILAS*T-6)
+    if dist(c.x,c.y,x,y)<2 then c.ruta=nil; return true end
+    local tx,ty=math.floor(x/T),math.floor((y-MAPA_OY)/T)
+    local clave=versionGrid*100+#invernaderos+#paneles
+    if not c.ruta or c.rutaTx~=tx or c.rutaTy~=ty or c.rutaClave~=clave then
+        local sx,sy=math.floor(c.x/T),math.floor((c.y-MAPA_OY)/T)
+        c.ruta=buscarRuta(sx,sy,tx,ty)
+        c.rutaTx,c.rutaTy,c.rutaClave=tx,ty,clave
+    end
+    -- siguiente punto: centro de la casilla de la ruta, o el destino
+    local px,py=x,y
+    if c.ruta and #c.ruta>0 then
+        px,py=c.ruta[1][1]*T+8,MAPA_OY+c.ruta[1][2]*T+8
+        if dist(c.x,c.y,px,py)<3 then
+            table.remove(c.ruta,1)
+            return dist(c.x,c.y,x,y)<2
+        end
+    end
+    local dx,dy=px-c.x,py-c.y
+    local d=math.sqrt(dx*dx+dy*dy)
+    if d<0.5 then return dist(c.x,c.y,x,y)<2 end
+    local v=c.vel*dt
+    local nx=c.x+dx/d*v; local ny=c.y+dy/d*v
+    local mx,my=c.x,c.y
+    if not libre(c.x,c.y) then
+        -- atrapado en una losa solida (roca de tormenta o edificio
+        -- puesto encima): salir sin comprobar, o no se mueve nunca
+        mx,my=nx,ny
+    else
+        if libre(nx,c.y) then mx=nx end
+        if libre(mx,ny) then my=ny end
+    end
+    if mx==c.x and my==c.y then
+        c.ruta=nil   -- algo cambio: recalcular en el siguiente paso
+        c.atasco=(c.atasco or 0)+dt
+        if c.atasco>0.5 then c.atasco=0; return true end
+        return false
+    end
+    c.atasco=0
+    if not c.esAlien then c.anim=c.anim+dt*6 end
+    c.x,c.y=mx,my
+    return dist(c.x,c.y,x,y)<2
+end
+
+local function adyacenteLibre(tx,ty,c)
+    local mejor,mejorD=nil,math.huge
+    for _,d in ipairs(DIRS) do
+        local nx,ny=tx+d[1],ty+d[2]
+        -- cada colono reclama su puesto: nadie trabaja pegado
+        -- en la misma losa que otro
+        local ocupado=false
+        for _,o in ipairs(astronautas) do
+            if o~=c and o.txPuesto==nx and o.tyPuesto==ny
+               and (o.tarea=="picarPiedra" or o.tarea=="picarMetal"
+                    or o.tarea=="cultivar") then
+                ocupado=true; break
+            end
+        end
+        if not ocupado and not esSolido(nx,ny) then
+            local dd=dist(c.x,c.y,nx*T+8,MAPA_OY+ny*T+8)
+            if dd<mejorD then mejorD=dd; mejor={tx=nx,ty=ny} end
+        end
+    end
+    return mejor
+end
+
+local function entrarModulo(a,motivo)
+    -- entrar en la nave es entregar: la carga pasa al almacen
+    -- sea cual sea el motivo de la entrada
+    if a.carga.piedra+a.carga.metal>0 then
+        if a.carga.piedra>0 then
+            flotanteEn(PUERTA.x+10,PUERTA.y-12,"+"..a.carga.piedra.." PIEDRA",{0,0,0})
+        end
+        if a.carga.metal>0 then
+            flotanteEn(PUERTA.x+10,PUERTA.y-12,"+"..a.carga.metal.." METAL",{0,0,0})
+        end
+        almacen.piedra=math.min(CAP_PIE,almacen.piedra+a.carga.piedra)
+        almacen.metal=math.min(CAP_MET,almacen.metal+a.carga.metal)
+        a.carga.piedra=0; a.carga.metal=0
+        play("construir",0.2)
+    end
+    a.dentro=true; a.motivo=motivo; a.x=PUERTA.x; a.y=PUERTA.y
+    doorT=0.8
+end
+
+local function salirModulo(a)
+    a.dentro=false; a.motivo=nil
+    a.x=PUERTA.x+math.random(-16,16); a.y=PUERTA.y+math.random(2,12)
+    a.estado="tarea"; a.tarea="idle"
+    doorT=0.8
+end
+
+local function buscarNodo(a, quierePiedra)
+    local mejor, mejorCoste = nil, math.huge
+    for ty=0,FILAS-1 do for tx=0,COLS-1 do
+        local g=gridGet(tx,ty)
+        if (quierePiedra and g==T_ROCA) or (not quierePiedra and g==T_VETA) then
+            local k=ty*COLS+tx
+            local dueno=nodosReclamados[k]
+            if dueno==nil or dueno==a then
+                local d=dist(a.x,a.y,tx*T+8,MAPA_OY+ty*T+8)
+                -- personalidad: cada uno "valora" los nodos de forma distinta
+                local gusto=hash2(tx*31+a.semilla, ty*57+a.semilla)
+                local coste=d*(0.6+0.8*(1-a.explorador)) - gusto*30
+                if coste<mejorCoste then mejorCoste=coste; mejor={tx=tx,ty=ty,tipo=g} end
+            end
+        end
+    end end
+    return mejor
+end
+
+local function liberarNodo(a)
+    if a.txObj then
+        nodosReclamados[a.tyObj*COLS+a.txObj]=nil
+        a.txObj,a.tyObj=nil,nil
+    end
+end
+
+-- ================= MARCAS DE TRABAJO =================
+local function marcaEn(tx,ty)
+    for i,m in ipairs(marcas) do
+        if m.tx==tx and m.ty==ty then return i end
+    end
+    return nil
+end
+
+local function quitarMarca(i)
+    local m=marcas[i]
+    for _,a in ipairs(astronautas) do
+        if a.txObj==m.tx and a.tyObj==m.ty then
+            a.tarea="idle"; a.txObj,a.tyObj=nil,nil; a.tAccion=0
+        end
+    end
+    table.remove(marcas,i)
+end
+
+local function esCultivo(tx,ty)
+    local e=edificioEn(tx,ty)
+    return e and e.tipo=="invernadero"
+end
+
+local function ordenesVivas()
+    local n=#marcas
+    if modoConstruccion then n=n+1 end
+    for _,a in ipairs(astronautas) do
+        if a.tarea=="orden" then n=n+1 end
+    end
+    return n
+end
+local function cupoLleno()
+    if ordenesVivas()>=MARCAS_MAX then
+        flotanteCentro("MAXIMO 5 ORDENES",{0,0,0}); play("error",0.4)
+        return true
+    end
+    return false
+end
+
+local function alternarMarca(tx,ty)
+    if tx<=2 and ty>=5 and ty<=7 then   -- clic en la nave: plataforma
+        local i=marcaEn(1,7)
+        if i then quitarMarca(i); play("construir",0.25); return end
+        if sustitutos<=0 then
+            flotanteCentro("SIN BAJAS: NO HACE FALTA PLATAFORMA",{0,0,0}); return
+        end
+        if almacen.piedra<COSTE_PLATAFORMA.piedra or almacen.metal<COSTE_PLATAFORMA.metal then
+            play("error",0.4); flotanteCentro("PLATAFORMA: 40 PIEDRA 25 METAL",{0,0,0}); return
+        end
+        if cupoLleno() then return end
+        marcas[#marcas+1]={tx=1,ty=7,dueno=nil,plataforma=true}
+        play("construir",0.35); return
+    end
+    local g=gridGet(tx,ty)
+    if g~=T_ROCA and g~=T_VETA and not esCultivo(tx,ty) then return end
+    local i=marcaEn(tx,ty)
+    if i then
+        quitarMarca(i); play("construir",0.25)
+    else
+        if cupoLleno() then return end
+        marcas[#marcas+1]={tx=tx,ty=ty,dueno=nil}
+        play("construir",0.35)
+    end
+end
+
+local function cancelarMarcas()
+    for i=#marcas,1,-1 do quitarMarca(i) end
+    flotanteCentro("MARCAS CANCELADAS",{1,0.9,0.4})
+end
+
+-- quita marcas cuyo nodo ya desapareció (agotado)
+local function limpiarMarcas()
+    for i=#marcas,1,-1 do
+        local m=marcas[i]
+        local g=gridGet(m.tx,m.ty)
+        if m.plataforma then
+            if sustitutos<=0 then quitarMarca(i) end
+        elseif g~=T_ROCA and g~=T_VETA and not esCultivo(m.tx,m.ty) then quitarMarca(i) end
+    end
+end
+
+local function liberarMarcasDe(a)
+    for _,m in ipairs(marcas) do
+        if m.dueno==a then m.dueno=nil end
+    end
+end
+
+local function decidirTrabajo(a)
+    -- con carga encima, primero se entrega en la puerta:
+    -- sin esto, una interrupcion dejaba al colono paseando
+    -- frente a la nave con la carga sin descargar
+    if a.carga.piedra+a.carga.metal>0 then
+        a.tarea="depositar"; return
+    end
+    liberarMarcasDe(a)
+    local mejor,mejorD=nil,math.huge
+    for _,m in ipairs(marcas) do
+        if m.dueno==nil then
+            local d=dist(a.x,a.y,m.tx*T+8,MAPA_OY+m.ty*T+8)
+            if d<mejorD then mejorD=d; mejor=m end
+        end
+    end
+    if mejor then
+        local g=gridGet(mejor.tx,mejor.ty)
+        if mejor.plataforma then a.tarea="plataforma"
+        elseif esCultivo(mejor.tx,mejor.ty) then a.tarea="cultivar"
+        else a.tarea = (g==T_ROCA) and "picarPiedra" or "picarMetal" end
+        a.txObj,a.tyObj=mejor.tx,mejor.ty
+        a.tAccion=0
+        mejor.dueno=a          -- una marca = un astronauta asignado
+    else
+        a.tarea="idle"
+    end
+end
+local function actualizarDentro(a,dt)
+    -- la nave cura poco a poco y repone oxigeno de la reserva
+    a.vida=math.min(a.vidaMax,a.vida+0.9*a.reposicion*dt)
+    if almacen.oxigeno>0.5 and a.o2<a.o2Max then
+        local q=math.min(10*a.reposicion*dt,almacen.oxigeno,a.o2Max-a.o2)
+        almacen.oxigeno=almacen.oxigeno-q; a.o2=a.o2+q
+    end
+    if a.motivo=="depositar" then
+        -- dentro un instante, descarga y vuelve a salir
+        a.tDeposito=(a.tDeposito or 0.8)-dt
+        if a.tDeposito<=0 then a.tDeposito=nil; salirModulo(a) end
+    elseif a.motivo=="dormir" then
+        a.sueno=a.sueno-4*dt
+        a.satisfaccion=math.min(100,a.satisfaccion+0.5*dt)
+        if a.sueno<=15 then salirModulo(a) end
+    elseif a.motivo=="comer" then
+        if almacen.raciones>0.1 then
+            a.satisfaccion=math.min(100,a.satisfaccion+4*dt)
+            almacen.raciones=math.max(0,almacen.raciones-0.25*dt*a.glotoneria)
+        end
+        if a.satisfaccion>=90 or almacen.raciones<=0.05 then salirModulo(a) end
+    elseif a.motivo=="reponer" then
+        if a.o2>=a.o2Max-1 and a.vida>=a.vidaMax-0.5 then salirModulo(a) end
+    elseif a.motivo=="curarse" then
+        a.vida=math.min(a.vidaMax,a.vida+3*a.reposicion*dt)
+        if a.vida>=a.vidaMax-0.5 then salirModulo(a) end
+    elseif a.motivo=="refugio" then
+        local peligro=false
+        for _,e in ipairs(alienigenas) do
+            if not e.muerto and dist(e.x,e.y,PUERTA.x,PUERTA.y)<70 then peligro=true break end
+        end
+        if not peligro and not tormenta.activa then salirModulo(a) end
+    end
+    -- dentro no gasta tanque; el soporte vital corre por cuenta de la base
+end
+
+local function actualizarAstronauta(a,dt)
+    a.cd=math.max(0,a.cd-dt)
+    a.flash=math.max(0,a.flash-dt)
+
+    if a.dentro then actualizarDentro(a,dt); return end
+
+    if tormenta.activa then
+        a.estado="refugioTormenta"; a.tarea="idle"
+        a.vida=a.vida-1.2*dt   -- la arena resta vida fuera
+        if dist(a.x,a.y,PUERTA.x,PUERTA.y)<10 then entrarModulo(a,"refugio"); return end
+        moverRecto(a,PUERTA.x,PUERTA.y,dt)
+        return
+    end
+
+    if a.estado=="volverHerido" then
+        if dist(a.x,a.y,PUERTA.x,PUERTA.y)<10 then entrarModulo(a,"curarse"); return end
+        moverRecto(a,PUERTA.x,PUERTA.y,dt)
+        return
+    end
+
+    -- necesidades crecientes
+    a.sueno=math.min(100,a.sueno+dt*(100/260)*a.suenoNeed)
+    a.satisfaccion=math.max(0,a.satisfaccion-dt*(100/300)*a.glotoneria)
+    if a.satisfaccion<=0 then a.vida=a.vida-0.4*dt end
+    -- oxígeno personal: fuera de la nave siempre baja;
+    -- solo se repone dentro, cada uno a su tasa
+    a.o2=math.max(0,a.o2-0.1125*dt)
+    if a.o2<=0 then a.vida=a.vida-2*dt end
+    -- volviendo a la nave por una necesidad: camina hasta la
+    -- puerta y solo entra al llegar, nada de teletransporte
+    if a.estado=="volver" then
+        if dist(a.x,a.y,PUERTA.x,PUERTA.y)<10 then
+            entrarModulo(a,a.motivoVolver); return
+        end
+        moverRecto(a,PUERTA.x,PUERTA.y,dt)
+        return
+    end
+ if a.sueno >= 95-a.suenoNeed*15 then
+     a.estado="volver"; a.motivoVolver="dormir"; a.tarea="idle"
+     liberarMarcasDe(a); return end
+ if a.satisfaccion <= 50-a.glotoneria*15 and almacen.raciones>0.5 then
+     a.estado="volver"; a.motivoVolver="comer"; a.tarea="idle"
+     liberarMarcasDe(a); return end
+    if a.o2<a.o2Max/2 then
+        a.estado="volver"; a.motivoVolver="reponer"; a.tarea="idle"
+        liberarMarcasDe(a); return end
+
+    -- ¿entrar a dormir o comer?
+    if a.sueno>=85 then
+        a.estado="volver"; a.motivoVolver="dormir"; a.tarea="idle"
+        liberarMarcasDe(a); return end
+    if a.satisfaccion<=35 and almacen.raciones>0.5 then
+        a.estado="volver"; a.motivoVolver="comer"; a.tarea="idle"
+        liberarMarcasDe(a); return end
+
+    -- alienígena cerca: combatir o huir según valentía
+    local enemigo,nilD=nil,70
+    for _,e in ipairs(alienigenas) do
+        if not e.muerto then
+            local d=dist(a.x,a.y,e.x,e.y)
+            if d<nilD then nilD=d; enemigo=e end
+        end
+    end
+    if enemigo then
+        -- decision organica: cada 0,8 s se tira contra su porcentaje de valentia
+        a.tDecide=(a.tDecide or 0)-dt
+        if a.tDecide<=0 or not a.accion then
+            a.tDecide=0.8
+            local r=math.random()
+            if r<a.valentia then a.accion="atacar"
+            elseif r<a.valentia+(1-a.valentia)*0.6 then a.accion="dudar"
+            else a.accion="huir" end
+        end
+        if a.accion=="atacar" or a.accion=="dudar" then
+            a.estado="combatir"
+            local dx,dy=enemigo.x-a.x,enemigo.y-a.y
+            local d=math.sqrt(dx*dx+dy*dy)
+            if a.accion=="atacar" and d>a.rangoDisparo then
+                moverRecto(a,enemigo.x,enemigo.y,dt)
+            elseif a.accion=="atacar" and d<34-20*a.valentia and d>0.5 then
+                -- esquiva: retrocede manteniendo la distancia de respeto,
+                -- poca si es valiente, mucha si es miedoso
+                moverRecto(a,a.x-dx/d*24,a.y-dy/d*24,dt)
+            end
+            -- dudar: se queda quieto, temblando en el dibujo
+            if d<=a.rangoDisparo and a.cd<=0 then
+                a.cd=a.cadencia
+                local ux,uy=enemigo.x,enemigo.y
+                if math.random()<a.torpeza*0.4 then   -- torpeza: fallo de puntería
+                    ux,uy=ux+math.random(-12,12),uy+math.random(-12,12)
+                end
+                proyectiles[#proyectiles+1]={x=a.x,y=a.y-4,obj=enemigo,ux=ux,uy=uy,
+                    vel=200,danno=2,angulo=0,vida=2}
+                play("disparo",0.2)
+            end
+            return
+        else
+            a.estado="huir"
+            if dist(a.x,a.y,PUERTA.x,PUERTA.y)<10 then entrarModulo(a,"refugio"); return end
+            moverRecto(a,PUERTA.x,PUERTA.y,dt)
+            return
+        end
+    elseif a.herido and a.vida<a.vidaMax*0.8 then
+        a.herido=nil; a.estado="volverHerido"; a.tarea="idle"
+        liberarMarcasDe(a)
+        return
+    elseif a.estado~="tarea" then
+        a.estado="tarea"; a.tarea="idle"
+    end
+
+    -- fatiga: trabaja peor si está cansado o miserable
+    local labor=1
+    if a.sueno>75 or a.satisfaccion<25 then labor=0.6 end
+
+    -- tareas
+    if a.tarea=="orden" then
+        if moverRecto(a,a.ordenX,a.ordenY,dt) then a.tarea="idle" end
+        return
+    end
+    if a.tarea=="idle" then
+        decidirTrabajo(a)
+        if a.tarea~="idle" then return end
+        -- paseo: sin marcas libres, deambula cerca del modulo
+        a.tEspera=(a.tEspera or 0)-dt
+        if a.px and moverRecto(a,a.px,a.py,dt*0.5) then a.px=nil; a.tEspera=1+math.random()*2.5 end
+        if not a.px and a.tEspera<=0 then
+            for _=1,12 do
+                local tx,ty=math.random(0,COLS-1),math.random(0,FILAS-1)
+                local x,y=tx*T+8,MAPA_OY+ty*T+8
+                if not esSolido(tx,ty) and dist(x,y,PUERTA.x,PUERTA.y)<base.radioOxigeno*0.9 then
+                    a.px,a.py=x,y; break
+                end
+            end
+        end
+        return
+    end
+
+    if a.tarea=="picarPiedra" or a.tarea=="picarMetal" then
+        local g=gridGet(a.txObj,a.tyObj)
+        local esPiedra=(a.tarea=="picarPiedra")
+        if (esPiedra and g~=T_ROCA) or (not esPiedra and g~=T_VETA) then
+            -- losa agotada: a entregar lo minado, no a otra marca
+            a.tarea=(a.carga.piedra+a.carga.metal>0) and "depositar" or "idle"
+            return
+        end
+        local lleno=(esPiedra and a.carga.piedra>=12) or (not esPiedra and a.carga.metal>=6)
+        if lleno then a.tarea="depositar"; return end
+        local adj=adyacenteLibre(a.txObj,a.tyObj,a)
+        if not adj then a.tarea="idle"; return end
+        a.txPuesto,a.tyPuesto=adj.tx,adj.ty
+        if moverRecto(a,adj.tx*T+8,MAPA_OY+adj.ty*T+8,dt) then
+            a.tAccion=a.tAccion+dt*labor
+            local ciclo=esPiedra and 2.2 or 2.6
+            if a.tAccion>=ciclo then
+                a.tAccion=0
+                if math.random()<a.torpeza*0.3 then
+                    explosionParticulas(a.txObj*T+8,MAPA_OY+a.tyObj*T+8,{0,0,0},6,20)
+                else
+                    if esPiedra then
+                        a.carga.piedra=a.carga.piedra+3
+                        explosionParticulas(a.txObj*T+8,MAPA_OY+a.tyObj*T+8,{0,0,0},6,20)
+                        a.nodosHP=(a.nodosHP or 0)+1
+                        if a.nodosHP>=3 then
+                            a.nodosHP=0; gridSet(a.txObj,a.tyObj,T_SUELO)
+nodosReclamados[a.tyObj*COLS+a.txObj]=nil
+                            versionGrid=versionGrid+1; renderMapa()
+                        end
+                    else
+                        a.carga.metal=a.carga.metal+1
+                        explosionParticulas(a.txObj*T+8,MAPA_OY+a.tyObj*T+8,{0,0,0},6,20)
+                        a.nodosHP=(a.nodosHP or 0)+1
+                        if a.nodosHP>=4 then
+                            a.nodosHP=0; gridSet(a.txObj,a.tyObj,T_SUELO)
+nodosReclamados[a.tyObj*COLS+a.txObj]=nil
+                            versionGrid=versionGrid+1; renderMapa()
+                        end
+                    end
+                end
+            end
+        end
+        return
+    end
+
+    if a.tarea=="cultivar" then
+        local iv=edificioEn(a.txObj,a.tyObj)
+        if not iv or iv.tipo~="invernadero" then a.tarea="idle"; return end
+        local adj=adyacenteLibre(a.txObj,a.tyObj,a)
+        if not adj then a.tarea="idle"; return end
+        a.txPuesto,a.tyPuesto=adj.tx,adj.ty
+        if moverRecto(a,adj.tx*T+8,MAPA_OY+adj.ty*T+8,dt) then
+            a.tAccion=a.tAccion+dt*labor
+            if a.tAccion>=3 then
+                a.tAccion=0
+                for i=1,4 do
+                    local sl=iv.slots[i]
+                    if sl and sl.etapa<2 then
+                        sl.t=sl.t+10
+                        explosionParticulas(iv.x,iv.y,{0.45,0.85,0.45},3,16)
+                        break
+                    elseif sl and sl.etapa==2 then
+                        sl.etapa=1; sl.t=40
+                        almacen.raciones=math.min(CAP_RAC,almacen.raciones+2)
+                        if math.random()<0.4 and almacen.semillas<CAP_SEM then
+                            almacen.semillas=almacen.semillas+1
+                        end
+                        flotanteEn(iv.x,iv.y-8,"COSECHA +2",{0.55,0.95,0.55})
+                        explosionParticulas(iv.x,iv.y,{0.6,0.95,0.5},5,22)
+                        break
+                    end
+                end
+            end
+        end
+        return
+    end
+
+
+    if a.tarea=="plataforma" then
+        -- construir la plataforma junto a la plaza, 20 segundos;
+        -- el coste se paga al empezar, no al marcar
+        local px,py=4*T+8,MAPA_OY+8*T+8
+        if moverRecto(a,px-18,py,dt) or dist(a.x,a.y,px-18,py)<6 then
+            local marca=marcas[marcaEn(1,7) or 0]
+            if not (marca and marca.pagada) then
+                if almacen.piedra<COSTE_PLATAFORMA.piedra or almacen.metal<COSTE_PLATAFORMA.metal then
+                    play("error",0.4); flotanteCentro("FALTAN RECURSOS",{0,0,0})
+                    local i=marcaEn(1,7); if i then quitarMarca(i) end
+                    a.tarea="idle"; return
+                end
+                almacen.piedra=almacen.piedra-COSTE_PLATAFORMA.piedra
+                almacen.metal=almacen.metal-COSTE_PLATAFORMA.metal
+                if marca then marca.pagada=true end
+            end
+            a.tAccion=a.tAccion+dt*labor
+            if math.random()<dt*4 then
+                explosionParticulas(px,py,{0,0,0},2,16)
+                play("construir",0.15)
+            end
+            if a.tAccion>=20 then
+                a.tarea="idle"; a.tAccion=0
+                plataforma={x=px,y=py}
+                sustitutos=math.max(0,sustitutos-1)
+                capsulas[#capsulas+1]={t=3,fase="espera",x=px,y=py}
+                local i=marcaEn(1,7); if i then quitarMarca(i) end
+                flotanteCentro("PLATAFORMA LISTA",{0,0,0}); play("mejora",0.6)
+            end
+        end
+        return
+    end
+
     if a.tarea=="depositar" then
         -- a la puerta, abre, desaparece dentro y vuelve a salir:
         -- la entrega ocurre al entrar, en entrarModulo
