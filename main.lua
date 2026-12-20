@@ -708,7 +708,7 @@ local function actualizarAstronauta(a,dt)
                     ux,uy=ux+math.random(-12,12),uy+math.random(-12,12)
                 end
                 proyectiles[#proyectiles+1]={x=a.x,y=a.y-4,obj=enemigo,ux=ux,uy=uy,
-                    vel=200,danno=4,angulo=0,vida=2}
+                    vel=200,danno=2,angulo=0,vida=2}
                 play("disparo",0.2)
             end
             return
