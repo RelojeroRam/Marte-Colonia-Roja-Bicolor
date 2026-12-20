@@ -132,15 +132,19 @@ function intro.dibujar(datos)
     end
     local tt = okAstro and (t - CONFIG.carga) or t
     if okPoster then
+        -- pureza ZX: el cartel se queda en su papel de 256x192
+        -- con el border negro alrededor, sin expandirse
+        love.graphics.setColor(0, 0, 0, 1)
+        love.graphics.rectangle("fill", 0, 0, 320, 240)
         love.graphics.setColor(1, 1, 1, 1)
-        love.graphics.draw(poster, 0, 0)
+        love.graphics.draw(poster, X, Y, 0, 0.8, 0.8)
         if datos and datos.record and datos.record > 0 then
-            fp.centrado("RECORD: " .. datos.record .. " SOLES", 160, 46, 1, 1, 0, 0)
+            fp.centrado("RECORD: " .. datos.record .. " SOLES", 160, Y + 37, 1, 1, 0, 0)
         end
         if math.floor(tt * 2) % 2 == 0 then
-            fp.centrado("PULSA ESPACIO", 160, 58, 1, 1, 0, 0)
+            fp.centrado("PULSA ESPACIO", 160, Y + 47, 1, 1, 0, 0)
         end
-        fp.centrado("RELOJERORAM AND MUSE", 253, 230, 1, 0, 0, 0)
+        fp.centrado("RELOJERORAM AND MUSE", 224, Y + H - 10, 1, 0, 0, 0)
         return
     end
     -- border
