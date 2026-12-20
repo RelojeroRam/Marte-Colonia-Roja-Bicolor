@@ -597,6 +597,9 @@ local function decidirTrabajo(a)
     end
 end
 local function actualizarDentro(a,dt)
+    if a.llamada and not tormenta.activa then
+        salirModulo(a); a.tarea="orden"; a.estado="tarea"; return
+    end
     -- la nave cura poco a poco y repone oxigeno de la reserva
     a.vida=math.min(a.vidaMax,a.vida+0.9*a.reposicion*dt)
     if almacen.oxigeno>0.5 and a.o2<a.o2Max then
@@ -660,6 +663,12 @@ local function actualizarAstronauta(a,dt)
     -- solo se repone dentro, cada uno a su tasa
     a.o2=math.max(0,a.o2-0.1125*dt)
     if a.o2<=0 then a.vida=a.vida-2*dt end
+    if a.llamada then
+        if moverRecto(a,a.ordenX,a.ordenY,dt) then
+            a.tarea="idle"; a.llamada=nil
+        end
+        return
+    end
     -- volviendo a la nave por una necesidad: camina hasta la
     -- puerta y solo entra al llegar, nada de teletransporte
     if a.estado=="volver" then
@@ -2272,20 +2281,18 @@ local function clickMapa(mx,my)
         -- mandar al grupo: cada orden nueva cuenta en el cupo de 5
         local nuevas=0
         for _,a in ipairs(selGrupo) do
-            if not a.dentro and a.tarea~="orden" then nuevas=nuevas+1 end
+            if a.tarea~="orden" then nuevas=nuevas+1 end
         end
         if ordenesVivas()+nuevas>MARCAS_MAX then
             flotanteCentro("MAXIMO 5 ORDENES",{0,0,0}); play("error",0.4)
             return
         end
         for i,a in ipairs(selGrupo) do
-            if not a.dentro then
-                a.ordenX=clamp(mx+((i-1)%3-1)*10,4,COLS*T-4)
-                a.ordenY=clamp(my+(math.floor((i-1)/3)-0.5)*10,
-                    MAPA_OY+3,MAPA_OY+FILAS*T-6)
-                a.tarea="orden"; a.estado="tarea"
-                liberarMarcasDe(a)
-            end
+            a.ordenX=clamp(mx+((i-1)%3-1)*10,4,COLS*T-4)
+            a.ordenY=clamp(my+(math.floor((i-1)/3)-0.5)*10,
+                MAPA_OY+3,MAPA_OY+FILAS*T-6)
+            a.tarea="orden"; a.estado="tarea"; a.llamada=true
+            liberarMarcasDe(a)
         end
         play("construir",0.3)
     elseif selAstro and my<240-BARRA_ALTO then
@@ -2349,9 +2356,10 @@ function love.mousereleased(x,y,b)
     if estado~=MODO_JUGAR or pausa.estaEnPausa() then return end
     if eraClic then clickMapa(raton.x,raton.y); return end
     selGrupo={}
+    local tocaNave=x0<3*T and x1>0 and y0<MAPA_OY+8*T and y1>MAPA_OY+5*T
     for _,a in ipairs(astronautas) do
-        if not a.dentro and a.x>=x0 and a.x<=x1
-           and a.y>=y0 and a.y<=y1 then
+        if (not a.dentro and a.x>=x0 and a.x<=x1
+           and a.y>=y0 and a.y<=y1) or (a.dentro and tocaNave) then
             selGrupo[#selGrupo+1]=a
         end
     end
