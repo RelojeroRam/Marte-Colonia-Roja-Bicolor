@@ -431,6 +431,20 @@ local function adyacenteLibre(tx,ty,c)
 end
 
 local function entrarModulo(a,motivo)
+    -- entrar en la nave es entregar: la carga pasa al almacen
+    -- sea cual sea el motivo de la entrada
+    if a.carga.piedra+a.carga.metal>0 then
+        if a.carga.piedra>0 then
+            flotanteEn(PUERTA.x+10,PUERTA.y-12,"+"..a.carga.piedra.." PIEDRA",{0,0,0})
+        end
+        if a.carga.metal>0 then
+            flotanteEn(PUERTA.x+10,PUERTA.y-12,"+"..a.carga.metal.." METAL",{0,0,0})
+        end
+        almacen.piedra=math.min(CAP_PIE,almacen.piedra+a.carga.piedra)
+        almacen.metal=math.min(CAP_MET,almacen.metal+a.carga.metal)
+        a.carga.piedra=0; a.carga.metal=0
+        play("construir",0.2)
+    end
     a.dentro=true; a.motivo=motivo; a.x=PUERTA.x; a.y=PUERTA.y
     doorT=0.8
 end
@@ -864,7 +878,7 @@ nodosReclamados[a.tyObj*COLS+a.txObj]=nil
     end
 
     if a.tarea=="depositar" then
-        if moverRecto(a,PUERTA.x,PUERTA.y,dt) or dist(a.x,a.y,PUERTA.x,PUERTA.y)<20 then
+        if dist(a.x,a.y,PUERTA.x,PUERTA.y)<32 or moverRecto(a,PUERTA.x,PUERTA.y,dt) then
             -- la puntuacion sube aqui, al entregar en la puerta
             if a.carga.piedra>0 then
                 flotanteEn(PUERTA.x+10,PUERTA.y-12,"+"..a.carga.piedra.." PIEDRA",{0,0,0})
