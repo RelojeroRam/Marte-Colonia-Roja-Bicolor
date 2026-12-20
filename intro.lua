@@ -117,18 +117,12 @@ function intro.dibujar(datos)
         love.graphics.setColor(1, 1, 1, 1)
         love.graphics.draw(poster, 0, 0)
         if datos and datos.record and datos.record > 0 then
-            love.graphics.setColor(0, 0, 0, 1)
-            love.graphics.rectangle("fill", 104, 196, 112, 11)
-            fp.centrado("RECORD: " .. datos.record .. " SOLES", 160, 198, 1, 1, 0, 0)
+            fp.centrado("RECORD: " .. datos.record .. " SOLES", 160, 46, 1, 1, 0, 0)
         end
         if math.floor(tt * 2) % 2 == 0 then
-            love.graphics.setColor(0, 0, 0, 1)
-            love.graphics.rectangle("fill", 112, 210, 96, 11)
-            fp.centrado("PULSA ESPACIO", 160, 212, 1, 1, 0, 0)
+            fp.centrado("PULSA ESPACIO", 160, 58, 1, 1, 0, 0)
         end
-        love.graphics.setColor(0, 0, 0, 1)
-        love.graphics.rectangle("fill", 188, 224, 130, 11)
-        fp.centrado("RELOJERORAM AND MUSE", 253, 226, 1, 1, 0, 0)
+        fp.centrado("RELOJERORAM AND MUSE", 253, 230, 1, 0, 0, 0)
         return
     end
     -- border
