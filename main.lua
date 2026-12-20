@@ -45,7 +45,6 @@ local capsulas = {}   -- sustitutos en camino
 local sustitutos = 0  -- bajas esperando plataforma
 local plataforma = nil -- plataforma de aterrizaje construida
 local semillaMapa = 0  -- cambia en cada partida: un Marte distinto
-local objetivo = nil   -- enemigo seleccionado con click
 local avisoMarcas = false
 local avisoEnergia = false
 local astronautas, invernaderos, paneles, alienigenas = {}, {}, {}, {}
@@ -494,7 +493,6 @@ end
 
 local function ordenesVivas()
     local n=#marcas
-    if objetivo and not objetivo.muerto then n=n+1 end
     if modoConstruccion then n=n+1 end
     for _,a in ipairs(astronautas) do
         if a.tarea=="orden" then n=n+1 end
@@ -579,9 +577,6 @@ local function decidirTrabajo(a)
     end
 end
 local function actualizarDentro(a,dt)
-    if objetivo and not objetivo.muerto and not tormenta.activa then
-        salirModulo(a); return   -- la lucha es una llamada importante
-    end
     -- la nave cura poco a poco y repone oxigeno de la reserva
     a.vida=math.min(a.vidaMax,a.vida+0.9*a.reposicion*dt)
     if almacen.oxigeno>0.5 and a.o2<a.o2Max then
@@ -627,7 +622,7 @@ local function actualizarAstronauta(a,dt)
         return
     end
 
-    if a.estado=="volverHerido" and not (objetivo and not objetivo.muerto) then
+    if a.estado=="volverHerido" then
         if dist(a.x,a.y,PUERTA.x,PUERTA.y)<10 then entrarModulo(a,"curarse"); return end
         moverRecto(a,PUERTA.x,PUERTA.y,dt)
         return
@@ -641,31 +636,30 @@ local function actualizarAstronauta(a,dt)
     -- solo se repone dentro, cada uno a su tasa
     a.o2=math.max(0,a.o2-0.1125*dt)
     if a.o2<=0 then a.vida=a.vida-2*dt end
- local llamada=objetivo and not objetivo.muerto
     -- volviendo a la nave por una necesidad: camina hasta la
     -- puerta y solo entra al llegar, nada de teletransporte
-    if a.estado=="volver" and not llamada then
+    if a.estado=="volver" then
         if dist(a.x,a.y,PUERTA.x,PUERTA.y)<10 then
             entrarModulo(a,a.motivoVolver); return
         end
         moverRecto(a,PUERTA.x,PUERTA.y,dt)
         return
     end
- if not llamada and a.sueno >= 95-a.suenoNeed*15 then
+ if a.sueno >= 95-a.suenoNeed*15 then
      a.estado="volver"; a.motivoVolver="dormir"; a.tarea="idle"
      liberarMarcasDe(a); return end
- if not llamada and a.satisfaccion <= 50-a.glotoneria*15 and almacen.raciones>0.5 then
+ if a.satisfaccion <= 50-a.glotoneria*15 and almacen.raciones>0.5 then
      a.estado="volver"; a.motivoVolver="comer"; a.tarea="idle"
      liberarMarcasDe(a); return end
-    if not llamada and a.o2<a.o2Max/2 then
+    if a.o2<a.o2Max/2 then
         a.estado="volver"; a.motivoVolver="reponer"; a.tarea="idle"
         liberarMarcasDe(a); return end
 
     -- ¿entrar a dormir o comer?
-    if not llamada and a.sueno>=85 then
+    if a.sueno>=85 then
         a.estado="volver"; a.motivoVolver="dormir"; a.tarea="idle"
         liberarMarcasDe(a); return end
-    if not llamada and a.satisfaccion<=35 and almacen.raciones>0.5 then
+    if a.satisfaccion<=35 and almacen.raciones>0.5 then
         a.estado="volver"; a.motivoVolver="comer"; a.tarea="idle"
         liberarMarcasDe(a); return end
 
@@ -677,15 +671,13 @@ local function actualizarAstronauta(a,dt)
             if d<nilD then nilD=d; enemigo=e end
         end
     end
-    if objetivo and not objetivo.muerto then enemigo=objetivo end
     if enemigo then
         -- decision organica: cada 0,8 s se tira contra su porcentaje de valentia
         a.tDecide=(a.tDecide or 0)-dt
         if a.tDecide<=0 or not a.accion then
             a.tDecide=0.8
             local r=math.random()
-            if llamada then a.accion="atacar"   -- llamados: todos a luchar
-            elseif r<a.valentia then a.accion="atacar"
+            if r<a.valentia then a.accion="atacar"
             elseif r<a.valentia+(1-a.valentia)*0.6 then a.accion="dudar"
             else a.accion="huir" end
         end
@@ -1138,7 +1130,7 @@ local function actualizarAliens(dt)
                         if not a.dentro
                             and dist(e.x,e.y,a.x,a.y)<14 then
                             e.cd=e.cad
-                            a.vida=a.vida-4; a.flash=0.15
+                            a.vida=a.vida-8; a.flash=0.15
                             a.herido=true
                             explosionParticulas(a.x,a.y,{1,0.4,0.3},3,25)
                             break
@@ -1726,11 +1718,6 @@ local function dibujarMundo()
 
     -- radio de oxígeno del módulo
 
-    if objetivo and objetivo.muerto then objetivo=nil end
-    if objetivo then
-        love.graphics.setColor(0,0,0,1)
-        love.graphics.rectangle("line",objetivo.x-8.5,objetivo.y-8.5,17,17)
-    end
     dibujarModulo()
     if modoConstruccion and raton.y>=MAPA_OY and raton.y<MAPA_OY+FILAS*T then
         local tx,ty=math.floor(raton.x/T),math.floor((raton.y-MAPA_OY)/T)
@@ -1878,7 +1865,7 @@ local function fichaEnemigo(e,y)
     love.graphics.rectangle("fill",174,y+6,1,1)
     love.graphics.rectangle("fill",178,y+6,1,1)
     fp.print(e.tipo:upper(),192,y+1,1,1,1,1)
-    fp.print(objetivo==e and "OBJETIVO MARCADO" or "CLICK: MARCAR",192,y+7,1,1,0,0)
+    fp.print("LLEVA COLONOS CERCA",192,y+7,1,1,0,0)
     fp.print("VIDA",192,y+13,1,1,1,1)
     barraInfo(214,y+13,70,e.vida/e.vidaMax)
 end
@@ -1901,7 +1888,6 @@ local function dibujarFicha(y)
         return
     end
     if selAstro then fichaColono(selAstro,cy); return end
-    if objetivo and not objetivo.muerto then fichaEnemigo(objetivo,cy); return end
     for _,c in ipairs(astronautas) do
         if not c.dentro and dist(raton.x,raton.y,c.x,c.y)<8 then
             fichaColono(c,cy); return
@@ -2118,7 +2104,7 @@ end
 local AYUDA={
     {"CLIC: MARCAR PIEDRA/METAL","CLICK: MARK STONE/METAL"},
     {"CLIC INVERNADERO: COSECHAR","CLICK GREENHOUSE: HARVEST"},
-    {"CLIC BICHO: TODOS A LUCHAR","CLICK BUG: ALL FIGHT"},
+    {"CLIC SUELO: LLEVA COLONOS","CLICK GROUND: MOVE CREW"},
     {"CLIC COLONO O RECUADRO: ELEGIR","CLICK COLONIST OR BOX: PICK"},
     {"ARRASTRAR: ELEGIR GRUPO","DRAG: PICK A GROUP"},
     {"CLIC SUELO: MOVER ELEGIDOS","CLICK GROUND: MOVE PICKED"},
@@ -2244,7 +2230,7 @@ function love.keypressed(k)
     end
 end
 
--- clic suelto en el mapa: marca, objetivo, elegir colono u ordenar
+-- clic suelto en el mapa: marca, elegir colono u ordenar
 local function clickMapa(mx,my)
     mx=clamp(mx,4,COLS*T-4)
     my=clamp(my,MAPA_OY+3,MAPA_OY+FILAS*T-6)
@@ -2256,13 +2242,8 @@ local function clickMapa(mx,my)
             alternarMarca(tx,ty); return
         end
     end
-    for _,e in ipairs(alienigenas) do
-        if not e.muerto and dist(mx,my,e.x,e.y)<10 then
-            if objetivo~=e and cupoLleno() then return end
-            objetivo=(objetivo==e) and nil or e
-            play("construir",0.3); return
-        end
-    end
+    -- los bichos no se seleccionan: se lleva a los colonos
+    -- cerca de ellos y cada uno decide segun su valentia
     local elegido=nil
     for _,a in ipairs(astronautas) do
         if not a.dentro and dist(mx,my,a.x,a.y)<8 then elegido=a break end
