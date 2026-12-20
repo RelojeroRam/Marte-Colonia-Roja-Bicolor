@@ -72,6 +72,10 @@ end
 -- pantalla de carga simulada en silencio: border a rayas y la escena
 -- apareciendo linea a linea como en una cinta del ZX
 local function dibujarCarga()
+    -- border negro desde el principio; las rayas de carga
+    -- viven solo en el border, alrededor del papel
+    love.graphics.setColor(0, 0, 0, 1)
+    love.graphics.rectangle("fill", 0, 0, 320, 240)
     local enPiloto = t < CONFIG.piloto
     local altoBanda = enPiloto and 8 or 4
     for banda = 0, math.floor(240 / altoBanda) - 1 do
@@ -82,18 +86,21 @@ local function dibujarCarga()
             encendida = hash2(banda, math.floor(t * 24)) > 0.5
         end
         if encendida then
-            love.graphics.setColor(CONFIG.papel[1], CONFIG.papel[2], CONFIG.papel[3], 1)
-        else
-            love.graphics.setColor(CONFIG.border[1], CONFIG.border[2], CONFIG.border[3], 1)
+            love.graphics.setColor(1, 0, 0, 1)
+            local by = banda * altoBanda
+            if by < Y or by >= Y + H then
+                love.graphics.rectangle("fill", 0, by, 320, altoBanda)
+            else
+                love.graphics.rectangle("fill", 0, by, X, altoBanda)
+                love.graphics.rectangle("fill", X + W, by, X, altoBanda)
+            end
         end
-        love.graphics.rectangle("fill", 0, banda * altoBanda, 320, altoBanda)
     end
     local fraccion = (t - CONFIG.piloto) / (CONFIG.carga - CONFIG.piloto - 0.5)
     fraccion = math.max(0, math.min(1, fraccion))
     if okPoster then
-        -- como la carga original: papel ZX de 256x192 centrado,
-        -- border a rayas alrededor y el cartel apareciendo en
-        -- lineas finitas en el orden entrelazado, por tercios
+        -- el cartel se forma dentro del papel, linea a linea
+        -- en el orden entrelazado del ZX, por tercios
         love.graphics.setColor(0, 0, 0, 1)
         love.graphics.rectangle("fill", X, Y, W, H)
         love.graphics.setColor(1, 1, 1, 1)
@@ -114,7 +121,7 @@ local function dibujarCarga()
     end
     love.graphics.setColor(0, 0, 0, 1)
     love.graphics.rectangle("fill", 132, 222, 56, 11)
-    fp.centrado("CARGANDO", 160, 224, 1, 1, 1, 1)
+    fp.centrado("CARGANDO", 160, 224, 1, 1, 0, 0)
 end
 
 -- datos: { record = numero } (opcional)
