@@ -2303,7 +2303,7 @@ function love.mousepressed(x,y,b)
     if pausa.estaEnPausa() then return end
     local mx,my=raton.x,raton.y
     if b==1 then
-        if estado==MODO_MENU then return end
+        if estado==MODO_MENU then if intro.enCarga() then intro.saltar() else nuevoJuego() end return end
         if estado==MODO_FIN then nuevoJuego() return end
         if estado~=MODO_JUGAR then return end
         local yBarra=240-BARRA_ALTO

@@ -142,7 +142,7 @@ function intro.dibujar(datos)
             fp.centrado("RECORD: " .. datos.record .. " SOLES", 160, Y + 37, 1, 1, 0, 0)
         end
         if math.floor(tt * 2) % 2 == 0 then
-            fp.centrado("PULSA ESPACIO", 160, Y + 47, 1, 1, 0, 0)
+            fp.centrado("PULSA ESPACIO O CLIC", 160, Y + 47, 1, 1, 0, 0)
         end
         fp.centrado("RELOJERORAM AND MUSE", 224, Y + H - 10, 1, 0, 0, 0)
         return
@@ -176,7 +176,7 @@ function intro.dibujar(datos)
             CONFIG.tinta[1], CONFIG.tinta[2], CONFIG.tinta[3])
     end
     if tt > tGrande + 0.8 and math.floor(tt * 2) % 2 == 0 then
-        fp.centrado("PULSA ESPACIO", CX, Y + H - 26, 1,
+        fp.centrado("PULSA ESPACIO O CLIC", CX, Y + H - 26, 1,
             CONFIG.tinta[1], CONFIG.tinta[2], CONFIG.tinta[3])
     end
 end
