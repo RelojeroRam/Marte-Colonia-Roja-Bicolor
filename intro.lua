@@ -126,7 +126,9 @@ function intro.dibujar(datos)
             love.graphics.rectangle("fill", 112, 210, 96, 11)
             fp.centrado("PULSA ESPACIO", 160, 212, 1, 1, 0, 0)
         end
-        fp.centrado("RELOJERORAM AND MUSE", 160, 226, 1, 0, 0, 0)
+        love.graphics.setColor(0, 0, 0, 1)
+        love.graphics.rectangle("fill", 188, 224, 130, 11)
+        fp.centrado("RELOJERORAM AND MUSE", 253, 226, 1, 1, 0, 0)
         return
     end
     -- border
