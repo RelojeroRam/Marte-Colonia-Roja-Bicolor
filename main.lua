@@ -36,7 +36,7 @@ local MARCAS_MAX = 5   -- cinco ordenes vivas como tope del juego
 local estado = MODO_MENU
 local motivoFin = "base"
 
-local almacen = { piedra=20, metal=5, semillas=6, raciones=50, oxigeno=150 }
+local almacen = { piedra=0, metal=0, semillas=6, raciones=50, oxigeno=150 }
 local CAP_O2, CAP_PIE, CAP_MET, CAP_RAC, CAP_SEM = 200, 200, 60, 99, 20
 
 local base = { vida=150, vidaMax=150, nivel=1, radioOxigeno=42 }
@@ -1403,7 +1403,7 @@ local function nuevoJuego()
     math.randomseed(os.time())
     semillaMapa=math.random(1,99999)
     construirMapa(); renderMapa()
-    almacen={piedra=20,metal=5,semillas=6,raciones=50,oxigeno=150}
+    almacen={piedra=0,metal=0,semillas=6,raciones=50,oxigeno=150}
     CAP_O2=200
     base={vida=150,vidaMax=150,nivel=1,radioOxigeno=42}
     astronautas,invernaderos,paneles,alienigenas={},{},{},{}
