@@ -91,8 +91,11 @@ local function dibujarCarga()
     local fraccion = (t - CONFIG.piloto) / (CONFIG.carga - CONFIG.piloto - 0.5)
     fraccion = math.max(0, math.min(1, fraccion))
     if okPoster then
-        -- el cartel se carga como en la cinta del ZX: lineas
-        -- finitas en el orden entrelazado, por tercios
+        -- como la carga original: papel ZX de 256x192 centrado,
+        -- border a rayas alrededor y el cartel apareciendo en
+        -- lineas finitas en el orden entrelazado, por tercios
+        love.graphics.setColor(0, 0, 0, 1)
+        love.graphics.rectangle("fill", X, Y, W, H)
         love.graphics.setColor(1, 1, 1, 1)
         local limite = fraccion * 240
         for y = 0, 239 do
@@ -101,7 +104,7 @@ local function dibujarCarga()
             local orden = tercio * 80 + (resto % 8) * 10 + math.floor(resto / 8)
             if orden < limite then
                 local quad = love.graphics.newQuad(0, y, 320, 1, 320, 240)
-                love.graphics.draw(poster, quad, 0, y)
+                love.graphics.draw(poster, quad, X, Y + y * 0.8, 0, 0.8, 0.8)
             end
         end
     else
