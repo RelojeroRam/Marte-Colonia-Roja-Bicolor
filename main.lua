@@ -287,7 +287,7 @@ end
 local function crearAstronauta()
     local a={
         nombre=NOMBRES[math.random(#NOMBRES)]..math.random(1,9),
-        x=PUERTA.x+math.random(-18,18), y=PUERTA.y+math.random(2,14),
+        x=PUERTA.x+math.random(-8,8), y=PUERTA.y+math.random(1,7),
         vida=30, vidaMax=30,
         o2=100, o2Max=100,
         sueno=math.random(10,40), satisfaccion=70+math.random()*20,
@@ -451,7 +451,7 @@ end
 
 local function salirModulo(a)
     a.dentro=false; a.motivo=nil
-    a.x=PUERTA.x+math.random(-16,16); a.y=PUERTA.y+math.random(2,12)
+    a.x=PUERTA.x+math.random(-5,5); a.y=PUERTA.y+math.random(1,5)
     a.estado="tarea"; a.tarea="idle"
     doorT=0.8
 end
@@ -644,13 +644,13 @@ local function actualizarAstronauta(a,dt)
     if tormenta.activa then
         a.estado="refugioTormenta"; a.tarea="idle"
         a.vida=a.vida-1.2*dt   -- la arena resta vida fuera
-        if dist(a.x,a.y,PUERTA.x,PUERTA.y)<10 then entrarModulo(a,"refugio"); return end
+        if dist(a.x,a.y,PUERTA.x,PUERTA.y)<7 then entrarModulo(a,"refugio"); return end
         moverRecto(a,PUERTA.x,PUERTA.y,dt)
         return
     end
 
     if a.estado=="volverHerido" then
-        if dist(a.x,a.y,PUERTA.x,PUERTA.y)<10 then entrarModulo(a,"curarse"); return end
+        if dist(a.x,a.y,PUERTA.x,PUERTA.y)<7 then entrarModulo(a,"curarse"); return end
         moverRecto(a,PUERTA.x,PUERTA.y,dt)
         return
     end
@@ -672,7 +672,7 @@ local function actualizarAstronauta(a,dt)
     -- volviendo a la nave por una necesidad: camina hasta la
     -- puerta y solo entra al llegar, nada de teletransporte
     if a.estado=="volver" then
-        if dist(a.x,a.y,PUERTA.x,PUERTA.y)<10 then
+        if dist(a.x,a.y,PUERTA.x,PUERTA.y)<7 then
             entrarModulo(a,a.motivoVolver); return
         end
         moverRecto(a,PUERTA.x,PUERTA.y,dt)
@@ -739,7 +739,7 @@ local function actualizarAstronauta(a,dt)
             return
         else
             a.estado="huir"
-            if dist(a.x,a.y,PUERTA.x,PUERTA.y)<10 then entrarModulo(a,"refugio"); return end
+            if dist(a.x,a.y,PUERTA.x,PUERTA.y)<7 then entrarModulo(a,"refugio"); return end
             moverRecto(a,PUERTA.x,PUERTA.y,dt)
             return
         end
@@ -893,7 +893,7 @@ nodosReclamados[a.tyObj*COLS+a.txObj]=nil
     if a.tarea=="depositar" then
         -- a la puerta, abre, desaparece dentro y vuelve a salir:
         -- la entrega ocurre al entrar, en entrarModulo
-        if dist(a.x,a.y,PUERTA.x,PUERTA.y)<10 then
+        if dist(a.x,a.y,PUERTA.x,PUERTA.y)<7 then
             a.tarea="idle"; a.tDeposito=0.8
             entrarModulo(a,"depositar")
         else
