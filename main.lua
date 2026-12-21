@@ -2226,6 +2226,16 @@ end
 local function clickMapa(mx,my)
     mx=clamp(mx,4,COLS*T-4)
     my=clamp(my,MAPA_OY+3,MAPA_OY+FILAS*T-6)
+    if #selGrupo>0 and my<240-BARRA_ALTO then
+        for i,a in ipairs(selGrupo) do
+            a.ordenX=clamp(mx+((i-1)%3-1)*10,4,COLS*T-4)
+            a.ordenY=clamp(my+(math.floor((i-1)/3)-0.5)*10,
+                MAPA_OY+3,MAPA_OY+FILAS*T-6)
+            a.tarea="orden"; a.estado="tarea"; a.llamada=true
+            liberarMarcasDe(a)
+        end
+        play("construir",0.3); return
+    end
     if my>=MAPA_OY and my<MAPA_OY+FILAS*T then
         local tx,ty=math.floor(mx/T),math.floor((my-MAPA_OY)/T)
         local g=gridGet(tx,ty)
@@ -2242,29 +2252,11 @@ local function clickMapa(mx,my)
     end
     if elegido then
         selAstro=elegido; selGrupo={}
-    elseif #selGrupo>0 and my<240-BARRA_ALTO then
-        -- mandar al grupo: cada orden nueva cuenta en el cupo de 5
-        local nuevas=0
-        for _,a in ipairs(selGrupo) do
-            if a.tarea~="orden" then nuevas=nuevas+1 end
-        end
-        if ordenesVivas()+nuevas>MARCAS_MAX then
-            flotanteCentro("MAXIMO 5 ORDENES",{0,0,0}); play("error",0.4)
-            return
-        end
-        for i,a in ipairs(selGrupo) do
-            a.ordenX=clamp(mx+((i-1)%3-1)*10,4,COLS*T-4)
-            a.ordenY=clamp(my+(math.floor((i-1)/3)-0.5)*10,
-                MAPA_OY+3,MAPA_OY+FILAS*T-6)
-            a.tarea="orden"; a.estado="tarea"; a.llamada=true
-            liberarMarcasDe(a)
-        end
-        play("construir",0.3)
     elseif selAstro and my<240-BARRA_ALTO then
         if selAstro.tarea~="orden" and cupoLleno() then return end
         -- dirigir al seleccionado a cualquier parte del campamento
         selAstro.ordenX,selAstro.ordenY=mx,my
-        selAstro.tarea="orden"; selAstro.estado="tarea"
+        selAstro.tarea="orden"; selAstro.estado="tarea"; selAstro.llamada=true
         liberarMarcasDe(selAstro)
         play("construir",0.3)
     end
