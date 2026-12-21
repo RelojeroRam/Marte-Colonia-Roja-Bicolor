@@ -633,7 +633,8 @@ local function actualizarAstronauta(a,dt)
     a.o2=math.max(0,a.o2-0.1125*dt)
     if a.o2<=0 then a.vida=a.vida-2*dt end
     if a.llamada then
-        if moverRecto(a,a.ordenX,a.ordenY,dt) then
+        moverRecto(a,a.ordenX,a.ordenY,dt)
+        if dist(a.x,a.y,a.ordenX,a.ordenY)<4 then
             a.tarea="idle"; a.llamada=nil
         end
         return
@@ -2222,6 +2223,17 @@ function love.keypressed(k)
     end
 end
 
+local function destinoLibre(x,y)
+    local tx,ty=math.floor(x/T),math.floor((y-MAPA_OY)/T)
+    if not esSolido(tx,ty) then return x,y end
+    for r=1,4 do for dy=-r,r do for dx=-r,r do
+        if not esSolido(tx+dx,ty+dy) then
+            return (tx+dx)*T+8,MAPA_OY+(ty+dy)*T+8
+        end
+    end end end
+    return x,y
+end
+
 -- clic suelto en el mapa: marca, elegir colono u ordenar
 local function clickMapa(mx,my)
     mx=clamp(mx,4,COLS*T-4)
@@ -2231,6 +2243,7 @@ local function clickMapa(mx,my)
             a.ordenX=clamp(mx+((i-1)%3-1)*10,4,COLS*T-4)
             a.ordenY=clamp(my+(math.floor((i-1)/3)-0.5)*10,
                 MAPA_OY+3,MAPA_OY+FILAS*T-6)
+            a.ordenX,a.ordenY=destinoLibre(a.ordenX,a.ordenY)
             a.tarea="orden"; a.estado="tarea"; a.llamada=true
             liberarMarcasDe(a)
         end
@@ -2255,7 +2268,7 @@ local function clickMapa(mx,my)
     elseif selAstro and my<240-BARRA_ALTO then
         if selAstro.tarea~="orden" and cupoLleno() then return end
         -- dirigir al seleccionado a cualquier parte del campamento
-        selAstro.ordenX,selAstro.ordenY=mx,my
+        selAstro.ordenX,selAstro.ordenY=destinoLibre(mx,my)
         selAstro.tarea="orden"; selAstro.estado="tarea"; selAstro.llamada=true
         liberarMarcasDe(selAstro)
         play("construir",0.3)
