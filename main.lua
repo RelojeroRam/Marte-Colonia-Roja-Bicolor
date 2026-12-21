@@ -478,7 +478,7 @@ local function ordenesVivas()
     local n=#marcas
     if modoConstruccion then n=n+1 end
     for _,a in ipairs(astronautas) do
-        if a.tarea=="orden" then n=n+1 end
+        if a.tarea=="orden" and not a.llamada then n=n+1 end
     end
     return n
 end
