@@ -48,7 +48,7 @@ local semillaMapa = 0  -- cambia en cada partida: un Marte distinto
 local avisoMarcas = false
 local avisoEnergia = false
 local astronautas, invernaderos, paneles, alienigenas = {}, {}, {}, {}
-local proyectiles, particulas, flotantes = {}, {}, {}
+local proyectiles, particulas = {}, {}
 local edificiosEnTile = {}
 
 local tiempo, tiempoUI, shake, doorT, zzT = 0, 0, 0, 0, 0
@@ -67,7 +67,6 @@ local velocidadJuego = 1
 local ayuda = false  -- F1: reglas en rojo y negro, ES y EN
 
 local edificiosEnTile = {}
-local nodosReclamados = {}   -- clave ty*COLS+tx -> astronauta dueño
 -- ================= DEFINICIONES =================
 local DEF_EDIFICIOS = {
     invernadero = { nombre="INVERNADERO", tecla="1", piedra=25, metal=10 },
@@ -312,10 +311,6 @@ reposicion=0.7+math.random()*0.7,
     return a
 end
 
-local function tileDe(x,y) return math.floor(x/T), math.floor((y-MAPA_OY)/T) end
-
-local function enBase(a) return dist(a.x,a.y,PUERTA.x,PUERTA.y)<base.radioOxigeno end
-
 -- moverRecto: línea recta con deslizamiento contra sólidos.
 -- El cuerpo ocupa unos pixeles, no solo el punto central.
 local function libre(x,y)
@@ -454,32 +449,6 @@ local function salirModulo(a)
     a.x=PUERTA.x+math.random(-5,5); a.y=PUERTA.y+math.random(1,5)
     a.estado="tarea"; a.tarea="idle"
     doorT=0.8
-end
-
-local function buscarNodo(a, quierePiedra)
-    local mejor, mejorCoste = nil, math.huge
-    for ty=0,FILAS-1 do for tx=0,COLS-1 do
-        local g=gridGet(tx,ty)
-        if (quierePiedra and g==T_ROCA) or (not quierePiedra and g==T_VETA) then
-            local k=ty*COLS+tx
-            local dueno=nodosReclamados[k]
-            if dueno==nil or dueno==a then
-                local d=dist(a.x,a.y,tx*T+8,MAPA_OY+ty*T+8)
-                -- personalidad: cada uno "valora" los nodos de forma distinta
-                local gusto=hash2(tx*31+a.semilla, ty*57+a.semilla)
-                local coste=d*(0.6+0.8*(1-a.explorador)) - gusto*30
-                if coste<mejorCoste then mejorCoste=coste; mejor={tx=tx,ty=ty,tipo=g} end
-            end
-        end
-    end end
-    return mejor
-end
-
-local function liberarNodo(a)
-    if a.txObj then
-        nodosReclamados[a.tyObj*COLS+a.txObj]=nil
-        a.txObj,a.tyObj=nil,nil
-    end
 end
 
 -- ================= MARCAS DE TRABAJO =================
@@ -805,7 +774,6 @@ local function actualizarAstronauta(a,dt)
                         a.nodosHP=(a.nodosHP or 0)+1
                         if a.nodosHP>=3 then
                             a.nodosHP=0; gridSet(a.txObj,a.tyObj,T_SUELO)
-nodosReclamados[a.tyObj*COLS+a.txObj]=nil
                             versionGrid=versionGrid+1; renderMapa()
                         end
                     else
@@ -814,7 +782,6 @@ nodosReclamados[a.tyObj*COLS+a.txObj]=nil
                         a.nodosHP=(a.nodosHP or 0)+1
                         if a.nodosHP>=4 then
                             a.nodosHP=0; gridSet(a.txObj,a.tyObj,T_SUELO)
-nodosReclamados[a.tyObj*COLS+a.txObj]=nil
                             versionGrid=versionGrid+1; renderMapa()
                         end
                     end
@@ -1371,7 +1338,6 @@ local function updateMundo(dt)
             end
             sustitutos=sustitutos+1
             flotanteCentro("CLIC EN LA NAVE: PLATAFORMA",{0,0,0})
-liberarNodo(a)
          liberarMarcasDe(a)
             table.remove(astronautas,i)
         end
@@ -1435,9 +1401,8 @@ local function nuevoJuego()
     base={vida=150,vidaMax=150,nivel=1,radioOxigeno=42}
     astronautas,invernaderos,paneles,alienigenas={},{},{},{}
     capsulas={}; sustitutos=0; plataforma=nil
-    proyectiles,particulas,flotantes={},{},{}
+    proyectiles,particulas={},{}
     edificiosEnTile={}
-nodosReclamados={}
     for ty=1,FILAS do edificiosEnTile[ty]={} end
     for i=1,5 do crearAstronauta() end
     tiempo,shake,doorT,zzT=0,0,0,0
