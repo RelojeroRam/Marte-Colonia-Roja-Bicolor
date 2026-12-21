@@ -814,7 +814,7 @@ local function actualizarAstronauta(a,dt)
                     local sl=iv.slots[i]
                     if sl and sl.etapa<2 then
                         sl.t=sl.t+10
-                        explosionParticulas(iv.x,iv.y,{0.45,0.85,0.45},3,16)
+                        explosionParticulas(iv.x,iv.y,{0,0,0},3,16)
                         break
                     elseif sl and sl.etapa==2 then
                         sl.etapa=1; sl.t=40
@@ -822,8 +822,8 @@ local function actualizarAstronauta(a,dt)
                         if math.random()<0.4 and almacen.semillas<CAP_SEM then
                             almacen.semillas=almacen.semillas+1
                         end
-                        flotanteEn(iv.x,iv.y-8,"COSECHA +2",{0.55,0.95,0.55})
-                        explosionParticulas(iv.x,iv.y,{0.6,0.95,0.5},5,22)
+                        flotanteEn(iv.x,iv.y-8,"COSECHA +2",{0,0,0})
+                        explosionParticulas(iv.x,iv.y,{0,0,0},5,22)
                         break
                     end
                 end
@@ -905,7 +905,7 @@ local function actualizarPlantas(dt)
             if not s and almacen.semillas>0 then
                 almacen.semillas=almacen.semillas-1
                 iv.slots[i]={etapa=0,t=0,tSem=0}
-                explosionParticulas(iv.x,iv.y,{0.4,0.8,0.4},4,20)
+                explosionParticulas(iv.x,iv.y,{0,0,0},4,20)
             end
             s=iv.slots[i]
             if s then
@@ -945,19 +945,19 @@ local function colocarEdificio(tx,ty,tipo)
     if not def then return end
     -- construir tambien puede sellar: se sale minando
     if not esConstruible(tx,ty) then play("error",0.4); return end
-    if not gastar(def) then play("error",0.4); flotanteEn(tx*T+8,MAPA_OY+ty*T-4,"FALTAN RECURSOS",{1,0.4,0.3}); return end
+    if not gastar(def) then play("error",0.4); flotanteEn(tx*T+8,MAPA_OY+ty*T-4,"FALTAN RECURSOS",{0,0,0}); return end
     local e={tipo=tipo,tx=tx,ty=ty,x=tx*T+T/2,y=MAPA_OY+ty*T+T/2,slots={}}
     if tipo=="invernadero" then invernaderos[#invernaderos+1]=e
     else paneles[#paneles+1]=e end
     edificiosEnTile[ty+1][tx+1]=e
     versionGrid=versionGrid+1
     play("construir",0.5)
-    explosionParticulas(e.x,e.y,{0.8,0.7,0.5},8,40)
+    explosionParticulas(e.x,e.y,{0,0,0},8,40)
 end
 
 local function intentarAmpliar()
-    if base.nivel>=3 then play("error",0.4); flotanteCentro("MODULO AL MAXIMO",{1,0.4,0.3}); return end
-    if not gastar(COSTE_AMPLIAR) then play("error",0.4); flotanteCentro("FALTAN RECURSOS",{1,0.4,0.3}); return end
+    if base.nivel>=3 then play("error",0.4); flotanteCentro("MODULO AL MAXIMO",{0,0,0}); return end
+    if not gastar(COSTE_AMPLIAR) then play("error",0.4); flotanteCentro("FALTAN RECURSOS",{0,0,0}); return end
     base.nivel=base.nivel+1
     base.vidaMax=base.vidaMax+40; base.vida=base.vidaMax
     base.radioOxigeno=base.radioOxigeno+14
@@ -1135,7 +1135,7 @@ local function actualizarAliens(dt)
                             e.cd=e.cad
                             a.vida=a.vida-8; a.flash=0.15
                             a.herido=true
-                            explosionParticulas(a.x,a.y,{1,0.4,0.3},3,25)
+                            explosionParticulas(a.x,a.y,{0,0,0},3,25)
                             break
                         end
                     end
@@ -1201,7 +1201,7 @@ local function actualizarAliens(dt)
                 if e.cd<=0 then
                     e.cd=e.cad
                     tgt.vida=tgt.vida-e.danno; tgt.flash=0.15; tgt.herido=true
-                    explosionParticulas(tgt.x,tgt.y,{1,0.4,0.3},3,25)
+                    explosionParticulas(tgt.x,tgt.y,{0,0,0},3,25)
                 end
             elseif not tgt and not come
                 and dist(e.x,e.y,PUERTA.x,PUERTA.y)<18 then
@@ -1251,7 +1251,7 @@ local function actualizarProyectiles(dt)
                         play("muerte",0.4)
                     end
                 end
-                explosionParticulas(tx,ty,{1,0.9,0.6},3,30)
+                explosionParticulas(tx,ty,{0,0,0},3,30)
                 table.remove(proyectiles,i)
             else
                 p.x=p.x+dx/d*paso; p.y=p.y+dy/d*paso
@@ -1336,10 +1336,10 @@ local function updateMundo(dt)
         local a=astronautas[i]
         if a.vida<=0 then
             if not a.dentro then
-                explosionParticulas(a.x,a.y,{0.9,0.9,0.95},10,50)
-                flotanteEn(a.x,a.y-8,"PERDIDO "..a.nombre,{1,0.4,0.3})
+                explosionParticulas(a.x,a.y,{0,0,0},10,50)
+                flotanteEn(a.x,a.y-8,"PERDIDO "..a.nombre,{0,0,0})
             else
-                flotanteEn(PUERTA.x,PUERTA.y-14,"PERDIDO "..a.nombre,{1,0.4,0.3})
+                flotanteEn(PUERTA.x,PUERTA.y-14,"PERDIDO "..a.nombre,{0,0,0})
             end
             if selAstro==a then selAstro=nil end
             for j=#selGrupo,1,-1 do
@@ -1538,12 +1538,12 @@ local function dibujarAstronauta(a)
 end
 
 -- insectoide en silueta negra con detalles rojos, como colonos y nave.
--- El corredor es mas estrecho que el bruto. Al impacto, destello blanco.
+-- El corredor es mas estrecho que el bruto. Al impacto, parpadeo rojo.
 local function dibujarAlien(e)
     local bob=math.sin(e.anim*2)*0.7
     local x,y=math.floor(e.x),math.floor(e.y+bob)
     local s=e.tam
-    local cuerpo=e.flash>0 and 1 or 0
+    local cuerpo=(e.flash>0 and math.floor(e.flash*24)%2==0) and 1 or 0
     local w=e.tipo=="bruto" and s-2 or 2
     local dir=e.dir or -1
     love.graphics.setColor(0,0,0,0.25); love.graphics.rectangle("fill",x-w,y+s+1,w*2,1)
@@ -1551,7 +1551,7 @@ local function dibujarAlien(e)
     if e.tipo=="bruto" then
         -- el grande ya no es araña: robot de seis patas, cuerpo
         -- de caja, patas articuladas rectas y un solo ojo rojo
-        love.graphics.setColor(cuerpo,cuerpo,cuerpo,1)
+        love.graphics.setColor(cuerpo,0,0,1)
         for i=0,2 do
             local paso=((fase+i)%2==0) and 0 or 1
             local yy=y-4+i*4
@@ -1572,7 +1572,7 @@ local function dibujarAlien(e)
         love.graphics.rectangle("fill",x+dir*3-1,y-4,3,3)
         love.graphics.rectangle("fill",x-1,y+1,1,4)
         love.graphics.rectangle("fill",x-4,y+5,8,1)
-        love.graphics.setColor(cuerpo,cuerpo,cuerpo,1)
+        love.graphics.setColor(cuerpo,0,0,1)
         love.graphics.rectangle("fill",x+dir*3,y-3,1,1)
         love.graphics.rectangle("fill",x-1,y-10,1,3)
         if e.flash>0 then love.graphics.setColor(0,0,0,1)
@@ -1584,7 +1584,7 @@ local function dibujarAlien(e)
     if e.tipo=="comeminerales" then
         -- radicalmente distinto: taladro alto y estrecho sobre
         -- cuatro patas largas, rombo rojo en el pecho
-        love.graphics.setColor(cuerpo,cuerpo,cuerpo,1)
+        love.graphics.setColor(cuerpo,0,0,1)
         for i=0,1 do
             local paso=((fase+i)%2==0) and 0 or 1
             local yy=y-1+i*3   -- dentro del cuerpo: si no, flotan
@@ -1610,7 +1610,7 @@ local function dibujarAlien(e)
     if e.tipo=="comecultivos" or e.tipo=="comepaneles" then
         -- comecultivos: tijera roja de podar; comepaneles:
         -- lomo plano con rejilla roja, como su comida
-        love.graphics.setColor(cuerpo,cuerpo,cuerpo,1)
+        love.graphics.setColor(cuerpo,0,0,1)
         for i=0,2 do
             local paso=((fase+i)%2==0) and 0 or 1
             local yy=y-2+i*2   -- dentro del cuerpo: si no, flotan
@@ -1638,7 +1638,7 @@ local function dibujarAlien(e)
     if e.tipo=="comepiedras" then
         -- robotito arácnido bajo y ancho: seis patitas, caja
         -- mínima y broca roja delante, que es su boca
-        love.graphics.setColor(cuerpo,cuerpo,cuerpo,1)
+        love.graphics.setColor(cuerpo,0,0,1)
         for i=0,2 do
             local paso=((fase+i)%2==0) and 0 or 1
             local yy=y-2+i*2
@@ -1659,7 +1659,7 @@ local function dibujarAlien(e)
         return
     end
     -- dos patas por lado, alternantes
-    love.graphics.setColor(cuerpo,cuerpo,cuerpo,1)
+    love.graphics.setColor(cuerpo,0,0,1)
     for i=0,1 do
         local lIz=((fase+i)%2==0) and 0 or 1
         local lDe=((fase+1-i)%2==0) and 0 or 1
@@ -1671,19 +1671,19 @@ local function dibujarAlien(e)
     end
     -- abdomen trasero con bandas
     local ax=x-dir*(w+1)
-    love.graphics.setColor(cuerpo,cuerpo,cuerpo,1)
+    love.graphics.setColor(cuerpo,0,0,1)
     love.graphics.rectangle("fill",ax-w+1,y-s+3,w*2-2,s*2-6)
     if e.flash>0 then love.graphics.setColor(0,0,0,1) else love.graphics.setColor(1,0,0,1) end
     love.graphics.rectangle("fill",ax-w+2,y-s+3,w*2-4,1)
     love.graphics.rectangle("fill",ax-w+2,y+1,w*2-4,1)
     -- cefalotórax
-    love.graphics.setColor(cuerpo,cuerpo,cuerpo,1)
+    love.graphics.setColor(cuerpo,0,0,1)
     love.graphics.rectangle("fill",x-w+1,y-s+2,w*2-2,s*2-4)
     if e.flash>0 then love.graphics.setColor(0,0,0,1) else love.graphics.setColor(1,0,0,1) end
     love.graphics.rectangle("fill",x-w+2,y-s+2,w*2-4,1)
     -- cabeza y mandíbulas
     local hx=x+dir*w
-    love.graphics.setColor(cuerpo,cuerpo,cuerpo,1)
+    love.graphics.setColor(cuerpo,0,0,1)
     love.graphics.rectangle("fill",hx-1,y-2,3,4)
     if e.flash>0 then love.graphics.setColor(0,0,0,1) else love.graphics.setColor(1,0,0,1) end
     love.graphics.rectangle("fill",hx+dir*2-(dir>0 and 0 or 1),y-2,1,1)
@@ -1693,7 +1693,7 @@ local function dibujarAlien(e)
     love.graphics.rectangle("fill",hx-1,y-1,1,1); love.graphics.rectangle("fill",hx+1,y-1,1,1)
     -- antenas ondulantes
     local ond=math.sin(e.anim*0.9)>0 and 0 or 1
-    love.graphics.setColor(cuerpo,cuerpo,cuerpo,1)
+    love.graphics.setColor(cuerpo,0,0,1)
     love.graphics.rectangle("fill",hx-1,y-4-ond,1,2)
     love.graphics.rectangle("fill",hx+1,y-4-(1-ond),1,2)
     if e.vida<e.vidaMax then barra(x-w,y-s-7,w*2,2,e.vida/e.vidaMax) end
