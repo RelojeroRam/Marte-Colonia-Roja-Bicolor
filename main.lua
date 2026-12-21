@@ -616,11 +616,25 @@ local function dispararA(a,enemigo)
     play("disparo",0.2)
 end
 
+local function necesidadImportante(a)
+    return a.sueno>=85 or a.satisfaccion<=35 or a.o2<a.o2Max/2
+        or a.vida<a.vidaMax*0.5
+end
+local function soltarSeleccion(a)
+    for j=#selGrupo,1,-1 do
+        if selGrupo[j]==a then table.remove(selGrupo,j) end
+    end
+    if selAstro==a then selAstro=selGrupo[1] end
+end
+
 local function actualizarAstronauta(a,dt)
     a.cd=math.max(0,a.cd-dt)
     a.flash=math.max(0,a.flash-dt)
 
     if a.dentro then actualizarDentro(a,dt); return end
+    if not a.llamada and necesidadImportante(a) and a.valentia<0.6 then
+        soltarSeleccion(a)
+    end
 
     if tormenta.activa then
         a.estado="refugioTormenta"; a.tarea="idle"
@@ -653,11 +667,11 @@ local function actualizarAstronauta(a,dt)
         end
         if dist(a.x,a.y,a.ordenX,a.ordenY)<4 then
             a.tarea="idle"; a.llamada=nil
-            -- al volver a su personalidad, se deselecciona solo
-            for j=#selGrupo,1,-1 do
-                if selGrupo[j]==a then table.remove(selGrupo,j) end
+            -- se queda seleccionado si no tiene necesidad importante
+            -- o si es valiente; si no, vuelve a su personalidad libre
+            if necesidadImportante(a) and a.valentia<0.6 then
+                soltarSeleccion(a)
             end
-            if selAstro==a then selAstro=selGrupo[1] end
         end
         return
     end
