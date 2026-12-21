@@ -604,6 +604,18 @@ local function actualizarDentro(a,dt)
     -- dentro no gasta tanque; el soporte vital corre por cuenta de la base
 end
 
+local function dispararA(a,enemigo)
+    if a.cd>0 then return end
+    a.cd=a.cadencia
+    local ux,uy=enemigo.x,enemigo.y
+    if math.random()<a.torpeza*0.4 then   -- torpeza: fallo de punteria
+        ux,uy=ux+math.random(-12,12),uy+math.random(-12,12)
+    end
+    proyectiles[#proyectiles+1]={x=a.x,y=a.y-4,obj=enemigo,ux=ux,uy=uy,
+        vel=200,danno=2,angulo=0,vida=2}
+    play("disparo",0.2)
+end
+
 local function actualizarAstronauta(a,dt)
     a.cd=math.max(0,a.cd-dt)
     a.flash=math.max(0,a.flash-dt)
@@ -634,6 +646,11 @@ local function actualizarAstronauta(a,dt)
     if a.o2<=0 then a.vida=a.vida-2*dt end
     if a.llamada then
         moverRecto(a,a.ordenX,a.ordenY,dt)
+        for _,e in ipairs(alienigenas) do
+            if not e.muerto and dist(a.x,a.y,e.x,e.y)<=a.rangoDisparo then
+                dispararA(a,e); break
+            end
+        end
         if dist(a.x,a.y,a.ordenX,a.ordenY)<4 then
             a.tarea="idle"; a.llamada=nil
         end
@@ -696,16 +713,7 @@ local function actualizarAstronauta(a,dt)
                 moverRecto(a,a.x-dx/d*24,a.y-dy/d*24,dt)
             end
             -- dudar: se queda quieto, temblando en el dibujo
-            if d<=a.rangoDisparo and a.cd<=0 then
-                a.cd=a.cadencia
-                local ux,uy=enemigo.x,enemigo.y
-                if math.random()<a.torpeza*0.4 then   -- torpeza: fallo de puntería
-                    ux,uy=ux+math.random(-12,12),uy+math.random(-12,12)
-                end
-                proyectiles[#proyectiles+1]={x=a.x,y=a.y-4,obj=enemigo,ux=ux,uy=uy,
-                    vel=200,danno=2,angulo=0,vida=2}
-                play("disparo",0.2)
-            end
+            if d<=a.rangoDisparo then dispararA(a,enemigo) end
             return
         else
             a.estado="huir"
