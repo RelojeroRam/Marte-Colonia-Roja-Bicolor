@@ -653,6 +653,11 @@ local function actualizarAstronauta(a,dt)
         end
         if dist(a.x,a.y,a.ordenX,a.ordenY)<4 then
             a.tarea="idle"; a.llamada=nil
+            -- al volver a su personalidad, se deselecciona solo
+            for j=#selGrupo,1,-1 do
+                if selGrupo[j]==a then table.remove(selGrupo,j) end
+            end
+            if selAstro==a then selAstro=selGrupo[1] end
         end
         return
     end
