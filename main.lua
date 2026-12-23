@@ -1875,12 +1875,11 @@ local function fichaColono(a,y)
     -- el retrato vive en la esquina derecha del panel, sin pisar
     -- ni los cinco recuadros ni las tres lineas de la ficha
     retrato.dibujar(a,298,y-2,1)
-    fp.print(a.nombre.."  "..estadoTexto(a),168,y+1,1,1,1,1)
+    fp.print(a.nombre,168,y+1,1,1,1,1)
+    fp.print(estadoTexto(a),168,y+7,1,1,1,1)
     local rasgos=rasgosDe(a)
-    if fp.ancho(rasgos,1)>124 then rasgos=rasgos:sub(1,30) end
-    fp.print(rasgos,168,y+7,1,1,0,0)
-    fp.print("O2",168,y+13,1,1,1,1); barraInfo(182,y+13,44,a.o2/a.o2Max)
-    fp.print("VIDA",232,y+13,1,1,1,1); barraInfo(252,y+13,40,a.vida/a.vidaMax)
+    if fp.ancho(rasgos,1)>52 then rasgos=rasgos:sub(1,13) end
+    fp.print(rasgos,168,y+13,1,1,0,0)
 end
 
 local function fichaEnemigo(e,y)
@@ -1918,8 +1917,8 @@ local function dibujarFicha(y)
         local vals={1-a.sueno/100,a.satisfaccion/100,
             a.o2/a.o2Max,a.vida/a.vidaMax}
         for j,v in ipairs(vals) do
-            local x=224+((j-1)%2)*48
-            local by=y+1+math.floor((j-1)/2)*7
+            local x=224
+            local by=y+1+(j-1)*7
             if j==1 then fp.print("Z",x,by,1,1,0,0)
             elseif j==2 then
                 love.graphics.setColor(1,0,0,1)
@@ -1933,10 +1932,10 @@ local function dibujarFicha(y)
                 love.graphics.rectangle("fill",x,by+2,3,1)
             end
             love.graphics.setColor(1,1,1,1)
-            love.graphics.rectangle("line",x+6.5,by+0.5,34,4)
+            love.graphics.rectangle("line",x+6.5,by+0.5,64,4)
             if v>0.02 then
                 love.graphics.setColor(1,0,0,1)
-                love.graphics.rectangle("fill",x+7,by+1,32*clamp(v,0,1),3)
+                love.graphics.rectangle("fill",x+7,by+1,62*clamp(v,0,1),3)
             end
         end
     end
@@ -2256,10 +2255,10 @@ function love.draw()
         -- cuadrado negro centrado y letras rojas, como el HUD
         love.graphics.setColor(0,0,0,1)
         love.graphics.rectangle("fill",105,64,110,80)
-        fp.centrado(pausa.texto,160,72,4,1,0,0)
-        fp.centrado("P O ESC: CONTINUAR",160,110,1,1,0,0)
-        fp.centrado("R: REINICIAR PARTIDA",160,122,1,1,0,0)
-        fp.centrado("M: VOLVER AL MENU",160,134,1,1,0,0)
+        fp.centrado(pausa.texto,160,72,4,1,1,1)
+        fp.centrado("P O ESC: CONTINUAR",160,110,1,1,1,1)
+        fp.centrado("R: REINICIAR PARTIDA",160,122,1,1,1,1)
+        fp.centrado("M: VOLVER AL MENU",160,134,1,1,1,1)
     end
     if ayuda then dibujarAyuda() end
     video.endFrame()
