@@ -1885,7 +1885,7 @@ end
 local function fichaColono(a,y)
     -- el retrato vive en la esquina derecha del panel, sin pisar
     -- ni los cinco recuadros ni las tres lineas de la ficha
-    retrato.dibujar(a,298,y-12,1)
+    retrato.dibujar(a,298,y-8,1)
     fp.print(a.nombre,168,y-2,1,1,1,1)
     fp.print(estadoTexto(a):sub(1,15),168,y+3,1,1,1,1)
     -- rasgos en dos lineas: la personalidad manda y se lee entera
@@ -2104,15 +2104,15 @@ local function miniEdificio(tipo,x,y,sel)
         love.graphics.rectangle("fill",x+5,y+8,1,3)
         love.graphics.rectangle("fill",x+3,y+11,5,1)
     else  -- plataforma: base con capsula cayendo
-        love.graphics.rectangle("fill",x,y+9,12,2)
-        love.graphics.rectangle("fill",x+2,y+11,2,1)
-        love.graphics.rectangle("fill",x+8,y+11,2,1)
-        love.graphics.rectangle("fill",x+4,y,4,4)
+        love.graphics.rectangle("fill",x,y+8,12,2)
+        love.graphics.rectangle("fill",x+2,y+10,2,1)
+        love.graphics.rectangle("fill",x+8,y+10,2,1)
+        love.graphics.rectangle("fill",x+4,y,4,3)
         if sel then love.graphics.setColor(1,0,0,1)
         else love.graphics.setColor(0,0,0,1) end
         love.graphics.rectangle("fill",x+5,y+1,2,2)
         love.graphics.setColor(1,0,0,1)
-        love.graphics.rectangle("fill",x+5,y+5,2,3)
+        love.graphics.rectangle("fill",x+5,y+4,2,3)
     end
 end
 
