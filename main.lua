@@ -2214,11 +2214,11 @@ function love.draw()
     if pausa.estaEnPausa() then
         -- cuadrado negro centrado y letras rojas, como el HUD
         love.graphics.setColor(0,0,0,1)
-        love.graphics.rectangle("fill",70,24,180,80)
-        fp.centrado(pausa.texto,160,32,4,1,0,0)
-        fp.centrado("P O ESC: CONTINUAR",160,70,1,1,0,0)
-        fp.centrado("R: REINICIAR PARTIDA",160,82,1,1,0,0)
-        fp.centrado("M: VOLVER AL MENU",160,94,1,1,0,0)
+        love.graphics.rectangle("fill",105,64,110,80)
+        fp.centrado(pausa.texto,160,72,4,1,0,0)
+        fp.centrado("P O ESC: CONTINUAR",160,110,1,1,0,0)
+        fp.centrado("R: REINICIAR PARTIDA",160,122,1,1,0,0)
+        fp.centrado("M: VOLVER AL MENU",160,134,1,1,0,0)
     end
     if ayuda then dibujarAyuda() end
     video.endFrame()
