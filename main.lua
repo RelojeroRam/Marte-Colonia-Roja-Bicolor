@@ -1911,28 +1911,32 @@ local function dibujarFicha(y)
     love.graphics.rectangle("fill",162,y+2,1,28)
     -- los cinco recuadros, siempre en el mismo panel negro
     filaColonos(168,y+1)
-    -- necesidades de los cinco a la derecha de sus recuadros:
-    -- Z sueno, boca hambre, O2 y cruz vida; barra llena = bien
-    fp.print("Z",222,y+1,1,1,0,0)
-    love.graphics.setColor(1,0,0,1)
-    love.graphics.rectangle("fill",222,y+5,1,1)
-    love.graphics.rectangle("fill",225,y+5,1,1)
-    love.graphics.rectangle("fill",222,y+8,4,1)
-    fp.print("O2",220,y+9,1,1,0,0)
-    love.graphics.rectangle("fill",224,y+13,1,3)
-    love.graphics.rectangle("fill",223,y+14,3,1)
-    for i=1,5 do
-        local a=astronautas[i]
-        local x=232+(i-1)*13
-        local vals=a and {1-a.sueno/100,a.satisfaccion/100,
-            a.o2/a.o2Max,a.vida/a.vidaMax} or {0,0,0,0}
+    -- necesidades del colono seleccionado, a la derecha de los
+    -- recuadros: Z sueno, carita hambre, O2 y cruz vida
+    if selAstro then
+        local a=selAstro
+        local vals={1-a.sueno/100,a.satisfaccion/100,
+            a.o2/a.o2Max,a.vida/a.vidaMax}
         for j,v in ipairs(vals) do
-            local by=y+(j-1)*4
+            local x=224+((j-1)%2)*48
+            local by=y+1+math.floor((j-1)/2)*7
+            if j==1 then fp.print("Z",x,by,1,1,0,0)
+            elseif j==2 then
+                love.graphics.setColor(1,0,0,1)
+                love.graphics.rectangle("fill",x,by+1,1,1)
+                love.graphics.rectangle("fill",x+3,by+1,1,1)
+                love.graphics.rectangle("fill",x,by+4,4,1)
+            elseif j==3 then fp.print("O2",x-2,by,1,1,0,0)
+            else
+                love.graphics.setColor(1,0,0,1)
+                love.graphics.rectangle("fill",x+1,by,1,5)
+                love.graphics.rectangle("fill",x,by+2,3,1)
+            end
             love.graphics.setColor(1,1,1,1)
-            love.graphics.rectangle("line",x+0.5,by+0.5,10,2)
+            love.graphics.rectangle("line",x+6.5,by+0.5,34,4)
             if v>0.02 then
                 love.graphics.setColor(1,0,0,1)
-                love.graphics.rectangle("fill",x+1,by+1,8*clamp(v,0,1),1)
+                love.graphics.rectangle("fill",x+7,by+1,32*clamp(v,0,1),3)
             end
         end
     end
