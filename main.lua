@@ -1858,23 +1858,23 @@ end
 local function filaColonos(x,y)
     for i=1,5 do
         local a=astronautas[i]
-        local bx=x+(i-1)*10
+        local bx=x+(i-1)*9
         local enGrupo=false
         for _,g in ipairs(selGrupo) do if g==a then enGrupo=true end end
         if a and (selAstro==a or enGrupo) then
             love.graphics.setColor(1,1,1,1)
         else love.graphics.setColor(1,0,0,1) end
-        love.graphics.rectangle("line",bx+0.5,y+0.5,9,11)
+        love.graphics.rectangle("line",bx+0.5,y+0.5,8,10)
         -- vivos en blanco, muertos en rojo: sin palabras
-        if a then miniColono(bx+2,y+1,{1,1,1})
-        else miniColono(bx+2,y+1,{1,0,0}) end
+        if a then miniColono(bx+1,y+1,{1,1,1})
+        else miniColono(bx+1,y+1,{1,0,0}) end
     end
 end
 
 local function fichaColono(a,y)
     -- el retrato vive en la esquina derecha del panel, sin pisar
     -- ni los cinco recuadros ni las tres lineas de la ficha
-    retrato.dibujar(a,298,y-2,1)
+    retrato.dibujar(a,298,y-12,1)
     fp.print(a.nombre,168,y-1,1,1,1,1)
     fp.print(estadoTexto(a):sub(1,13),168,y+4,1,1,1,1)
     -- rasgos en dos lineas: la personalidad manda y se lee entera
@@ -1926,7 +1926,7 @@ local function dibujarFicha(y)
         local vals={1-a.sueno/100,a.satisfaccion/100,
             a.o2/a.o2Max,a.vida/a.vidaMax}
         for j,v in ipairs(vals) do
-            local x=224
+            local x=234
             local by=y+1+(j-1)*7
             if j==1 then fp.print("Z",x,by,1,1,0,0)
             elseif j==2 then
@@ -1941,10 +1941,10 @@ local function dibujarFicha(y)
                 love.graphics.rectangle("fill",x,by+2,3,1)
             end
             love.graphics.setColor(1,1,1,1)
-            love.graphics.rectangle("line",x+6.5,by+0.5,64,4)
+            love.graphics.rectangle("line",x+6.5,by+0.5,34,4)
             if v>0.02 then
                 love.graphics.setColor(1,0,0,1)
-                love.graphics.rectangle("fill",x+7,by+1,62*clamp(v,0,1),3)
+                love.graphics.rectangle("fill",x+7,by+1,32*clamp(v,0,1),3)
             end
         end
     end
