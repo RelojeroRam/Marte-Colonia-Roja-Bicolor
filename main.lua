@@ -442,6 +442,12 @@ local function entrarModulo(a,motivo)
     end
     a.dentro=true; a.motivo=motivo; a.x=PUERTA.x; a.y=PUERTA.y
     doorT=0.8
+    -- al entrar queda libre de seleccion; para llamarle hay que
+    -- volver a seleccionarle con el rectangulo tocando la nave
+    for j=#selGrupo,1,-1 do
+        if selGrupo[j]==a then table.remove(selGrupo,j) end
+    end
+    if selAstro==a then selAstro=selGrupo[1] end
 end
 
 local function salirModulo(a)
@@ -1470,9 +1476,12 @@ end
 
 local function dibujarInvernadero(iv)
     local px,py=iv.tx*T,MAPA_OY+iv.ty*T
-    love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",px+1,py+2,14,13)
-    love.graphics.setColor(1,0,0,1); love.graphics.rectangle("fill",px+2,py+6,12,8)
-    love.graphics.rectangle("fill",px+2,py+3,12,2)
+    -- cupula simple: silueta negra, interior rojo y las plantas
+    love.graphics.setColor(0,0,0,1)
+    love.graphics.rectangle("fill",px+2,py+4,12,11)
+    love.graphics.rectangle("fill",px+5,py+2,6,2)
+    love.graphics.setColor(1,0,0,1)
+    love.graphics.rectangle("fill",px+3,py+5,10,9)
     local pos={{4,8},{9,8},{4,12},{9,12}}
     for i=1,4 do
         local s=iv.slots[i]
