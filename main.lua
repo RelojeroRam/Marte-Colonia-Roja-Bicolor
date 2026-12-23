@@ -1877,9 +1877,18 @@ local function fichaColono(a,y)
     retrato.dibujar(a,298,y-2,1)
     fp.print(a.nombre,168,y+1,1,1,1,1)
     fp.print(estadoTexto(a),168,y+7,1,1,1,1)
-    local rasgos=rasgosDe(a)
-    if fp.ancho(rasgos,1)>52 then rasgos=rasgos:sub(1,13) end
-    fp.print(rasgos,168,y+13,1,1,0,0)
+    -- rasgos en dos lineas: la personalidad manda y se lee entera
+    local linea1,linea2="",""
+    for r in rasgosDe(a):gmatch("[^,]+") do
+        r=r:gsub("^ ","")
+        if fp.ancho(linea1.." "..r,1)<=52 then
+            linea1=(linea1=="" and r or linea1..", "..r)
+        else
+            linea2=(linea2=="" and r or linea2..", "..r)
+        end
+    end
+    fp.print(linea1,168,y+13,1,1,0,0)
+    if linea2~="" then fp.print(linea2,168,y+19,1,1,0,0) end
 end
 
 local function fichaEnemigo(e,y)
