@@ -2280,6 +2280,15 @@ local function clickMapa(mx,my)
     mx=clamp(mx,4,COLS*T-4)
     my=clamp(my,MAPA_OY+3,MAPA_OY+FILAS*T-6)
     if #selGrupo>0 and my<240-BARRA_ALTO then
+        -- con el grupo en marcha se siguen marcando piedra, metal
+        -- e invernadero; el clic en suelo vacio es la llamada
+        if my>=MAPA_OY and my<MAPA_OY+FILAS*T then
+            local tx,ty=math.floor(mx/T),math.floor((my-MAPA_OY)/T)
+            local g=gridGet(tx,ty)
+            if g==T_ROCA or g==T_VETA or esCultivo(tx,ty) then
+                alternarMarca(tx,ty); return
+            end
+        end
         for i,a in ipairs(selGrupo) do
             a.ordenX=clamp(mx+((i-1)%3-1)*10,4,COLS*T-4)
             a.ordenY=clamp(my+(math.floor((i-1)/3)-0.5)*10,
