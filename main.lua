@@ -1886,20 +1886,19 @@ local function fichaColono(a,y)
     -- el retrato vive en la esquina derecha del panel, sin pisar
     -- ni los cinco recuadros ni las tres lineas de la ficha
     retrato.dibujar(a,298,y-8,1)
-    fp.print(a.nombre,168,y-2,1,1,1,1)
-    fp.print(estadoTexto(a):sub(1,15),168,y+3,1,1,1,1)
+    fp.print(a.nombre.." "..estadoTexto(a),168,y-2,1,1,1,1)
     -- rasgos en dos lineas: la personalidad manda y se lee entera
     local linea1,linea2="",""
     for r in rasgosDe(a):gmatch("[^,]+") do
         r=r:gsub("^ ","")
-        if fp.ancho(linea1.." "..r,1)<=62 then
+        if fp.ancho(linea1.." "..r,1)<=86 then
             linea1=(linea1=="" and r or linea1..", "..r)
         else
             linea2=(linea2=="" and r or linea2..", "..r)
         end
     end
-    fp.print(linea1,168,y+8,1,1,0,0)
-    if linea2~="" then fp.print(linea2,168,y+13,1,1,0,0) end
+    fp.print(linea1,168,y+4,1,1,0,0)
+    if linea2~="" then fp.print(linea2,168,y+10,1,1,0,0) end
 end
 
 local function fichaEnemigo(e,y)
@@ -1937,7 +1936,7 @@ local function dibujarFicha(y)
         local vals={1-a.sueno/100,a.satisfaccion/100,
             a.o2/a.o2Max,a.vida/a.vidaMax}
         for j,v in ipairs(vals) do
-            local x=242
+            local x=258
             local by=y+1+(j-1)*7
             if j==1 then fp.print("Z",x,by,1,1,0,0)
             elseif j==2 then
