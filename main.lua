@@ -1886,20 +1886,20 @@ local function fichaColono(a,y)
     -- el retrato vive en la esquina derecha del panel, sin pisar
     -- ni los cinco recuadros ni las tres lineas de la ficha
     retrato.dibujar(a,298,y-12,1)
-    fp.print(a.nombre,168,y-1,1,1,1,1)
-    fp.print(estadoTexto(a):sub(1,13),168,y+4,1,1,1,1)
+    fp.print(a.nombre,168,y-2,1,1,1,1)
+    fp.print(estadoTexto(a):sub(1,15),168,y+3,1,1,1,1)
     -- rasgos en dos lineas: la personalidad manda y se lee entera
     local linea1,linea2="",""
     for r in rasgosDe(a):gmatch("[^,]+") do
         r=r:gsub("^ ","")
-        if fp.ancho(linea1.." "..r,1)<=52 then
+        if fp.ancho(linea1.." "..r,1)<=62 then
             linea1=(linea1=="" and r or linea1..", "..r)
         else
             linea2=(linea2=="" and r or linea2..", "..r)
         end
     end
-    fp.print(linea1,168,y+9,1,1,0,0)
-    if linea2~="" then fp.print(linea2,168,y+14,1,1,0,0) end
+    fp.print(linea1,168,y+8,1,1,0,0)
+    if linea2~="" then fp.print(linea2,168,y+13,1,1,0,0) end
 end
 
 local function fichaEnemigo(e,y)
@@ -1937,7 +1937,7 @@ local function dibujarFicha(y)
         local vals={1-a.sueno/100,a.satisfaccion/100,
             a.o2/a.o2Max,a.vida/a.vidaMax}
         for j,v in ipairs(vals) do
-            local x=234
+            local x=242
             local by=y+1+(j-1)*7
             if j==1 then fp.print("Z",x,by,1,1,0,0)
             elseif j==2 then
@@ -1952,10 +1952,10 @@ local function dibujarFicha(y)
                 love.graphics.rectangle("fill",x,by+2,3,1)
             end
             love.graphics.setColor(1,1,1,1)
-            love.graphics.rectangle("line",x+6.5,by+0.5,34,4)
+            love.graphics.rectangle("line",x+6.5,by+0.5,28,4)
             if v>0.02 then
                 love.graphics.setColor(1,0,0,1)
-                love.graphics.rectangle("fill",x+7,by+1,32*clamp(v,0,1),3)
+                love.graphics.rectangle("fill",x+7,by+1,26*clamp(v,0,1),3)
             end
         end
     end
@@ -2104,15 +2104,15 @@ local function miniEdificio(tipo,x,y,sel)
         love.graphics.rectangle("fill",x+5,y+8,1,3)
         love.graphics.rectangle("fill",x+3,y+11,5,1)
     else  -- plataforma: base con capsula cayendo
-        love.graphics.rectangle("fill",x,y+10,12,2)
-        love.graphics.rectangle("fill",x+2,y+12,2,2)
-        love.graphics.rectangle("fill",x+8,y+12,2,2)
+        love.graphics.rectangle("fill",x,y+9,12,2)
+        love.graphics.rectangle("fill",x+2,y+11,2,1)
+        love.graphics.rectangle("fill",x+8,y+11,2,1)
         love.graphics.rectangle("fill",x+4,y,4,4)
         if sel then love.graphics.setColor(1,0,0,1)
         else love.graphics.setColor(0,0,0,1) end
         love.graphics.rectangle("fill",x+5,y+1,2,2)
         love.graphics.setColor(1,0,0,1)
-        love.graphics.rectangle("fill",x+5,y+6,2,3)
+        love.graphics.rectangle("fill",x+5,y+5,2,3)
     end
 end
 
