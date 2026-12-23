@@ -1141,6 +1141,18 @@ local function actualizarAliens(dt)
                     else
                         tx,ty=cx,cy
                     end
+                elseif e.tipo=="comepiedras" then
+                    -- sin piedras que comer, caza colonos: el hambre
+                    -- le cambia la dieta hasta que haya piedra
+                    local presa,mejorD=nil,1e9
+                    for _,a in ipairs(astronautas) do
+                        if not a.dentro then
+                            local d=dist(e.x,e.y,a.x,a.y)
+                            if d<mejorD then mejorD=d; presa=a end
+                        end
+                    end
+                    if presa then tx,ty=presa.x,presa.y
+                    else tx,ty=e.x,e.y end
                 else
                     tx,ty=e.x,e.y  -- sin comida a la vista: espera
                 end
