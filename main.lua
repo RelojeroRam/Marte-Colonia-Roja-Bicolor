@@ -1749,16 +1749,25 @@ local function dibujarMundo()
     for _,p in ipairs(paneles) do dibujarPanel(p) end
     for _,e in ipairs(alienigenas) do dibujarAlien(e) end
     for _,a in ipairs(astronautas) do if not a.dentro then dibujarAstronauta(a) end end
-    love.graphics.setColor(0,0,0,1)
+    -- seleccion por esquinas: el colono manda, no el cuadrado
+    local function esquinas(a)
+        local x0,y0=math.floor(a.x)-8,math.floor(a.y)-8
+        love.graphics.setColor(0,0,0,1)
+        love.graphics.rectangle("fill",x0,y0,4,1)
+        love.graphics.rectangle("fill",x0,y0,1,4)
+        love.graphics.rectangle("fill",x0+12,y0,4,1)
+        love.graphics.rectangle("fill",x0+15,y0,1,4)
+        love.graphics.rectangle("fill",x0,y0+15,4,1)
+        love.graphics.rectangle("fill",x0,y0+12,1,4)
+        love.graphics.rectangle("fill",x0+12,y0+15,4,1)
+        love.graphics.rectangle("fill",x0+15,y0+12,1,4)
+    end
     if #selGrupo>0 then
         for _,a in ipairs(selGrupo) do
-            if not a.dentro then
-                love.graphics.rectangle("line",
-                    a.x-T/2+0.5,a.y-T/2+0.5,T-1,T-1)
-            end
+            if not a.dentro then esquinas(a) end
         end
     elseif selAstro and not selAstro.dentro then
-        love.graphics.rectangle("line",selAstro.x-T/2+0.5,selAstro.y-T/2+0.5,T-1,T-1)
+        esquinas(selAstro)
     end
     if arrastre then
         local x0=math.min(arrastre.x,raton.x)
