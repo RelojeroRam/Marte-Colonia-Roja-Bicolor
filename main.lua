@@ -2211,12 +2211,14 @@ function love.draw()
         dibujarBarra()
         if estado==MODO_FIN then dibujarFin() end
     end
-    pausa.drawOverlay(320,240)
     if pausa.estaEnPausa() then
-        fp.centrado(pausa.texto,160,70,3,1,1,0.5)
-        fp.centrado("P O ESC: CONTINUAR",160,110,1,0.7,0.9,0.7)
-        fp.centrado("R: REINICIAR PARTIDA",160,124,1,0.95,0.8,0.4)
-        fp.centrado("M: VOLVER AL MENU",160,138,1,0.95,0.55,0.4)
+        -- banda roja arriba y letras negras: no compiten con las rocas
+        love.graphics.setColor(1,0,0,0.88)
+        love.graphics.rectangle("fill",0,26,320,74)
+        fp.centrado(pausa.texto,160,34,4,0,0,0)
+        fp.centrado("P O ESC: CONTINUAR",160,72,1,0,0,0)
+        fp.centrado("R: REINICIAR PARTIDA",160,84,1,0,0,0)
+        fp.centrado("M: VOLVER AL MENU",160,96,1,0,0,0)
     end
     if ayuda then dibujarAyuda() end
     video.endFrame()
