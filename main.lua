@@ -2114,6 +2114,7 @@ local function miniEdificio(tipo,x,y,sel)
         love.graphics.setColor(1,0,0,1)
         love.graphics.rectangle("fill",x+5,y+6,2,3)
     end
+end
 
 local function costeIconos(x,y,piedra,metal)
     icono("piedra",x,y+1); fp.print(piedra,x+8,y+1,1,1,1,1)
