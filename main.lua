@@ -2075,15 +2075,15 @@ local function dibujarBarra()
     fp.print("+"..prod.."/-"..cons,94,y+9,1,1,1,1)
     icono("sol",126,y+8)
     fp.print(math.floor(tiempo/120),135,y+9,1,1,1,1)
-    if velocidadJuego>1 then fp.print("X2",156,y+2,1,1,0,0) end
+    if velocidadJuego>1 then fp.print("X2",114,y+2,1,1,0,0) end
     -- boton de pausa: dos rayitas, rojo cuando esta pausado
     if pausa.estaEnPausa() then love.graphics.setColor(1,0,0,1)
     else love.graphics.setColor(0,0,0,1) end
-    love.graphics.rectangle("fill",132,y+1,14,14)
+    love.graphics.rectangle("fill",147,y+1,14,14)
     love.graphics.setColor(1,1,1,1)
-    love.graphics.rectangle("line",132.5,y+1.5,13,13)
-    love.graphics.rectangle("fill",136,y+4,2,8)
-    love.graphics.rectangle("fill",141,y+4,2,8)
+    love.graphics.rectangle("line",147.5,y+1.5,13,13)
+    love.graphics.rectangle("fill",151,y+4,2,8)
+    love.graphics.rectangle("fill",156,y+4,2,8)
     -- botones de construir
     for i,key in ipairs(ORDEN_EDIF) do
         local def=DEF_EDIFICIOS[key]; local x=3+(i-1)*52
@@ -2296,7 +2296,7 @@ end
 function love.mousepressed(x,y,b)
     if ayuda then ayuda=false return end
     local mx,my=raton.x,raton.y
-    if b==1 and estado==MODO_JUGAR and mx>=132 and mx<=146
+    if b==1 and estado==MODO_JUGAR and mx>=147 and mx<=161
        and my>=209 and my<=223 then
         if pausa.estaEnPausa() then pausa.desactivar()
         else pausa.activar() end
