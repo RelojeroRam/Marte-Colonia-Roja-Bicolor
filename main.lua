@@ -592,7 +592,12 @@ local function actualizarDentro(a,dt)
     elseif a.motivo=="reponer" then
         if a.o2>=a.o2Max-1 and a.vida>=a.vidaMax-0.5 then salirModulo(a) end
     elseif a.motivo=="curarse" then
-        a.vida=math.min(a.vidaMax,a.vida+3*a.reposicion*dt)
+        -- curarse cuesta comida: el triple que una comida normal;
+        -- sin raciones solo queda la cura lenta de la nave
+        if almacen.raciones>0.1 then
+            a.vida=math.min(a.vidaMax,a.vida+3*a.reposicion*dt)
+            almacen.raciones=math.max(0,almacen.raciones-0.75*dt*a.glotoneria)
+        end
         if a.vida>=a.vidaMax-0.5 then salirModulo(a) end
     elseif a.motivo=="refugio" then
         local peligro=false
@@ -2088,11 +2093,11 @@ local function dibujarBarra()
     -- boton de pausa: dos rayitas, rojo cuando esta pausado
     if pausa.estaEnPausa() then love.graphics.setColor(1,0,0,1)
     else love.graphics.setColor(0,0,0,1) end
-    love.graphics.rectangle("fill",147,y+1,14,14)
+    love.graphics.rectangle("fill",144,y+1,14,14)
     love.graphics.setColor(1,1,1,1)
-    love.graphics.rectangle("line",147.5,y+1.5,13,13)
-    love.graphics.rectangle("fill",151,y+4,2,8)
-    love.graphics.rectangle("fill",156,y+4,2,8)
+    love.graphics.rectangle("line",144.5,y+1.5,13,13)
+    love.graphics.rectangle("fill",148,y+4,2,8)
+    love.graphics.rectangle("fill",153,y+4,2,8)
     -- botones de construir
     for i,key in ipairs(ORDEN_EDIF) do
         local def=DEF_EDIFICIOS[key]; local x=3+(i-1)*52
@@ -2305,7 +2310,7 @@ end
 function love.mousepressed(x,y,b)
     if ayuda then ayuda=false return end
     local mx,my=raton.x,raton.y
-    if b==1 and estado==MODO_JUGAR and mx>=147 and mx<=161
+    if b==1 and estado==MODO_JUGAR and mx>=144 and mx<=158
        and my>=209 and my<=223 then
         if pausa.estaEnPausa() then pausa.desactivar()
         else pausa.activar() end
