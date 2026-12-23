@@ -1,7 +1,7 @@
 -- main.lua -- MARTE: COLONIA ROJA v2
 -- Sin investigación, sin caminos, sin contador de oleadas, sin monedas.
 -- Los bichos salen al azar de una oquedad a la derecha.
--- Recursos: piedra, metal, semillas, raciones y oxígeno.
+-- Recursos: piedra, metal, raciones y oxígeno.
 -- Los astronautas duermen y comen DENTRO del módulo (tras la puerta).
 
 local video = require "video"
@@ -36,8 +36,8 @@ local MARCAS_MAX = 5   -- cinco ordenes vivas como tope del juego
 local estado = MODO_MENU
 local motivoFin = "base"
 
-local almacen = { piedra=0, metal=0, semillas=6, raciones=50, oxigeno=150 }
-local CAP_O2, CAP_PIE, CAP_MET, CAP_RAC, CAP_SEM = 200, 200, 60, 99, 20
+local almacen = { piedra=0, metal=0, raciones=50, oxigeno=150 }
+local CAP_O2, CAP_PIE, CAP_MET, CAP_RAC = 200, 200, 60, 99
 
 local base = { vida=150, vidaMax=150, nivel=1, radioOxigeno=42 }
 local marcas = {}
@@ -838,9 +838,6 @@ local function actualizarAstronauta(a,dt)
                     elseif sl and sl.etapa==2 then
                         sl.etapa=1; sl.t=40
                         almacen.raciones=math.min(CAP_RAC,almacen.raciones+2)
-                        if math.random()<0.4 and almacen.semillas<CAP_SEM then
-                            almacen.semillas=almacen.semillas+1
-                        end
                         flotanteEn(iv.x,iv.y-8,"COSECHA +2",{0,0,0})
                         explosionParticulas(iv.x,iv.y,{0,0,0},5,22)
                         break
@@ -921,9 +918,8 @@ local function actualizarPlantas(dt)
     for _,iv in ipairs(invernaderos) do
         for i=1,4 do
             local s=iv.slots[i]
-            if not s and almacen.semillas>0 then
-                almacen.semillas=almacen.semillas-1
-                iv.slots[i]={etapa=0,t=0,tSem=0}
+            if not s then
+                iv.slots[i]={etapa=0,t=0}
                 explosionParticulas(iv.x,iv.y,{0,0,0},4,20)
             end
             s=iv.slots[i]
@@ -938,14 +934,6 @@ local function actualizarPlantas(dt)
                 else
                     almacen.oxigeno=math.min(CAP_O2,almacen.oxigeno+0.12*dt*f)
                     almacen.raciones=math.min(CAP_RAC,almacen.raciones+0.015*dt*f)
-                    s.tSem=s.tSem+dt*f
-                    if s.tSem>=150 then
-                        s.tSem=0
-                        if almacen.semillas<CAP_SEM then
-                            almacen.semillas=almacen.semillas+1
-                            flotanteEn(iv.x,iv.y-8,"+1 SEMILLA",{0.6,0.9,0.6})
-                        end
-                    end
                 end
             end
         end
@@ -1424,7 +1412,7 @@ local function nuevoJuego()
     math.randomseed(os.time())
     semillaMapa=math.random(1,99999)
     construirMapa(); renderMapa()
-    almacen={piedra=0,metal=0,semillas=6,raciones=50,oxigeno=150}
+    almacen={piedra=0,metal=0,raciones=50,oxigeno=150}
     CAP_O2=200
     base={vida=150,vidaMax=150,nivel=1,radioOxigeno=42}
     astronautas,invernaderos,paneles,alienigenas={},{},{},{}
@@ -2003,11 +1991,6 @@ local function icono(tipo,x,y,tinta)
         love.graphics.rectangle("fill",x,y+2,6,1)
         love.graphics.rectangle("fill",x+1,y+3,4,1)
         love.graphics.rectangle("fill",x+2,y+4,2,1)
-    elseif tipo=="semilla" then
-        love.graphics.rectangle("fill",x+2,y+3,2,2)
-        love.graphics.rectangle("fill",x+2,y+1,1,2)
-        love.graphics.rectangle("fill",x,y,2,1)
-        love.graphics.rectangle("fill",x+3,y,2,1)
     elseif tipo=="racion" then
         love.graphics.rectangle("line",x+0.5,y+0.5,5,5)
         love.graphics.setColor(tinta,0,0,1)
@@ -2086,8 +2069,6 @@ local function dibujarBarra()
     fp.print(math.floor(almacen.piedra),66,y+2,1,1,1,1)
     icono("metal",86,y+2)
     fp.print(math.floor(almacen.metal),94,y+2,1,1,1,1)
-    icono("semilla",114,y+2)
-    fp.print(math.floor(almacen.semillas),122,y+2,1,1,1,1)
     icono("racion",58,y+9)
     fp.print(math.floor(almacen.raciones),66,y+9,1,1,1,1)
     icono("energia",86,y+9)
@@ -2095,6 +2076,14 @@ local function dibujarBarra()
     icono("sol",126,y+8)
     fp.print(math.floor(tiempo/120),135,y+9,1,1,1,1)
     if velocidadJuego>1 then fp.print("X2",156,y+2,1,1,0,0) end
+    -- boton de pausa: dos rayitas, rojo cuando esta pausado
+    if pausa.estaEnPausa() then love.graphics.setColor(1,0,0,1)
+    else love.graphics.setColor(0,0,0,1) end
+    love.graphics.rectangle("fill",132,y+1,14,14)
+    love.graphics.setColor(1,1,1,1)
+    love.graphics.rectangle("line",132.5,y+1.5,13,13)
+    love.graphics.rectangle("fill",136,y+4,2,8)
+    love.graphics.rectangle("fill",141,y+4,2,8)
     -- botones de construir
     for i,key in ipairs(ORDEN_EDIF) do
         local def=DEF_EDIFICIOS[key]; local x=3+(i-1)*52
@@ -2131,7 +2120,7 @@ local AYUDA={
     {"DCHO O ESC: SOLTAR","RIGHT OR ESC: RELEASE"},
     {"1 INVERNADERO   2 PANEL","1 GREENHOUSE   2 PANEL"},
     {"3 AMPLIAR NAVE  4 SIN MARCAS","3 EXPAND SHIP  4 CLEAR MARKS"},
-    {"ESPACIO: X2     P: PAUSA","SPACE: X2      P: PAUSE"},
+    {"ESPACIO: X2  P O BOTON: PAUSA","SPACE: X2  P OR BUTTON: PAUSE"},
     {"MAXIMO 5 ORDENES VIVAS","MAX 5 ORDERS AT ONCE"},
     {"LA NAVE DA O2 Y COMIDA PARA 2","SHIP GIVES O2+FOOD FOR 2"},
     {"CULTIVA PARA LOS 5","GROW FOOD FOR THE 5"},
@@ -2151,7 +2140,7 @@ local function dibujarAyuda()
         fp.print(par[1],8,y,1,0,0,0)
         fp.print(par[2],166,y,1,0,0,0)
     end
-    local tipos={"piedra","metal","semilla","racion","energia","sol"}
+    local tipos={"piedra","metal","racion","energia","sol"}
     for i,t in ipairs(tipos) do icono(t,92+(i-1)*24,214,0) end
     fp.centrado("F1 O ESC: VOLVER / BACK",160,228,1,0,0,0)
 end
@@ -2306,8 +2295,14 @@ end
 
 function love.mousepressed(x,y,b)
     if ayuda then ayuda=false return end
-    if pausa.estaEnPausa() then return end
     local mx,my=raton.x,raton.y
+    if b==1 and estado==MODO_JUGAR and mx>=132 and mx<=146
+       and my>=209 and my<=223 then
+        if pausa.estaEnPausa() then pausa.desactivar()
+        else pausa.activar() end
+        return
+    end
+    if pausa.estaEnPausa() then return end
     if b==1 then
         if estado==MODO_MENU then if intro.enCarga() then intro.saltar() else nuevoJuego() end return end
         if estado==MODO_FIN then nuevoJuego() return end
