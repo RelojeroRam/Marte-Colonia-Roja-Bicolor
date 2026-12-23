@@ -1911,6 +1911,31 @@ local function dibujarFicha(y)
     love.graphics.rectangle("fill",162,y+2,1,28)
     -- los cinco recuadros, siempre en el mismo panel negro
     filaColonos(168,y+1)
+    -- necesidades de los cinco a la derecha de sus recuadros:
+    -- Z sueno, boca hambre, O2 y cruz vida; barra llena = bien
+    fp.print("Z",222,y+1,1,1,0,0)
+    love.graphics.setColor(1,0,0,1)
+    love.graphics.rectangle("fill",222,y+5,1,1)
+    love.graphics.rectangle("fill",225,y+5,1,1)
+    love.graphics.rectangle("fill",222,y+8,4,1)
+    fp.print("O2",220,y+9,1,1,0,0)
+    love.graphics.rectangle("fill",224,y+13,1,3)
+    love.graphics.rectangle("fill",223,y+14,3,1)
+    for i=1,5 do
+        local a=astronautas[i]
+        local x=232+(i-1)*13
+        local vals=a and {1-a.sueno/100,a.satisfaccion/100,
+            a.o2/a.o2Max,a.vida/a.vidaMax} or {0,0,0,0}
+        for j,v in ipairs(vals) do
+            local by=y+(j-1)*4
+            love.graphics.setColor(1,1,1,1)
+            love.graphics.rectangle("line",x+0.5,by+0.5,10,2)
+            if v>0.02 then
+                love.graphics.setColor(1,0,0,1)
+                love.graphics.rectangle("fill",x+1,by+1,8*clamp(v,0,1),1)
+            end
+        end
+    end
     local cy=y+13
     if modoConstruccion then
         local def=DEF_EDIFICIOS[modoConstruccion]
