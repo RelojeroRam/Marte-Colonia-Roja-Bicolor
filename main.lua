@@ -2212,13 +2212,13 @@ function love.draw()
         if estado==MODO_FIN then dibujarFin() end
     end
     if pausa.estaEnPausa() then
-        -- banda roja arriba y letras negras: no compiten con las rocas
-        love.graphics.setColor(1,0,0,0.88)
-        love.graphics.rectangle("fill",0,26,320,74)
-        fp.centrado(pausa.texto,160,34,4,0,0,0)
-        fp.centrado("P O ESC: CONTINUAR",160,72,1,0,0,0)
-        fp.centrado("R: REINICIAR PARTIDA",160,84,1,0,0,0)
-        fp.centrado("M: VOLVER AL MENU",160,96,1,0,0,0)
+        -- cuadrado negro centrado y letras rojas, como el HUD
+        love.graphics.setColor(0,0,0,1)
+        love.graphics.rectangle("fill",70,24,180,80)
+        fp.centrado(pausa.texto,160,32,4,1,0,0)
+        fp.centrado("P O ESC: CONTINUAR",160,70,1,1,0,0)
+        fp.centrado("R: REINICIAR PARTIDA",160,82,1,1,0,0)
+        fp.centrado("M: VOLVER AL MENU",160,94,1,1,0,0)
     end
     if ayuda then dibujarAyuda() end
     video.endFrame()
