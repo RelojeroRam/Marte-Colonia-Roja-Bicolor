@@ -71,10 +71,10 @@ local edificiosEnTile = {}
 local DEF_EDIFICIOS = {
     invernadero = { nombre="INVERNADERO", tecla="1", piedra=25, metal=10 },
     solar       = { nombre="PANEL SOLAR", tecla="2", piedra=15, metal=5 },
+    plataforma  = { nombre="PLATAFORMA", tecla="3", piedra=40, metal=25 },
 }
-local ORDEN_EDIF = { "invernadero", "solar" }
-local COSTE_AMPLIAR = { piedra=40, metal=20 }
-local COSTE_PLATAFORMA = { piedra=40, metal=25 }
+local ORDEN_EDIF = { "invernadero", "solar", "plataforma" }
+local COSTE_PLATAFORMA = DEF_EDIFICIOS.plataforma
 
 
 local NOMBRES = { "ARTE", "NOVA", "KIRA", "JUNO", "RHEA", "SOL", "VESTA", "ORION", "LIBRA", "IRIS" }
@@ -497,19 +497,6 @@ local function cupoLleno()
 end
 
 local function alternarMarca(tx,ty)
-    if tx<=2 and ty>=5 and ty<=7 then   -- clic en la nave: plataforma
-        local i=marcaEn(1,7)
-        if i then quitarMarca(i); play("construir",0.25); return end
-        if sustitutos<=0 then
-            flotanteCentro("SIN BAJAS: NO HACE FALTA PLATAFORMA",{0,0,0}); return
-        end
-        if almacen.piedra<COSTE_PLATAFORMA.piedra or almacen.metal<COSTE_PLATAFORMA.metal then
-            play("error",0.4); flotanteCentro("PLATAFORMA: 40 PIEDRA 25 METAL",{0,0,0}); return
-        end
-        if cupoLleno() then return end
-        marcas[#marcas+1]={tx=1,ty=7,dueno=nil,plataforma=true}
-        play("construir",0.35); return
-    end
     local g=gridGet(tx,ty)
     if g~=T_ROCA and g~=T_VETA and not esCultivo(tx,ty) then return end
     local i=marcaEn(tx,ty)
@@ -861,15 +848,15 @@ local function actualizarAstronauta(a,dt)
 
 
     if a.tarea=="plataforma" then
-        -- construir la plataforma junto a la plaza, 20 segundos;
+        -- construir la plataforma en su losa, 20 segundos;
         -- el coste se paga al empezar, no al marcar
-        local px,py=4*T+8,MAPA_OY+8*T+8
-        if moverRecto(a,px-18,py,dt) or dist(a.x,a.y,px-18,py)<6 then
-            local marca=marcas[marcaEn(1,7) or 0]
+        local px,py=a.txObj*T+8,MAPA_OY+a.tyObj*T+8
+        if moverRecto(a,px,py+10,dt) or dist(a.x,a.y,px,py+10)<6 then
+            local marca=marcas[marcaEn(a.txObj,a.tyObj) or 0]
             if not (marca and marca.pagada) then
                 if almacen.piedra<COSTE_PLATAFORMA.piedra or almacen.metal<COSTE_PLATAFORMA.metal then
                     play("error",0.4); flotanteCentro("FALTAN RECURSOS",{0,0,0})
-                    local i=marcaEn(1,7); if i then quitarMarca(i) end
+                    local i=marcaEn(a.txObj,a.tyObj); if i then quitarMarca(i) end
                     a.tarea="idle"; return
                 end
                 almacen.piedra=almacen.piedra-COSTE_PLATAFORMA.piedra
@@ -886,7 +873,7 @@ local function actualizarAstronauta(a,dt)
                 plataforma={x=px,y=py}
                 sustitutos=math.max(0,sustitutos-1)
                 capsulas[#capsulas+1]={t=3,fase="espera",x=px,y=py}
-                local i=marcaEn(1,7); if i then quitarMarca(i) end
+                local i=marcaEn(a.txObj,a.tyObj); if i then quitarMarca(i) end
                 flotanteCentro("PLATAFORMA LISTA",{0,0,0}); play("mejora",0.6)
             end
         end
@@ -963,6 +950,25 @@ local function colocarEdificio(tx,ty,tipo)
     if not def then return end
     -- construir tambien puede sellar: se sale minando
     if not esConstruible(tx,ty) then play("error",0.4); return end
+    if tipo=="plataforma" then
+        -- dos requisitos: que falte un colono y los materiales;
+        -- se marca como el invernadero y un colono la construye
+        if sustitutos<=0 then
+            play("error",0.4)
+            flotanteCentro("SIN BAJAS: NO HACE FALTA PLATAFORMA",{0,0,0}); return
+        end
+        if plataforma or marcaEn(tx,ty) then play("error",0.4); return end
+        for _,m in ipairs(marcas) do
+            if m.plataforma then play("error",0.4); return end
+        end
+        if almacen.piedra<def.piedra or almacen.metal<def.metal then
+            play("error",0.4); flotanteCentro("PLATAFORMA: 40 PIEDRA 25 METAL",{0,0,0}); return
+        end
+        if cupoLleno() then return end
+        marcas[#marcas+1]={tx=tx,ty=ty,dueno=nil,plataforma=true}
+        modoConstruccion=nil
+        play("construir",0.35); return
+    end
     if not gastar(def) then play("error",0.4); flotanteEn(tx*T+8,MAPA_OY+ty*T-4,"FALTAN RECURSOS",{0,0,0}); return end
     local e={tipo=tipo,tx=tx,ty=ty,x=tx*T+T/2,y=MAPA_OY+ty*T+T/2,slots={}}
     if tipo=="invernadero" then invernaderos[#invernaderos+1]=e
@@ -971,17 +977,6 @@ local function colocarEdificio(tx,ty,tipo)
     versionGrid=versionGrid+1
     play("construir",0.5)
     explosionParticulas(e.x,e.y,{0,0,0},8,40)
-end
-
-local function intentarAmpliar()
-    if base.nivel>=3 then play("error",0.4); flotanteCentro("MODULO AL MAXIMO",{0,0,0}); return end
-    if not gastar(COSTE_AMPLIAR) then play("error",0.4); flotanteCentro("FALTAN RECURSOS",{0,0,0}); return end
-    base.nivel=base.nivel+1
-    base.vidaMax=base.vidaMax+40; base.vida=base.vidaMax
-    base.radioOxigeno=base.radioOxigeno+14
-    CAP_O2=CAP_O2+60
-    play("mejora",0.7)
-    flotanteCentro("MODULO AMPLIADO NIVEL "..base.nivel,{0.8,0.9,1})
 end
 
 -- ================= ALIENÍGENAS (insectoides) =================
@@ -1376,7 +1371,7 @@ local function updateMundo(dt)
                 if selGrupo[j]==a then table.remove(selGrupo,j) end
             end
             sustitutos=sustitutos+1
-            flotanteCentro("CLIC EN LA NAVE: PLATAFORMA",{0,0,0})
+            flotanteCentro("BOTON 3: PLATAFORMA DE ATERRIZAJE",{0,0,0})
          liberarMarcasDe(a)
             table.remove(astronautas,i)
         end
@@ -1758,10 +1753,14 @@ local function dibujarMundo()
         local def=DEF_EDIFICIOS[modoConstruccion]
         local vale=esConstruible(tx,ty)
             and almacen.piedra>=def.piedra and almacen.metal>=def.metal
+            and (modoConstruccion~="plataforma" or sustitutos>0)
         love.graphics.setColor(0,0,0,1)
         love.graphics.rectangle("line",tx*T+0.5,MAPA_OY+ty*T+0.5,T-1,T-1)
         if modoConstruccion=="invernadero" then
             love.graphics.rectangle("line",tx*T+2.5,MAPA_OY+ty*T+4.5,11,9)
+        elseif modoConstruccion=="plataforma" then
+            love.graphics.rectangle("fill",tx*T+1,MAPA_OY+ty*T+11,14,2)
+            love.graphics.rectangle("fill",tx*T+7,MAPA_OY+ty*T+3,2,6)
         else
             love.graphics.rectangle("fill",tx*T+7,MAPA_OY+ty*T+8,2,6)
             love.graphics.rectangle("line",tx*T+2.5,MAPA_OY+ty*T+2.5,11,6)
@@ -1983,7 +1982,7 @@ local function dibujarFicha(y)
         fp.print("VIDA",168,cy+7,1,1,1,1)
         barraInfo(190,cy+7,70,base.vida/base.vidaMax)
         if sustitutos>0 then
-            fp.print("CLIC: PLATAFORMA 40P 25M",168,cy+13,1,1,0,0)
+            fp.print("BOTON 3: PLATAFORMA 40P 25M",168,cy+13,1,1,0,0)
         else
             fp.print("PANEL+CULTIVO: PARA 2",168,cy+13,1,1,0,0)
         end
@@ -2104,17 +2103,17 @@ local function miniEdificio(tipo,x,y,sel)
         love.graphics.rectangle("fill",x+1,y+4,10,1)
         love.graphics.rectangle("fill",x+5,y+8,1,3)
         love.graphics.rectangle("fill",x+3,y+11,5,1)
-    else  -- ampliar: la nave con un mas
-        love.graphics.rectangle("fill",x+3,y,5,3)
-        love.graphics.rectangle("fill",x+1,y+3,9,7)
+    else  -- plataforma: base con capsula cayendo
+        love.graphics.rectangle("fill",x,y+10,12,2)
+        love.graphics.rectangle("fill",x+2,y+12,2,2)
+        love.graphics.rectangle("fill",x+8,y+12,2,2)
+        love.graphics.rectangle("fill",x+4,y,4,4)
         if sel then love.graphics.setColor(1,0,0,1)
         else love.graphics.setColor(0,0,0,1) end
-        love.graphics.rectangle("fill",x+5,y+6,1,4)
+        love.graphics.rectangle("fill",x+5,y+1,2,2)
         love.graphics.setColor(1,0,0,1)
-        love.graphics.rectangle("fill",x+9,y+1,1,5)
-        love.graphics.rectangle("fill",x+7,y+3,5,1)
+        love.graphics.rectangle("fill",x+5,y+6,2,3)
     end
-end
 
 local function costeIconos(x,y,piedra,metal)
     icono("piedra",x,y+1); fp.print(piedra,x+8,y+1,1,1,1,1)
@@ -2167,16 +2166,6 @@ local function dibujarBarra()
         miniEdificio(key,x+9,y+18,sel)
         costeIconos(x+26,y+17,def.piedra,def.metal)
     end
-    local x=107
-    love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",x,y+17,50,14)
-    love.graphics.setColor(1,1,1,1); love.graphics.rectangle("line",x+0.5,y+17.5,49,13)
-    fp.print("3",x+2,y+18,1,1,1,1)
-    miniEdificio("ampliar",x+9,y+18,false)
-    costeIconos(x+26,y+17,COSTE_AMPLIAR.piedra,COSTE_AMPLIAR.metal)
-    for i=1,base.nivel do  -- nivel de la nave en puntos rojos
-        love.graphics.setColor(1,0,0,1)
-        love.graphics.rectangle("fill",x+9+(i-1)*4,y+29,2,1)
-    end
     dibujarFicha(y)
 end
 
@@ -2198,7 +2187,7 @@ local AYUDA={
     {"CULTIVA PARA LOS 5","GROW FOOD FOR THE 5"},
     {"TORMENTA: REFUGIO Y ROCAS","STORM: SHELTER AND ROCKS"},
     {"LOS COMEDORES COMEN RECURSOS","EATERS EAT YOUR RESOURCES"},
-    {"CLIC NAVE: PLATAFORMA SUSTITUTO","CLICK SHIP: LANDING PAD"},
+    {"TECLA 3: PLATAFORMA SUSTITUTO","KEY 3: LANDING PAD"},
     {"SOBREVIVE SOLES","SURVIVE THE SUNS"},
 }
 local function dibujarAyuda()
@@ -2297,10 +2286,9 @@ function love.keypressed(k)
         if k=="space" then if intro.enCarga() then intro.saltar() else nuevoJuego() end end
     elseif estado==MODO_JUGAR then
         if k=="space" then velocidadJuego=(velocidadJuego==1) and 2 or 1
-        elseif k=="1" or k=="2" then
+        elseif k=="1" or k=="2" or k=="3" then
             local key=ORDEN_EDIF[tonumber(k)]
             modoConstruccion=(modoConstruccion==key) and nil or key
-        elseif k=="3" then intentarAmpliar()
     elseif k=="4" then cancelarMarcas()
         elseif k=="escape" then
             if modoConstruccion then modoConstruccion=nil
@@ -2396,9 +2384,6 @@ function love.mousepressed(x,y,b)
                     modoConstruccion=(modoConstruccion==key) and nil or key
                     play("construir",0.3); return
                 end
-            end
-            if mx>=107 and mx<=157 and my>=yBarra+17 and my<=yBarra+31 then
-                intentarAmpliar(); return
             end
             for i=1,5 do
                 local bx=168+(i-1)*10
