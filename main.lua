@@ -252,34 +252,47 @@ end
 
 -- ================= ASTRONAUTAS =================
 local function rasgosDe(a)
+    -- tres rasgos por colono: los tres extremos mas marcados
     local t={}
-    if a.velM>1.1 then t[#t+1]="VELOZ" elseif a.velM<0.92 then t[#t+1]="LENTO" end
-    if a.suenoNeed>1.15 then t[#t+1]="DORMILON" end
-    if a.glotoneria>1.15 then t[#t+1]="GLOTON" end
-    if a.torpeza>0.5 then t[#t+1]="TORPE" end
-    if a.valentia>0.66 then t[#t+1]="VALIENTE" elseif a.valentia<0.33 then t[#t+1]="MIEDOSO" end
-    if #t==0 then t[1]="CORRIENTE" end
-    return table.concat(t,", ")
+    local function pon(nombre,fuerza) t[#t+1]={nombre,fuerza} end
+    if a.velM>1.02 then pon("VELOZ",a.velM-1)
+    elseif a.velM<0.98 then pon("LENTO",1-a.velM) end
+    if a.suenoNeed>1.02 then pon("DORMILON",a.suenoNeed-1)
+    elseif a.suenoNeed<0.98 then pon("VIGIA",1-a.suenoNeed) end
+    if a.glotoneria>1.02 then pon("GLOTON",a.glotoneria-1)
+    elseif a.glotoneria<0.98 then pon("SOBRIO",1-a.glotoneria) end
+    if a.torpeza>0.5 then pon("TORPE",a.torpeza-0.5)
+    else pon("FINO",0.5-a.torpeza) end
+    if a.valentia>0.5 then pon("VALIENTE",a.valentia-0.5)
+    else pon("MIEDOSO",0.5-a.valentia) end
+    if a.reposicion>1.05 then pon("DURO",a.reposicion-1)
+    elseif a.reposicion<0.95 then pon("FRAGIL",1-a.reposicion) end
+    if a.prefMetal>0.6 then pon("MINERO",a.prefMetal-0.5)
+    elseif a.explorador>0.6 then pon("EXPLORADOR",a.explorador-0.5) end
+    table.sort(t,function(x,y) return x[2]>y[2] end)
+    local r={}
+    for i=1,math.min(3,#t) do r[i]=t[i][1] end
+    return table.concat(r,", ")
 end
 
 local function estadoTexto(a)
     if a.dentro then
-        if a.motivo=="dormir" then return "DENTRO: DURMIENDO"
-        elseif a.motivo=="comer" then return "DENTRO: COMIENDO"
-        elseif a.motivo=="curarse" then return "DENTRO: CURANDOSE"
-        else return "DENTRO: REFUGIADO" end
+        if a.motivo=="dormir" then return "DURMIENDO"
+        elseif a.motivo=="comer" then return "COMIENDO"
+        elseif a.motivo=="curarse" then return "CURANDOSE"
+        else return "REFUGIADO" end
     end
-    if a.estado=="volverHerido" then return "VOLVIENDO HERIDO" end
-    if a.estado=="volver" then return "VOLVIENDO A LA NAVE" end
-    if a.estado=="refugioTormenta" then return "A REFUGIARSE" end
-    if a.estado=="combatir" then return "COMBATIENDO" end
+    if a.estado=="volverHerido" then return "HERIDO" end
+    if a.estado=="volver" then return "A LA NAVE" end
+    if a.estado=="refugioTormenta" then return "REFUGIO" end
+    if a.estado=="combatir" then return "LUCHANDO" end
     if a.estado=="huir" then return "HUYENDO" end
-    if a.tarea=="picarPiedra" then return "MINANDO PIEDRA" end
-    if a.tarea=="picarMetal" then return "MINANDO METAL" end
-    if a.tarea=="cultivar" then return "CULTIVANDO" end
-    if a.tarea=="plataforma" then return "CONSTRUYENDO PLATAFORMA" end
-    if a.tarea=="depositar" then return "LLEVANDO CARGA" end
-    if a.tarea=="orden" then return "CUMPLIENDO ORDEN" end
+    if a.tarea=="picarPiedra" then return "PIEDRA" end
+    if a.tarea=="picarMetal" then return "METAL" end
+    if a.tarea=="cultivar" then return "CULTIVO" end
+    if a.tarea=="plataforma" then return "PLATAFORMA" end
+    if a.tarea=="depositar" then return "CARGA" end
+    if a.tarea=="orden" then return "ORDEN" end
     return "CAMINANDO"
 end
 
