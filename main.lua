@@ -1834,7 +1834,7 @@ local function dibujarMundo()
         esquinas(selAstro)
     end
     if selNave then
-        local x0,y0=-2,MAPA_OY+5*T-2
+        local x0,y0=0,MAPA_OY+5*T-2
         local x1,y1=3*T+2,MAPA_OY+8*T+2
         love.graphics.setColor(0,0,0,1)
         love.graphics.rectangle("fill",x0,y0,6,1)
