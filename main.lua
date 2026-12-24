@@ -2476,6 +2476,9 @@ local function clickMapa(mx,my)
         local tx,ty=math.floor(mx/T),math.floor((my-MAPA_OY)/T)
         local g=gridGet(tx,ty)
         if tx<=2 and ty>=5 and ty<=7 then
+            if selNave and base.antena>=base.antenaMax and base.vida>=base.vidaMax then
+                selNave=false; return
+            end
             if selNave and (base.antena<base.antenaMax or base.vida<base.vidaMax) then
                 local mejor,bd=nil,1e9
                 for _,a in ipairs(astronautas) do
@@ -2502,7 +2505,9 @@ local function clickMapa(mx,my)
     for _,a in ipairs(astronautas) do
         if not a.dentro and dist(mx,my,a.x,a.y)<8 then elegido=a break end
     end
-    if elegido then
+    if elegido and elegido==selAstro then
+        selAstro=nil; selGrupo={}
+    elseif elegido then
         selAstro=elegido; selGrupo={}; selNave=false
     elseif selAstro and my<240-BARRA_ALTO then
         if selAstro.tarea~="orden" and cupoLleno() then return end
