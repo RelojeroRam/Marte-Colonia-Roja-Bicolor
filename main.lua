@@ -553,6 +553,15 @@ local function decidirTrabajo(a)
     if a.carga.piedra+a.carga.metal>0 then
         a.tarea="depositar"; return
     end
+    -- la nave danada se repara sola: un colono libre va a ello
+    if (base.antena<base.antenaMax and almacen.metal>=1)
+       or (base.vida<base.vidaMax and almacen.metal>=2 and almacen.piedra>=2) then
+        local ya=false
+        for _,o in ipairs(astronautas) do
+            if o~=a and o.tarea=="reparar" then ya=true break end
+        end
+        if not ya then a.tarea="reparar"; a.tAccion=0; return end
+    end
     liberarMarcasDe(a)
     local mejor,mejorD=nil,math.huge
     for _,m in ipairs(marcas) do
