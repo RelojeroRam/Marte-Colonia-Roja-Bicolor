@@ -771,19 +771,31 @@ local function actualizarAstronauta(a,dt)
         return
     end
     if a.tarea=="reparar" then
-        if base.antena>=base.antenaMax then a.tarea="idle"; return end
+        if base.antena>=base.antenaMax and base.vida>=base.vidaMax then
+            a.tarea="idle"; return
+        end
         if moverRecto(a,PUERTA.x+10,PUERTA.y+6,dt)
            or dist(a.x,a.y,PUERTA.x+10,PUERTA.y+6)<6 then
             a.tAccion=a.tAccion+dt*labor
             if a.tAccion>=2 then
                 a.tAccion=0
-                if almacen.metal>=1 then
-                    almacen.metal=almacen.metal-1
-                    base.antena=math.min(base.antenaMax,base.antena+10)
+                if base.antena<base.antenaMax then
+                    if almacen.metal>=1 then
+                        almacen.metal=almacen.metal-1
+                        base.antena=math.min(base.antenaMax,base.antena+10)
+                        explosionParticulas(PUERTA.x,PUERTA.y-20,{0,0,0},2,16)
+                        play("construir",0.15)
+                    else
+                        flotanteCentro("FALTA METAL",{0,0,0}); a.tarea="idle"
+                    end
+                elseif almacen.metal>=2 and almacen.piedra>=2 then
+                    almacen.metal=almacen.metal-2
+                    almacen.piedra=almacen.piedra-2
+                    base.vida=math.min(base.vidaMax,base.vida+10)
                     explosionParticulas(PUERTA.x,PUERTA.y-20,{0,0,0},2,16)
                     play("construir",0.15)
                 else
-                    flotanteCentro("FALTA METAL",{0,0,0}); a.tarea="idle"
+                    flotanteCentro("FALTAN RECURSOS",{0,0,0}); a.tarea="idle"
                 end
             end
         end
@@ -2464,7 +2476,7 @@ local function clickMapa(mx,my)
         local tx,ty=math.floor(mx/T),math.floor((my-MAPA_OY)/T)
         local g=gridGet(tx,ty)
         if tx<=2 and ty>=5 and ty<=7 then
-            if selNave and base.antena<base.antenaMax then
+            if selNave and (base.antena<base.antenaMax or base.vida<base.vidaMax) then
                 local mejor,bd=nil,1e9
                 for _,a in ipairs(astronautas) do
                     if not a.dentro then
@@ -2475,7 +2487,7 @@ local function clickMapa(mx,my)
                 if mejor then
                     mejor.tarea="reparar"; mejor.estado="tarea"
                     mejor.tAccion=0; liberarMarcasDe(mejor)
-                    flotanteCentro("REPARANDO ANTENA",{0,0,0})
+                    flotanteCentro(base.antena<base.antenaMax and "REPARANDO ANTENA" or "REPARANDO CASCO",{0,0,0})
                 end
             end
             selNave=true; selAstro=nil; selGrupo={}; return
