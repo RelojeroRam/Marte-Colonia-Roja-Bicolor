@@ -60,7 +60,7 @@ local grid, canvasMapa = {}, nil
 local versionGrid = 0
 local raton = { x=0, y=0 }
 local modoConstruccion = nil
-local selAstro = nil
+local selAstro, selNave = nil, false
 local selGrupo = {}
 local arrastre = nil
 local velocidadJuego = 1
@@ -1480,7 +1480,7 @@ local function nuevoJuego()
     for i=1,5 do crearAstronauta() end
     tiempo,shake,doorT,zzT=0,0,0,0
     enemigos.reset()
-    modoConstruccion=nil; selAstro=nil; selGrupo={}; arrastre=nil
+    modoConstruccion=nil; selAstro=nil; selGrupo={}; arrastre=nil; selNave=false
     velocidadJuego=1
     avisoEnergia=false
     versionGrid=versionGrid+1
@@ -1832,6 +1832,19 @@ local function dibujarMundo()
         end
     elseif selAstro and not selAstro.dentro then
         esquinas(selAstro)
+    end
+    if selNave then
+        local x0,y0=-2,MAPA_OY+5*T-2
+        local x1,y1=3*T+2,MAPA_OY+8*T+2
+        love.graphics.setColor(0,0,0,1)
+        love.graphics.rectangle("fill",x0,y0,6,1)
+        love.graphics.rectangle("fill",x0,y0,1,6)
+        love.graphics.rectangle("fill",x1-6,y0,6,1)
+        love.graphics.rectangle("fill",x1-1,y0,1,6)
+        love.graphics.rectangle("fill",x0,y1-1,6,1)
+        love.graphics.rectangle("fill",x0,y1-6,1,6)
+        love.graphics.rectangle("fill",x1-6,y1-1,6,1)
+        love.graphics.rectangle("fill",x1-1,y1-6,1,6)
     end
     if arrastre then
         local x0=math.min(arrastre.x,raton.x)
@@ -2382,8 +2395,10 @@ local function clickMapa(mx,my)
     if my>=MAPA_OY and my<MAPA_OY+FILAS*T then
         local tx,ty=math.floor(mx/T),math.floor((my-MAPA_OY)/T)
         local g=gridGet(tx,ty)
-        if g==T_ROCA or g==T_VETA or esCultivo(tx,ty)
-           or (tx<=2 and ty>=5 and ty<=7) then
+        if tx<=2 and ty>=5 and ty<=7 then
+            selNave=true; selAstro=nil; selGrupo={}; return
+        end
+        if g==T_ROCA or g==T_VETA or esCultivo(tx,ty) then
             alternarMarca(tx,ty); return
         end
     end
@@ -2394,7 +2409,7 @@ local function clickMapa(mx,my)
         if not a.dentro and dist(mx,my,a.x,a.y)<8 then elegido=a break end
     end
     if elegido then
-        selAstro=elegido; selGrupo={}
+        selAstro=elegido; selGrupo={}; selNave=false
     elseif selAstro and my<240-BARRA_ALTO then
         if selAstro.tarea~="orden" and cupoLleno() then return end
         -- dirigir al seleccionado a cualquier parte del campamento
@@ -2446,7 +2461,7 @@ function love.mousepressed(x,y,b)
         -- con rectangulo negro para seleccionar varios colonos
         arrastre={x=mx,y=my}
     elseif b==2 then
-        modoConstruccion=nil; selAstro=nil; selGrupo={}; arrastre=nil
+        modoConstruccion=nil; selAstro=nil; selGrupo={}; arrastre=nil; selNave=false
     end
 end
 
