@@ -1834,7 +1834,7 @@ local function dibujarMundo()
         esquinas(selAstro)
     end
     if selNave then
-        local x0,y0=0,MAPA_OY+5*T-2
+        local x0,y0=2,MAPA_OY+5*T-2
         local x1,y1=3*T+2,MAPA_OY+8*T+2
         love.graphics.setColor(0,0,0,1)
         love.graphics.rectangle("fill",x0,y0,6,1)
@@ -2293,11 +2293,11 @@ end
 function love.update(dt)
     video.update()
     dt=math.min(dt,0.05)
-    tiempoUI=tiempoUI+dt
     local mx,my=love.mouse.getPosition()
     raton.x=(mx-video.offset_x)/video.scale
     raton.y=(my-video.offset_y)/video.scale
     if pausa.estaEnPausa() or ayuda then return end
+    tiempoUI=tiempoUI+dt
     if estado~=MODO_MENU or intro.musica() then
         percusion.update(dt, #alienigenas>0)
         fx.update(dt, #alienigenas>0)
@@ -2322,9 +2322,9 @@ function love.draw()
         love.graphics.setColor(0,0,0,1)
         love.graphics.rectangle("fill",105,64,110,80)
         fp.centrado(pausa.texto,160,72,4,1,1,1)
-        fp.centrado("P O ESC: CONTINUAR",160,110,1,1,1,1)
-        fp.centrado("R: REINICIAR PARTIDA",160,122,1,1,1,1)
-        fp.centrado("M: VOLVER AL MENU",160,134,1,1,1,1)
+        fp.centrado("P O ESC: CONTINUAR",160,110,1,1,0,0)
+        fp.centrado("R: REINICIAR PARTIDA",160,122,1,1,0,0)
+        fp.centrado("M: VOLVER AL MENU",160,134,1,1,0,0)
     end
     if ayuda then dibujarAyuda() end
     video.endFrame()
