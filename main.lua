@@ -157,7 +157,7 @@ end
 
 -- ================= MAPA =================
 local function tileValido(tx,ty) return tx>=0 and tx<COLS and ty>=0 and ty<FILAS end
-local function gridGet(tx,ty) return grid[ty+1][tx+1] end
+local function gridGet(tx,ty) if not tileValido(tx,ty) then return T_CUEVA end return grid[ty+1][tx+1] end
 local function gridSet(tx,ty,v) grid[ty+1][tx+1]=v end
 local function enPlaza(tx,ty) return tx>=PLAZA.x0 and tx<=PLAZA.x1 and ty>=PLAZA.y0 and ty<=PLAZA.y1 end
 -- inmediaciones de las dos casas: ni piedras ni metales
