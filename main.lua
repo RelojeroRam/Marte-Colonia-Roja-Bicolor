@@ -1543,20 +1543,11 @@ local function dibujarModulo()
         love.graphics.setColor(1,0,0,1)
         love.graphics.rectangle("fill",x+8-i*6,y+22,5,1)
     end
-    love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",x+23,y-4,2,14)
-    love.graphics.rectangle("fill",x+20,y-6,8,2)
+    love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",x+24,y+2,1,8)
     if base.antena>0 then
         local ond=math.floor(tiempoUI*4)%2
-        love.graphics.rectangle("fill",x+25,y-4+ond,5,3)
-        love.graphics.setColor(1,0,0,1); love.graphics.rectangle("fill",x+26,y-3+ond,3,1)
+        love.graphics.setColor(1,0,0,1); love.graphics.rectangle("fill",x+25,y+2+ond,3,2)
     end
-    love.graphics.setColor(0,0,0,1)
-    love.graphics.rectangle("line",x+40.5,y+2.5,11,7)
-    love.graphics.rectangle("fill",x+44,y+3,1,6)
-    love.graphics.rectangle("fill",x+48,y+3,1,6)
-    love.graphics.rectangle("fill",x+41,y+6,10,1)
-    love.graphics.rectangle("fill",x+45,y+10,1,3)
-    love.graphics.rectangle("fill",x+43,y+13,5,1)
     if base.antena<base.antenaMax then barra(x+4,y-10,40,3,base.antena/base.antenaMax) end
     if base.vida<base.vidaMax then barra(x+4,y-6,40,3,base.vida/base.vidaMax) end
 end
@@ -1851,7 +1842,7 @@ local function dibujarMundo()
         end
     end
     for _,iv in ipairs(invernaderos) do dibujarInvernadero(iv) end
-    for _,p in ipairs(paneles) do dibujarPanel(p) end
+    dibujarPanel({tx=2,ty=5})  -- el panel de la nave, junto a la cupula
     for _,e in ipairs(alienigenas) do dibujarAlien(e) end
     for _,a in ipairs(astronautas) do if not a.dentro then dibujarAstronauta(a) end end
     -- seleccion por esquinas: el colono manda, no el cuadrado
