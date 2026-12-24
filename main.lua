@@ -2246,15 +2246,19 @@ local function dibujarAyuda()
 end
 
 local function dibujarFin()
-    love.graphics.setColor(0,0,0,0.65); love.graphics.rectangle("fill",0,0,320,240)
+    -- recuadro negro centrado, letras rojas: fin bicolor
+    love.graphics.setColor(0,0,0,1)
+    love.graphics.rectangle("fill",40,50,240,140)
+    love.graphics.setColor(1,0,0,1)
+    love.graphics.rectangle("line",40.5,50.5,239,139)
     local txt = motivoFin=="tripulacion" and "SIN TRIPULACION" or "EL MODULO HA CAIDO"
-    fp.centrado(txt,160,70,2,1,0.3,0.25)
+    fp.centrado(txt,160,74,2,1,0,0)
     local soles=math.floor(tiempo/120)
     local esRecord=ranking.guardar(soles)
-    fp.centrado("HAS RESISTIDO "..soles.." SOLES",160,104,1,0.9,0.7,0.7)
-    fp.centrado(esRecord and "NUEVO RECORD" or ("RECORD: "..ranking.record.." SOLES"),160,118,1,1,0.9,0.5)
+    fp.centrado("HAS RESISTIDO "..soles.." SOLES",160,108,1,1,0,0)
+    fp.centrado(esRecord and "NUEVO RECORD" or ("RECORD: "..ranking.record.." SOLES"),160,122,1,1,0,0)
     if math.floor(tiempoUI*2)%2==0 then
-        fp.centrado("ENTER: REINTENTAR  ESC: MENU",160,180,1,0.7,0.8,1)
+        fp.centrado("ENTER: REINTENTAR  ESC: MENU",160,160,1,1,1,1)
     end
 end
 
