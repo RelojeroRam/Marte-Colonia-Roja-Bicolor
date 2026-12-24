@@ -1551,12 +1551,12 @@ local function dibujarModulo()
         love.graphics.setColor(1,0,0,1); love.graphics.rectangle("fill",x+26,y-3+ond,3,1)
     end
     love.graphics.setColor(0,0,0,1)
-    love.graphics.rectangle("fill",x+44,y+14,3,18)
-    love.graphics.rectangle("line",x+47.5,y+6.5,15,20)
-    love.graphics.rectangle("fill",x+52,y+7,1,19)
-    love.graphics.rectangle("fill",x+57,y+7,1,19)
-    love.graphics.rectangle("fill",x+48,y+13,14,1)
-    love.graphics.rectangle("fill",x+48,y+19,14,1)
+    love.graphics.rectangle("line",x+40.5,y+2.5,11,7)
+    love.graphics.rectangle("fill",x+44,y+3,1,6)
+    love.graphics.rectangle("fill",x+48,y+3,1,6)
+    love.graphics.rectangle("fill",x+41,y+6,10,1)
+    love.graphics.rectangle("fill",x+45,y+10,1,3)
+    love.graphics.rectangle("fill",x+43,y+13,5,1)
     if base.antena<base.antenaMax then barra(x+4,y-10,40,3,base.antena/base.antenaMax) end
     if base.vida<base.vidaMax then barra(x+4,y-6,40,3,base.vida/base.vidaMax) end
 end
