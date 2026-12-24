@@ -1292,7 +1292,12 @@ local function actualizarProyectiles(dt)
                 explosionParticulas(tx,ty,{0,0,0},3,30)
                 table.remove(proyectiles,i)
             else
-                p.x=p.x+dx/d*paso; p.y=p.y+dy/d*paso
+                local nx,ny=p.x+dx/d*paso,p.y+dy/d*paso
+                local g=gridGet(math.floor(nx/16),math.floor(ny/16))
+                if g==T_ROCA or g==T_VETA then
+                    explosionParticulas(nx,ny,{0,0,0},3,30)
+                    table.remove(proyectiles,i)
+                else p.x,p.y=nx,ny end
             end
         end
     end
