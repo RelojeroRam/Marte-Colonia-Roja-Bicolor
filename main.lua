@@ -47,7 +47,7 @@ local plataforma = nil -- plataforma de aterrizaje construida
 local semillaMapa = 0  -- cambia en cada partida: un Marte distinto
 local avisoMarcas = false
 local avisoEnergia = false
-local astronautas, invernaderos, paneles, alienigenas = {}, {}, {}, {}
+local astronautas, invernaderos, paneles, alienigenas, torres = {}, {}, {}, {}, {}
 local proyectiles, particulas = {}, {}
 local edificiosEnTile = {}
 
@@ -72,8 +72,9 @@ local DEF_EDIFICIOS = {
     invernadero = { nombre="INVERNADERO", tecla="1", piedra=25, metal=10 },
     solar       = { nombre="PANEL SOLAR", tecla="2", piedra=15, metal=5 },
     plataforma  = { nombre="PLATAFORMA", tecla="2", piedra=40, metal=25 },
+    torre       = { nombre="TORRE", tecla="3", piedra=30, metal=15 },
 }
-local ORDEN_EDIF = { "invernadero", "plataforma" }
+local ORDEN_EDIF = { "invernadero", "plataforma", "torre" }
 local COSTE_PLATAFORMA = DEF_EDIFICIOS.plataforma
 
 
@@ -1010,6 +1011,7 @@ local function colocarEdificio(tx,ty,tipo)
     if not gastar(def) then play("error",0.4); flotanteEn(tx*T+8,MAPA_OY+ty*T-4,"FALTAN RECURSOS",{0,0,0}); return end
     local e={tipo=tipo,tx=tx,ty=ty,x=tx*T+T/2,y=MAPA_OY+ty*T+T/2,slots={}}
     if tipo=="invernadero" then invernaderos[#invernaderos+1]=e
+    elseif tipo=="torre" then e.cd=0; torres[#torres+1]=e
     else paneles[#paneles+1]=e end
     edificiosEnTile[ty+1][tx+1]=e
     versionGrid=versionGrid+1
@@ -1471,6 +1473,24 @@ local function updateMundo(dt)
 
     actualizarAliens(dt)
     if estado~=MODO_JUGAR then return end
+    for _,t in ipairs(torres) do
+        t.cd=math.max(0,t.cd-dt)
+        if t.cd<=0 then
+            local mejor,bd=nil,70
+            for _,e in ipairs(alienigenas) do
+                if not e.muerto then
+                    local d=dist(t.x,t.y,e.x,e.y)
+                    if d<bd then bd=d; mejor=e end
+                end
+            end
+            if mejor then
+                t.cd=1.2
+                proyectiles[#proyectiles+1]={x=t.x,y=t.y-6,obj=mejor,
+                    ux=mejor.x,uy=mejor.y,vel=200,danno=3,angulo=0,vida=2}
+                play("disparo",0.15)
+            end
+        end
+    end
     actualizarProyectiles(dt)
 
     -- Zz de los que duermen dentro
@@ -1501,7 +1521,7 @@ local function nuevoJuego()
     almacen={piedra=0,metal=0,raciones=50,oxigeno=150}
     CAP_O2=200
     base={vida=150,vidaMax=150,nivel=1,radioOxigeno=42,antena=80,antenaMax=80}
-    astronautas,invernaderos,paneles,alienigenas={},{},{},{}
+    astronautas,invernaderos,paneles,alienigenas,torres={},{},{},{},{}
     capsulas={}; sustitutos=0; plataforma=nil
     proyectiles,particulas={},{}
     edificiosEnTile={}
@@ -1843,6 +1863,15 @@ local function dibujarMundo()
     end
     for _,iv in ipairs(invernaderos) do dibujarInvernadero(iv) end
     dibujarPanel({tx=2,ty=5})  -- el panel de la nave, junto a la cupula
+    for _,t in ipairs(torres) do
+        local px,py=t.tx*T,MAPA_OY+t.ty*T
+        love.graphics.setColor(0,0,0,1)
+        love.graphics.rectangle("fill",px+5,py+6,6,10)
+        love.graphics.rectangle("fill",px+3,py+3,10,4)
+        love.graphics.rectangle("fill",px+7,py,2,3)
+        love.graphics.setColor(1,0,0,1)
+        love.graphics.rectangle("fill",px+7,py+8,2,2)
+    end
     for _,e in ipairs(alienigenas) do dibujarAlien(e) end
     for _,a in ipairs(astronautas) do if not a.dentro then dibujarAstronauta(a) end end
     -- seleccion por esquinas: el colono manda, no el cuadrado
@@ -2186,6 +2215,13 @@ local function miniEdificio(tipo,x,y,sel)
         love.graphics.rectangle("fill",x+1,y+4,10,1)
         love.graphics.rectangle("fill",x+5,y+8,1,3)
         love.graphics.rectangle("fill",x+3,y+11,5,1)
+    elseif tipo=="torre" then
+        love.graphics.rectangle("fill",x+4,y+5,4,7)
+        love.graphics.rectangle("fill",x+2,y+2,8,3)
+        love.graphics.rectangle("fill",x+5,y,2,2)
+        if sel then love.graphics.setColor(1,0,0,1)
+        else love.graphics.setColor(0,0,0,1) end
+        love.graphics.rectangle("fill",x+5,y+7,2,2)
     else  -- plataforma: base con capsula cayendo
         love.graphics.rectangle("fill",x,y+8,12,2)
         love.graphics.rectangle("fill",x+2,y+10,2,1)
