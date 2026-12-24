@@ -373,6 +373,7 @@ local function moverRecto(c,x,y,dt)
     -- cuerpo caian fuera y libre() lo dejaba atrapado para siempre
     c.x=clamp(c.x,3,COLS*T-4)
     c.y=clamp(c.y,MAPA_OY+2,MAPA_OY+FILAS*T-6)
+    x=clamp(x,3,COLS*T-4); y=clamp(y,MAPA_OY+2,MAPA_OY+FILAS*T-6)
     if dist(c.x,c.y,x,y)<2 then c.ruta=nil; return true end
     local tx,ty=math.floor(x/T),math.floor((y-MAPA_OY)/T)
     local clave=versionGrid*100+#invernaderos+#paneles
