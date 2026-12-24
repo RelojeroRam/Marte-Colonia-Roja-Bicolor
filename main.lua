@@ -1030,6 +1030,26 @@ local function actualizarAliens(dt)
                 e.anim=e.anim+dt*(e.vel/8)*6
             end
             e.cd=math.max(0,e.cd-dt)
+            if e.tipo=="bruto" and e.presa and not e.presa.dentro then
+                e.cdDisparo=math.max(0,(e.cdDisparo or 0)-dt)
+                local d=dist(e.x,e.y,e.presa.x,e.presa.y)
+                if e.cdDisparo<=0 and d>20 and d<70 then
+                    local libre=true
+                    for t=0.15,0.85,0.15 do
+                        local gx=math.floor((e.x+(e.presa.x-e.x)*t)/16)
+                        local gy=math.floor((e.y+(e.presa.y-e.y)*t)/16)
+                        local g=gridGet(gx,gy)
+                        if g==T_ROCA or g==T_VETA then libre=false break end
+                    end
+                    if libre then
+                        e.cdDisparo=2.5
+                        proyectiles[#proyectiles+1]={x=e.x,y=e.y-4,
+                            obj=e.presa,ux=e.presa.x,uy=e.presa.y,
+                            vel=120,danno=8,angulo=0,vida=2,enemigo=true}
+                        play("disparo",0.15)
+                    end
+                end
+            end
             -- merodeo paciente: pasea por casillas libres, a veces
             -- vuelve sobre sus pasos, y solo caza si un colono
             -- exterior entra en su radio de cercania (56); lo
@@ -1283,7 +1303,7 @@ local function actualizarProyectiles(dt)
             if d<=paso+2 then
                 if p.obj and not p.obj.muerto then
                     p.obj.vida=p.obj.vida-p.danno; p.obj.flash=0.12
-                    if p.obj.vida<=0 then
+                    if p.obj.vida<=0 and not p.enemigo then
                         p.obj.muerto=true
                         explosionParticulas(p.obj.x,p.obj.y,p.obj.color,10,50)
                         play("muerte",0.4)
