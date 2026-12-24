@@ -71,9 +71,9 @@ local edificiosEnTile = {}
 local DEF_EDIFICIOS = {
     invernadero = { nombre="INVERNADERO", tecla="1", piedra=25, metal=10 },
     solar       = { nombre="PANEL SOLAR", tecla="2", piedra=15, metal=5 },
-    plataforma  = { nombre="PLATAFORMA", tecla="3", piedra=40, metal=25 },
+    plataforma  = { nombre="PLATAFORMA", tecla="2", piedra=40, metal=25 },
 }
-local ORDEN_EDIF = { "invernadero", "solar", "plataforma" }
+local ORDEN_EDIF = { "invernadero", "plataforma" }
 local COSTE_PLATAFORMA = DEF_EDIFICIOS.plataforma
 
 
@@ -935,7 +935,7 @@ end
 -- La nave simula panel solar y cultivo hidroponico internos:
 -- energia para sus sistemas y oxigeno/comida justitos para dos.
 -- Con cinco colonos la reserva baja sola: hay que cultivar fuera.
-local NAVE_ENERGIA = 2
+local NAVE_ENERGIA = 8  -- el panel de la nave da de sobra
 local NAVE_O2 = 0.44        -- dos colonos de soporte vital
 local NAVE_RACIONES = 0.04  -- dos colonos de comida
 
@@ -1550,6 +1550,13 @@ local function dibujarModulo()
         love.graphics.rectangle("fill",x+25,y-4+ond,5,3)
         love.graphics.setColor(1,0,0,1); love.graphics.rectangle("fill",x+26,y-3+ond,3,1)
     end
+    love.graphics.setColor(0,0,0,1)
+    love.graphics.rectangle("fill",x+44,y+14,3,18)
+    love.graphics.rectangle("line",x+47.5,y+6.5,15,20)
+    love.graphics.rectangle("fill",x+52,y+7,1,19)
+    love.graphics.rectangle("fill",x+57,y+7,1,19)
+    love.graphics.rectangle("fill",x+48,y+13,14,1)
+    love.graphics.rectangle("fill",x+48,y+19,14,1)
     if base.antena<base.antenaMax then barra(x+4,y-10,40,3,base.antena/base.antenaMax) end
     if base.vida<base.vidaMax then barra(x+4,y-6,40,3,base.vida/base.vidaMax) end
 end
@@ -2265,7 +2272,7 @@ local AYUDA={
     {"ARRASTRAR: ELEGIR GRUPO","DRAG: PICK A GROUP"},
     {"CLIC SUELO: MOVER ELEGIDOS","CLICK GROUND: MOVE PICKED"},
     {"DCHO O ESC: SOLTAR","RIGHT OR ESC: RELEASE"},
-    {"1 INVERNADERO   2 PANEL","1 GREENHOUSE   2 PANEL"},
+    {"1 INVERNADERO   2 PLATAFORMA","1 GREENHOUSE   2 PAD"},
     {"3 AMPLIAR NAVE  4 SIN MARCAS","3 EXPAND SHIP  4 CLEAR MARKS"},
     {"ESPACIO: X2  P O BOTON: PAUSA","SPACE: X2  P OR BUTTON: PAUSE"},
     {"MAXIMO 5 ORDENES VIVAS","MAX 5 ORDERS AT ONCE"},
@@ -2273,7 +2280,7 @@ local AYUDA={
     {"CULTIVA PARA LOS 5","GROW FOOD FOR THE 5"},
     {"TORMENTA: REFUGIO Y ROCAS","STORM: SHELTER AND ROCKS"},
     {"LOS COMEDORES COMEN RECURSOS","EATERS EAT YOUR RESOURCES"},
-    {"TECLA 3: PLATAFORMA SUSTITUTO","KEY 3: LANDING PAD"},
+    {"TECLA 2: PLATAFORMA SUSTITUTO","KEY 2: LANDING PAD"},
     {"SOBREVIVE SOLES","SURVIVE THE SUNS"},
 }
 local function dibujarAyuda()
