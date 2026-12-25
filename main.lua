@@ -574,6 +574,18 @@ local function decidirTrabajo(a)
         end
         if not ya then a.tarea="reparar"; a.tAccion=0; return end
     end
+    for _,iv in ipairs(invernaderos) do
+        if iv.vida<60 and almacen.piedra>=1 then
+            local ya=false
+            for _,o in ipairs(astronautas) do
+                if o~=a and o.tarea=="repararInv" then ya=true break end
+            end
+            if not ya then
+                a.tarea="repararInv"; a.txObj,a.tyObj=iv.tx,iv.ty
+                a.tAccion=0; return
+            end
+        end
+    end
     liberarMarcasDe(a)
     local mejor,mejorD=nil,math.huge
     for _,m in ipairs(marcas) do
@@ -847,6 +859,23 @@ local function actualizarAstronauta(a,dt)
         end
         return
     end
+    if a.tarea=="repararInv" then
+        local ed=edificioEn(a.txObj,a.tyObj)
+        if not ed or ed.vida>=60 then a.tarea="idle"; return end
+        local adj=adyacenteLibre(a.txObj,a.tyObj,a)
+        if adj and moverRecto(a,adj.tx*T+8,MAPA_OY+adj.ty*T+8,dt) then
+            a.tAccion=a.tAccion+dt*labor
+            if a.tAccion>=2 then
+                a.tAccion=0
+                if almacen.piedra>=1 then
+                    almacen.piedra=almacen.piedra-1
+                    ed.vida=math.min(60,ed.vida+10)
+                    play("construir",0.15)
+                else a.tarea="idle" end
+            end
+        end
+        return
+    end
     if a.tarea=="idle" then
         decidirTrabajo(a)
         if a.tarea~="idle" then return end
@@ -1086,7 +1115,7 @@ local function colocarEdificio(tx,ty,tipo)
     end
     if not gastar(def) then play("error",0.4); flotanteEn(tx*T+8,MAPA_OY+ty*T-4,"FALTAN RECURSOS",{0,0,0}); return end
     local e={tipo=tipo,tx=tx,ty=ty,x=tx*T+T/2,y=MAPA_OY+ty*T+T/2,slots={}}
-    if tipo=="invernadero" then invernaderos[#invernaderos+1]=e
+    if tipo=="invernadero" then e.vida=60; invernaderos[#invernaderos+1]=e
     elseif tipo=="torre" then e.cd=0; e.vida=60; torres[#torres+1]=e
     else paneles[#paneles+1]=e end
     edificiosEnTile[ty+1][tx+1]=e
@@ -1461,13 +1490,14 @@ local function actualizarProyectiles(dt)
                 local nx,ny=p.x+dx/d*paso,p.y+dy/d*paso
                 local g=gridGet(math.floor(nx/16),math.floor(ny/16))
                 local ed=p.enemigo and edificioEn(math.floor(nx/16),math.floor((ny-MAPA_OY)/16))
-                if ed and ed.tipo=="torre" then
+                if ed and (ed.tipo=="torre" or ed.tipo=="invernadero") then
                     ed.vida=ed.vida-p.danno
                     explosionParticulas(nx,ny,{0,0,0},3,30)
                     if ed.vida<=0 then
                         edificiosEnTile[ed.ty+1][ed.tx+1]=nil
-                        for j=#torres,1,-1 do if torres[j]==ed then table.remove(torres,j) end end
-                        flotanteEn(ed.x,ed.y-8,"TORRE CAIDA",{0,0,0})
+                        local lista=ed.tipo=="torre" and torres or invernaderos
+                        for j=#lista,1,-1 do if lista[j]==ed then table.remove(lista,j) end end
+                        flotanteEn(ed.x,ed.y-8,ed.tipo=="torre" and "TORRE CAIDA" or "INVERNADERO CAIDO",{0,0,0})
                         play("muerte",0.4)
                     end
                     table.remove(proyectiles,i)
@@ -1708,6 +1738,12 @@ local function dibujarInvernadero(iv)
     love.graphics.rectangle("fill",px+5,py+2,6,2)
     love.graphics.setColor(1,0,0,1)
     love.graphics.rectangle("fill",px+3,py+5,10,9)
+    if iv.vida and iv.vida<60 then
+        love.graphics.setColor(0,0,0,1)
+        love.graphics.rectangle("fill",px+2,py,12,2)
+        love.graphics.setColor(1,0,0,1)
+        love.graphics.rectangle("fill",px+2,py,12*iv.vida/60,2)
+    end
     local pos={{4,8},{9,8},{4,12},{9,12}}
     for i=1,4 do
         local s=iv.slots[i]
