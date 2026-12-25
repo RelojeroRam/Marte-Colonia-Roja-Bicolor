@@ -72,7 +72,7 @@ local DEF_EDIFICIOS = {
     invernadero = { nombre="INVERNADERO", tecla="1", piedra=25, metal=10 },
     solar       = { nombre="PANEL SOLAR", tecla="2", piedra=15, metal=5 },
     plataforma  = { nombre="PLATAFORMA", tecla="2", piedra=40, metal=25 },
-    torre       = { nombre="TORRE", tecla="3", piedra=30, metal=15 },
+    torre       = { nombre="TORRE", tecla="3", piedra=20, metal=10 },
 }
 local ORDEN_EDIF = { "invernadero", "plataforma", "torre" }
 local COSTE_PLATAFORMA = DEF_EDIFICIOS.plataforma
@@ -924,7 +924,7 @@ local function actualizarAstronauta(a,dt)
                             versionGrid=versionGrid+1; renderMapa()
                         end
                     else
-                        a.carga.metal=a.carga.metal+1
+                        a.carga.metal=a.carga.metal+2
                         explosionParticulas(a.txObj*T+8,MAPA_OY+a.tyObj*T+8,{0,0,0},6,20)
                         a.nodosHP=(a.nodosHP or 0)+1
                         if a.nodosHP>=4 then
