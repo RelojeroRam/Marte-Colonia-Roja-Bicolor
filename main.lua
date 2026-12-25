@@ -2298,6 +2298,10 @@ local function icono(tipo,x,y,tinta)
         love.graphics.rectangle("fill",x+2,y+1,2,2)
         love.graphics.rectangle("fill",x+1,y+3,3,1)
         love.graphics.rectangle("fill",x+1,y+4,2,2)
+    elseif tipo=="abono" then
+        love.graphics.rectangle("fill",x,y+3,6,2)
+        love.graphics.setColor(tinta,0,0,1)
+        love.graphics.rectangle("fill",x+2,y,2,3)
     elseif tipo=="sol" then
         love.graphics.rectangle("fill",x+2,y+2,3,3)
         love.graphics.rectangle("fill",x+3,y,1,1)
@@ -2378,8 +2382,10 @@ local function dibujarBarra()
     fp.print(math.floor(almacen.raciones),66,y+9,1,1,1,1)
     icono("energia",86,y+9)
     fp.print("+"..prod.."/-"..cons,94,y+9,1,1,1,1)
-    icono("sol",126,y+8)
-    fp.print(math.floor(tiempo/120),135,y+9,1,1,1,1)
+    icono("abono",114,y+9)
+    fp.print(math.floor(almacen.abono),122,y+9,1,1,1,1)
+    icono("sol",126,y+1)
+    fp.print(math.floor(tiempo/120),135,y+2,1,1,1,1)
     if velocidadJuego>1 then fp.print("X2",114,y+2,1,1,0,0) end
     -- boton de pausa: dos rayitas, rojo cuando esta pausado
     if pausa.estaEnPausa() then love.graphics.setColor(1,0,0,1)
