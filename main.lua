@@ -2316,6 +2316,11 @@ local function dibujarFicha(y)
                 fichaItem("TORRE","VIDA "..math.floor(ed.vida).."/60  DANO 3  ALCANCE 70",cy)
                 return
             end
+            local abi=abonoEn(tx,ty)
+            if abi then
+                fichaItem("ABONO","CLICK: MARCAR  CADUCA EN "..math.ceil(abonos[abi].t or 120).."S",cy)
+                return
+            end
             local g=gridGet(tx,ty)
             if g==T_ROCA or g==T_VETA then
                 local est="CLICK: MARCAR"
