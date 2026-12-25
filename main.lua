@@ -795,7 +795,7 @@ local function actualizarAstronauta(a,dt)
 
     -- tareas
     if a.tarea=="orden" then
-        if a.entrarAlLlegar and dist(a.x,a.y,PUERTA.x,PUERTA.y)<6 then
+        if a.entrarAlLlegar and dist(a.x,a.y,PUERTA.x,PUERTA.y)<14 then
             a.entrarAlLlegar=nil; a.tarea="idle"
             entrarModulo(a,"refugio"); return
         end
