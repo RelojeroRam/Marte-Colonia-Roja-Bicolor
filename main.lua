@@ -47,7 +47,7 @@ local plataforma = nil -- plataforma de aterrizaje construida
 local semillaMapa = 0  -- cambia en cada partida: un Marte distinto
 local avisoMarcas = false
 local avisoEnergia = false
-local astronautas, invernaderos, paneles, alienigenas, torres = {}, {}, {}, {}, {}
+local astronautas, invernaderos, paneles, alienigenas, torres, abonos = {}, {}, {}, {}, {}, {}
 local proyectiles, particulas = {}, {}
 local edificiosEnTile = {}
 
@@ -1001,7 +1001,12 @@ local function actualizarPlantas(dt)
                     end
                 else
                     almacen.oxigeno=math.min(CAP_O2,almacen.oxigeno+0.12*dt*f)
-                    almacen.raciones=math.min(CAP_RAC,almacen.raciones+0.015*dt*f)
+                    if almacen.abono>0 then
+                        almacen.abono=math.max(0,almacen.abono-0.005*dt)
+                        almacen.raciones=math.min(CAP_RAC,almacen.raciones+0.015*dt*f)
+                    else
+                        almacen.raciones=math.min(CAP_RAC,almacen.raciones+0.004*dt*f)
+                    end
                 end
             end
         end
@@ -1397,6 +1402,7 @@ local function actualizarProyectiles(dt)
                     p.obj.vida=p.obj.vida-p.danno; p.obj.flash=0.12
                     if p.obj.vida<=0 and not p.enemigo then
                         p.obj.muerto=true
+                        abonos[#abonos+1]={x=p.obj.x,y=p.obj.y}
                         explosionParticulas(p.obj.x,p.obj.y,p.obj.color,10,50)
                         play("muerte",0.4)
                     end
@@ -1564,6 +1570,15 @@ local function updateMundo(dt)
             end
         end
     end
+    for i=#abonos,1,-1 do
+        for _,a in ipairs(astronautas) do
+            if not a.dentro and dist(a.x,a.y,abonos[i].x,abonos[i].y)<10 then
+                almacen.abono=almacen.abono+10
+                flotanteEn(abonos[i].x,abonos[i].y-8,"+ABONO",{0,0,0})
+                table.remove(abonos,i); break
+            end
+        end
+    end
     actualizarProyectiles(dt)
 
     -- Zz de los que duermen dentro
@@ -1591,7 +1606,8 @@ local function nuevoJuego()
     math.randomseed(os.time())
     semillaMapa=math.random(1,99999)
     construirMapa(); renderMapa()
-    almacen={piedra=0,metal=0,raciones=50,oxigeno=150}
+    almacen={piedra=0,metal=0,raciones=50,oxigeno=150,abono=20}
+    abonos={}
     CAP_O2=200
     base={vida=150,vidaMax=150,nivel=1,radioOxigeno=42,antena=80,antenaMax=80}
     astronautas,invernaderos,paneles,alienigenas,torres={},{},{},{},{}
@@ -1935,6 +1951,12 @@ local function dibujarMundo()
         end
     end
     for _,iv in ipairs(invernaderos) do dibujarInvernadero(iv) end
+    for _,ab in ipairs(abonos) do
+        love.graphics.setColor(0,0,0,1)
+        love.graphics.rectangle("fill",ab.x-3,ab.y-2,6,4)
+        love.graphics.setColor(1,0,0,1)
+        love.graphics.rectangle("fill",ab.x-1,ab.y-4,2,2)
+    end
     dibujarPanel({tx=2,ty=5})  -- el panel de la nave, junto a la cupula
     for _,t in ipairs(torres) do
         local px,py=t.tx*T,MAPA_OY+t.ty*T
@@ -2188,7 +2210,7 @@ local function dibujarFicha(y)
                 for i=1,4 do local sl=ed.slots[i]
                     if sl then total=total+1; if sl.etapa==2 then crecidas=crecidas+1 end end
                 end
-                fichaItem("INVERNADERO","PLANTAS "..total.."/4  CRECIDAS "..crecidas,cy)
+                fichaItem("INVERNADERO","PLANTAS "..total.."/4  ABONO "..math.floor(almacen.abono),cy)
                 for i=1,4 do
                     local sl=ed.slots[i]
                     if sl then
