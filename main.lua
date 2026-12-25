@@ -381,7 +381,7 @@ local function moverRecto(c,x,y,dt)
     x=clamp(x,3,COLS*T-4); y=clamp(y,MAPA_OY+2,MAPA_OY+FILAS*T-6)
     if dist(c.x,c.y,x,y)<2 then c.ruta=nil; return true end
     local tx,ty=math.floor(x/T),math.floor((y-MAPA_OY)/T)
-    local clave=versionGrid*100+#invernaderos+#paneles
+    local clave=versionGrid*100+#invernaderos+#paneles+#torres+#abonos
     if not c.ruta or c.rutaTx~=tx or c.rutaTy~=ty or c.rutaClave~=clave then
         local sx,sy=math.floor(c.x/T),math.floor((c.y-MAPA_OY)/T)
         c.ruta=buscarRuta(sx,sy,tx,ty)
@@ -1491,7 +1491,7 @@ local function actualizarProyectiles(dt)
                     if p.obj.vida<=0 and not p.enemigo then
                         p.obj.muerto=true
                         abonos[#abonos+1]={x=math.floor(p.obj.x/16)*16+8,
-                            y=MAPA_OY+math.floor((p.obj.y-MAPA_OY)/16)*16+8}
+                            y=MAPA_OY+math.floor((p.obj.y-MAPA_OY)/16)*16+8,t=120}
                         explosionParticulas(p.obj.x,p.obj.y,p.obj.color,10,50)
                         play("muerte",0.4)
                     end
@@ -1575,6 +1575,10 @@ local function updateMundo(dt)
     tiempo=tiempo+dt
     actualizarEnergia()
     actualizarPlantas(dt)
+    for i=#abonos,1,-1 do
+        abonos[i].t=(abonos[i].t or 120)-dt
+        if abonos[i].t<=0 then table.remove(abonos,i) end
+    end
     actualizarTormenta(dt)
     limpiarMarcas()
     if #marcas==0 and not avisoMarcas and tiempo>8 then
@@ -2039,9 +2043,12 @@ local function dibujarMundo()
     end
     for _,iv in ipairs(invernaderos) do dibujarInvernadero(iv) end
     for _,ab in ipairs(abonos) do
-        -- el cuadrado negro de Malevich, en miniatura
-        love.graphics.setColor(0,0,0,1)
-        love.graphics.rectangle("fill",ab.x-4,ab.y-4,8,8)
+        -- el cuadrado negro de Malevich, en miniatura;
+        -- parpadea los ultimos 10 segundos antes de caducar
+        if not (ab.t and ab.t<10 and math.floor(ab.t*4)%2==0) then
+            love.graphics.setColor(0,0,0,1)
+            love.graphics.rectangle("fill",ab.x-4,ab.y-4,8,8)
+        end
     end
     dibujarPanel({tx=2,ty=5})  -- el panel de la nave, junto a la cupula
     for _,t in ipairs(torres) do
