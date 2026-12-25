@@ -1032,7 +1032,7 @@ local function colocarEdificio(tx,ty,tipo)
     if not gastar(def) then play("error",0.4); flotanteEn(tx*T+8,MAPA_OY+ty*T-4,"FALTAN RECURSOS",{0,0,0}); return end
     local e={tipo=tipo,tx=tx,ty=ty,x=tx*T+T/2,y=MAPA_OY+ty*T+T/2,slots={}}
     if tipo=="invernadero" then invernaderos[#invernaderos+1]=e
-    elseif tipo=="torre" then e.cd=0; torres[#torres+1]=e
+    elseif tipo=="torre" then e.cd=0; e.vida=60; torres[#torres+1]=e
     else paneles[#paneles+1]=e end
     edificiosEnTile[ty+1][tx+1]=e
     versionGrid=versionGrid+1
@@ -1367,7 +1367,18 @@ local function actualizarProyectiles(dt)
             else
                 local nx,ny=p.x+dx/d*paso,p.y+dy/d*paso
                 local g=gridGet(math.floor(nx/16),math.floor(ny/16))
-                if g==T_ROCA or g==T_VETA then
+                local ed=p.enemigo and edificioEn(math.floor(nx/16),math.floor((ny-MAPA_OY)/16))
+                if ed and ed.tipo=="torre" then
+                    ed.vida=ed.vida-p.danno
+                    explosionParticulas(nx,ny,{0,0,0},3,30)
+                    if ed.vida<=0 then
+                        edificiosEnTile[ed.ty+1][ed.tx+1]=nil
+                        for j=#torres,1,-1 do if torres[j]==ed then table.remove(torres,j) end end
+                        flotanteEn(ed.x,ed.y-8,"TORRE CAIDA",{0,0,0})
+                        play("muerte",0.4)
+                    end
+                    table.remove(proyectiles,i)
+                elseif g==T_ROCA or g==T_VETA then
                     explosionParticulas(nx,ny,{0,0,0},3,30)
                     table.remove(proyectiles,i)
                 else p.x,p.y=nx,ny end
@@ -1892,6 +1903,12 @@ local function dibujarMundo()
         love.graphics.rectangle("fill",px+7,py,2,3)
         love.graphics.setColor(1,0,0,1)
         love.graphics.rectangle("fill",px+7,py+8,2,2)
+        if t.vida<60 then
+            love.graphics.setColor(0,0,0,1)
+            love.graphics.rectangle("fill",px+2,py-3,12,2)
+            love.graphics.setColor(1,0,0,1)
+            love.graphics.rectangle("fill",px+2,py-3,12*t.vida/60,2)
+        end
     end
     for _,e in ipairs(alienigenas) do dibujarAlien(e) end
     for _,a in ipairs(astronautas) do if not a.dentro then dibujarAstronauta(a) end end
