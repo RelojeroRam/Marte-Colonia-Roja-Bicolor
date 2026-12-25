@@ -690,6 +690,13 @@ local function actualizarAstronauta(a,dt)
         moverRecto(a,PUERTA.x,PUERTA.y,dt)
         return
     end
+    if a.estado=="volverOrden" then
+        if dist(a.x,a.y,PUERTA.x,PUERTA.y)<8 then
+            a.llamada=false; entrarModulo(a,"orden"); return
+        end
+        moverRecto(a,PUERTA.x,PUERTA.y,dt)
+        return
+    end
 
     -- necesidades crecientes
     a.sueno=math.min(100,a.sueno+dt*(100/260)*a.suenoNeed)
@@ -2575,9 +2582,8 @@ local function clickMapa(mx,my)
         local stx,sty=math.floor(mx/T),math.floor((my-MAPA_OY)/T)
         if stx<=2 and sty>=5 and sty<=7 then
             for _,a in ipairs(selGrupo) do
-                a.ordenX,a.ordenY=PUERTA.x,PUERTA.y
-                a.tarea="orden"; a.estado="tarea"; a.llamada=true
-                a.entrarAlLlegar=true; liberarMarcasDe(a)
+                a.tarea="idle"; a.estado="volverOrden"; a.llamada=true
+                liberarMarcasDe(a)
             end
             flotanteCentro("TODOS A LA NAVE",{0,0,0})
             play("construir",0.3); return
@@ -2606,9 +2612,8 @@ local function clickMapa(mx,my)
         local g=gridGet(tx,ty)
         if tx<=2 and ty>=5 and ty<=7 then
             if selAstro and not selNave then
-                selAstro.ordenX,selAstro.ordenY=PUERTA.x,PUERTA.y
-                selAstro.tarea="orden"; selAstro.estado="tarea"
-                selAstro.llamada=true; selAstro.entrarAlLlegar=true
+                selAstro.tarea="idle"; selAstro.estado="volverOrden"
+                selAstro.llamada=true
                 liberarMarcasDe(selAstro); play("construir",0.3); return
             end
             if selNave and base.antena>=base.antenaMax and base.vida>=base.vidaMax then
