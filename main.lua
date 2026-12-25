@@ -626,7 +626,7 @@ local function actualizarDentro(a,dt)
         end
         if a.vida>=a.vidaMax-0.5 then salirModulo(a) end
     elseif a.motivo=="orden" then
-        a.tOrden=(a.tOrden or 10)-dt
+        a.tOrden=(a.tOrden or 7)-dt
         if a.tOrden<=0 then a.tOrden=nil; salirModulo(a) end
     elseif a.motivo=="refugio" then
         local peligro=false
@@ -695,7 +695,7 @@ local function actualizarAstronauta(a,dt)
     end
     if a.estado=="volverOrden" then
         if dist(a.x,a.y,PUERTA.x,PUERTA.y)<8 then
-            a.llamada=false; a.tOrden=10; entrarModulo(a,"orden"); return
+            a.llamada=false; a.tOrden=7; entrarModulo(a,"orden"); return
         end
         moverRecto(a,PUERTA.x,PUERTA.y,dt)
         return
