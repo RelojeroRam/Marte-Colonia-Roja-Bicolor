@@ -70,7 +70,7 @@ local edificiosEnTile = {}
 local DEF_EDIFICIOS = {
     invernadero = { nombre="INVERNADERO", tecla="1", piedra=25, metal=10 },
     solar       = { nombre="PANEL SOLAR", tecla="2", piedra=15, metal=5 },
-    plataforma  = { nombre="PLATAFORMA", tecla="2", piedra=40, metal=25 },
+    plataforma  = { nombre="PLATAFORMA", tecla="2", piedra=30, metal=15 },
     torre       = { nombre="TORRE", tecla="3", piedra=20, metal=10 },
 }
 local ORDEN_EDIF = { "invernadero", "plataforma", "torre" }
