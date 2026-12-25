@@ -1695,15 +1695,9 @@ end
 -- BICOLOR paso 4: nave y edificios en silueta negra con detalles rojos
 local function dibujarModulo()
     local x,y=PUERTA.x-24, MAPA_OY+5*T
-    -- boceto de Jose: columnas laterales y base ancha, templo robot
-    love.graphics.setColor(0,0,0,1)
-    love.graphics.rectangle("fill",x+10,y+16,28,28)
-    love.graphics.rectangle("fill",x+1,y+18,6,24)
-    love.graphics.rectangle("fill",x+41,y+18,6,24)
-    love.graphics.rectangle("fill",x-2,y+43,20,6)
-    love.graphics.rectangle("fill",x+30,y+43,20,6)
-    love.graphics.setColor(1,0,0,1); love.graphics.rectangle("fill",x+12,y+18,24,1)
-    love.graphics.rectangle("fill",x+10,y+36,28,1)
+    love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",x+8,y+16,32,28)
+    love.graphics.setColor(1,0,0,1); love.graphics.rectangle("fill",x+10,y+18,28,1)
+    love.graphics.rectangle("fill",x+8,y+36,32,1)
     love.graphics.setColor(0,0,0,1); love.graphics.circle("fill",x+24,y+16,10)
     love.graphics.setColor(1,0,0,1); love.graphics.circle("fill",x+21,y+13,2)
     love.graphics.rectangle("fill",x+15,y+16,18,1)
@@ -1714,11 +1708,11 @@ local function dibujarModulo()
         love.graphics.setColor(1,0,0,1); love.graphics.rectangle("line",x+20.5,y+30.5,7,13)
         love.graphics.rectangle("fill",x+23,y+30,1,14)
     end
-    love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",x+24,y+1,1,6)
+    love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",x+24,y+2,1,8)
     local ond=math.floor(tiempoUI*4)%2
-    love.graphics.setColor(1,0,0,1); love.graphics.rectangle("fill",x+25,y+1+ond,3,2)
-    -- placa solar de la nave, parte de su grafico, sobre la columna
-    local px,py=x+36,y+2
+    love.graphics.setColor(1,0,0,1); love.graphics.rectangle("fill",x+25,y+2+ond,3,2)
+    -- placa solar de la nave, parte de su grafico, junto a la cupula
+    local px,py=x+30,y
     love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",px+6,py+9,4,5)
     love.graphics.rectangle("fill",px+2,py+3,12,6)
     love.graphics.setColor(1,0,0,1)
