@@ -625,6 +625,9 @@ local function actualizarDentro(a,dt)
             almacen.raciones=math.max(0,almacen.raciones-0.75*dt*a.glotoneria)
         end
         if a.vida>=a.vidaMax-0.5 then salirModulo(a) end
+    elseif a.motivo=="orden" then
+        a.tOrden=(a.tOrden or 10)-dt
+        if a.tOrden<=0 then a.tOrden=nil; salirModulo(a) end
     elseif a.motivo=="refugio" then
         local peligro=false
         for _,e in ipairs(alienigenas) do
@@ -692,7 +695,7 @@ local function actualizarAstronauta(a,dt)
     end
     if a.estado=="volverOrden" then
         if dist(a.x,a.y,PUERTA.x,PUERTA.y)<8 then
-            a.llamada=false; entrarModulo(a,"orden"); return
+            a.llamada=false; a.tOrden=10; entrarModulo(a,"orden"); return
         end
         moverRecto(a,PUERTA.x,PUERTA.y,dt)
         return
