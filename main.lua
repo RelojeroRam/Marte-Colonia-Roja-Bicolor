@@ -172,6 +172,10 @@ local function esSolido(tx,ty)
     local g=gridGet(tx,ty)
     if g==T_ROCA or g==T_VETA or g==T_CUEVA then return true end
     if edificioEn(tx,ty) then return true end
+    for _,ab in ipairs(abonos) do
+        if math.floor(ab.x/16)==tx
+           and math.floor((ab.y-MAPA_OY)/16)==ty then return true end
+    end
     return false
 end
 
