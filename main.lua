@@ -942,7 +942,11 @@ local function actualizarAstronauta(a,dt)
         local i=abonoEn(a.txObj,a.tyObj)
         if not i then a.tarea="idle"; return end
         local ab=abonos[i]
-        if moverRecto(a,ab.x,ab.y,dt) or dist(a.x,a.y,ab.x,ab.y)<8 then
+        local adj=adyacenteLibre(a.txObj,a.tyObj,a)
+        if not adj then a.tarea="idle"; return end
+        a.txPuesto,a.tyPuesto=adj.tx,adj.ty
+        if moverRecto(a,adj.tx*T+8,MAPA_OY+adj.ty*T+8,dt)
+           or dist(a.x,a.y,ab.x,ab.y)<20 then
             almacen.abono=almacen.abono+10
             flotanteEn(ab.x,ab.y-8,"+ABONO",{0,0,0})
             table.remove(abonos,i)
