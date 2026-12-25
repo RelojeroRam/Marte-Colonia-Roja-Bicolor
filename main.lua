@@ -1067,6 +1067,35 @@ local function actualizarAliens(dt)
         if e.muerto then table.remove(alienigenas,i)
         else
             e.flash=math.max(0,e.flash-dt)
+            -- encerrado en burbuja: si en 25 s no se acerca a la
+            -- colonia, se abre paso comiendo la roca de al lado
+            local dPuerta=dist(e.x,e.y,PUERTA.x,PUERTA.y)
+            if not e.mejorD or dPuerta<e.mejorD-8 then
+                e.mejorD=dPuerta; e.tEncierro=0
+            else
+                e.tEncierro=(e.tEncierro or 0)+dt
+            end
+            if e.tEncierro>25 and dPuerta>60 then
+                local etx,ety=math.floor(e.x/16),math.floor((e.y-MAPA_OY)/16)
+                local bx,by,bd=nil,nil,math.huge
+                for _,d in ipairs({{1,0},{-1,0},{0,1},{0,-1}}) do
+                    local gx,gy=etx+d[1],ety+d[2]
+                    local g=gridGet(gx,gy)
+                    if g==T_ROCA or g==T_VETA then
+                        local dd=dist(gx*16+8,MAPA_OY+gy*16+8,PUERTA.x,PUERTA.y)
+                        if dd<bd then bd=dd; bx,by=gx,gy end
+                    end
+                end
+                if bx then
+                    e.tComerEncierro=(e.tComerEncierro or 0)+dt
+                    if e.tComerEncierro>8 then
+                        gridSet(bx,by,T_SUELO); versionGrid=versionGrid+1
+                        renderMapa(); e.tEncierro=0; e.tComerEncierro=0
+                        e.mejorD=nil
+                        explosionParticulas(bx*16+8,MAPA_OY+by*16+8,{0,0,0},6,30)
+                    end
+                else e.tEncierro=0 end
+            end
             -- personalidad: cada bicho nace con su paciencia, y
             -- de principio todos tienden mucho a quedarse quietos
             if not e.paciencia then
