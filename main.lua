@@ -2312,8 +2312,8 @@ local function dibujarFicha(y)
                     end
                 end
                 return
-            elseif ed then
-                fichaItem("PANEL SOLAR","ENERGIA +3  TOTAL +"..(NAVE_ENERGIA+#paneles*3).."/-"..(2+2*#invernaderos),cy)
+            elseif ed and ed.tipo=="torre" then
+                fichaItem("TORRE","VIDA "..math.floor(ed.vida).."/60  DANO 3  ALCANCE 70",cy)
                 return
             end
             local g=gridGet(tx,ty)
