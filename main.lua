@@ -1973,10 +1973,9 @@ local function dibujarMundo()
     end
     for _,iv in ipairs(invernaderos) do dibujarInvernadero(iv) end
     for _,ab in ipairs(abonos) do
+        -- el cuadrado negro de Malevich, en miniatura
         love.graphics.setColor(0,0,0,1)
-        love.graphics.rectangle("fill",ab.x-3,ab.y-2,6,4)
-        love.graphics.setColor(1,0,0,1)
-        love.graphics.rectangle("fill",ab.x-1,ab.y-4,2,2)
+        love.graphics.rectangle("fill",ab.x-4,ab.y-4,8,8)
     end
     dibujarPanel({tx=2,ty=5})  -- el panel de la nave, junto a la cupula
     for _,t in ipairs(torres) do
