@@ -12,7 +12,7 @@ local DEF = {
     comepiedras    = { vida=16, vel=20, tam=3, danno=4, cad=1.0, color={0,0,0} },
     comeminerales  = { vida=16, vel=24, tam=3, danno=4, cad=1.0, color={0,0,0} },
     comecultivos   = { vida=20, vel=18, tam=3, danno=4, cad=1.0, color={0,0,0} },
-    comepaneles    = { vida=20, vel=22, tam=3, danno=4, cad=1.0, color={0,0,0} },
+    comepaneles    = { vida=45, vel=16, tam=5, danno=6, cad=1.0, color={0,0,0} }, -- ariete de torres
 }
 enemigos.DEF = DEF
 

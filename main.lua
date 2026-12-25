@@ -1199,7 +1199,7 @@ local function actualizarAliens(dt)
                 if e.tipo=="comepiedras" then dieta=T_ROCA
                 elseif e.tipo=="comeminerales" then dieta=T_VETA end
                 local edDieta=e.tipo=="comecultivos"
-                    and "invernadero" or "solar"
+                    and "invernadero" or "torre"
                 local comidaValida=e.txComida and ((dieta
                     and gridGet(e.txComida,e.tyComida)==dieta)
                     or (not dieta and edificioEn(e.txComida,e.tyComida)
@@ -1229,7 +1229,7 @@ local function actualizarAliens(dt)
                         end end
                     else
                         local lista=edDieta=="invernadero"
-                            and invernaderos or paneles
+                            and invernaderos or torres
                         for _,ed in ipairs(lista) do
                             local d=reclamada(ed.tx,ed.ty) and 1e9
                                 or dist(e.x,e.y,ed.x,ed.y)
@@ -1253,14 +1253,14 @@ local function actualizarAliens(dt)
                         local tiempoComer=16
                         if dieta==T_ROCA then tiempoComer=12
                         elseif not dieta then
-                            tiempoComer=edDieta=="invernadero" and 18 or 14
+                            tiempoComer=edDieta=="invernadero" and 18 or 10
                         end
                         if e.tComer>=tiempoComer then
                             if dieta then
                                 gridSet(e.txComida,e.tyComida,T_SUELO)
                             else
                                 local lista=edDieta=="invernadero"
-                                    and invernaderos or paneles
+                                    and invernaderos or torres
                                 for li=#lista,1,-1 do
                                     if lista[li].tx==e.txComida
                                         and lista[li].ty==e.tyComida then
