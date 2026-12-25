@@ -833,7 +833,7 @@ local function actualizarAstronauta(a,dt)
             a.tarea="idle"; return
         end
         if moverRecto(a,PUERTA.x+10,PUERTA.y+6,dt)
-           or dist(a.x,a.y,PUERTA.x+10,PUERTA.y+6)<6 then
+           or dist(a.x,a.y,PUERTA.x+10,PUERTA.y+6)<16 then
             a.tAccion=a.tAccion+dt*labor
             if a.tAccion>=2 then
                 a.tAccion=0
