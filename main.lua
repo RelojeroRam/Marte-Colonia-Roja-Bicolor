@@ -2660,7 +2660,7 @@ function love.keypressed(k)
     if estado==MODO_MENU then
         if k=="space" then if intro.enCarga() then intro.saltar() else nuevoJuego() end end
     elseif estado==MODO_JUGAR then
-        elseif k=="1" or k=="2" or k=="3" then
+        if k=="1" or k=="2" or k=="3" then
             local key=ORDEN_EDIF[tonumber(k)]
             modoConstruccion=(modoConstruccion==key) and nil or key
     elseif k=="4" then cancelarMarcas()
