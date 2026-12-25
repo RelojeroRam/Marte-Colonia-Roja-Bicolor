@@ -2560,7 +2560,7 @@ local function clickMapa(mx,my)
         if my>=MAPA_OY and my<MAPA_OY+FILAS*T then
             local tx,ty=math.floor(mx/T),math.floor((my-MAPA_OY)/T)
             local g=gridGet(tx,ty)
-            if g==T_ROCA or g==T_VETA or esCultivo(tx,ty) then
+            if g==T_ROCA or g==T_VETA or esCultivo(tx,ty) or abonoEn(tx,ty) then
                 alternarMarca(tx,ty); return
             end
         end
@@ -2597,7 +2597,7 @@ local function clickMapa(mx,my)
             end
             selNave=true; selAstro=nil; selGrupo={}; return
         end
-        if g==T_ROCA or g==T_VETA or esCultivo(tx,ty) then
+        if g==T_ROCA or g==T_VETA or esCultivo(tx,ty) or abonoEn(tx,ty) then
             alternarMarca(tx,ty); return
         end
     end
