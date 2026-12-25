@@ -2455,9 +2455,9 @@ local function dibujarBarra()
     fp.print(math.floor(almacen.raciones),66,y+9,1,1,1,1)
     icono("energia",84,y+9)
     fp.print("+"..prod.."/-"..cons,90,y+9,1,1,1,1)
-    icono("abono",116,y+9)
-    fp.print(math.floor(almacen.abono),124,y+9,1,1,1,1)
-    icono("sol",125,y+1)
+    icono("abono",118,y+9)
+    fp.print(math.floor(almacen.abono),126,y+9,1,1,1,1)
+    icono("sol",123,y+1)
     fp.print(math.floor(tiempo/120),135,y+2,1,1,1,1)
     if velocidadJuego>1 then fp.print("X2",114,y+2,1,1,0,0) end
     -- boton de pausa: dos rayitas, rojo cuando esta pausado
