@@ -2457,8 +2457,8 @@ local function dibujarBarra()
     fp.print("+"..prod.."/-"..cons,90,y+9,1,1,1,1)
     icono("abono",118,y+9)
     fp.print(math.floor(almacen.abono),126,y+9,1,1,1,1)
-    icono("sol",121,y+1)
-    fp.print(math.floor(tiempo/120),135,y+2,1,1,1,1)
+    icono("sol",119,y+1)
+    fp.print(math.floor(tiempo/120),128,y+2,1,1,1,1)
     if velocidadJuego>1 then fp.print("X2",114,y+2,1,1,0,0) end
     -- boton de pausa: dos rayitas, rojo cuando esta pausado
     if pausa.estaEnPausa() then love.graphics.setColor(1,0,0,1)
