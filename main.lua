@@ -64,7 +64,7 @@ local selAstro, selNave = nil, false
 local selGrupo = {}
 local arrastre = nil
 local velocidadJuego = 1
-local ayuda = false  -- F1: reglas en rojo y negro, ES y EN
+local ayuda = false  -- F1..F4: paginas de ayuda y filosofia
 
 local edificiosEnTile = {}
 -- ================= DEFINICIONES =================
@@ -2494,41 +2494,83 @@ local function dibujarBarra()
     dibujarFicha(y)
 end
 
--- F1: las reglas del juego, pantalla roja y letras negras,
--- español e inglés a la vez, columna contra columna
-local AYUDA={
-    {"CLIC: MARCAR PIEDRA/METAL","CLICK: MARK STONE/METAL"},
-    {"CLIC INVERNADERO: COSECHAR","CLICK GREENHOUSE: HARVEST"},
-    {"CLIC SUELO: LLEVA COLONOS","CLICK GROUND: MOVE CREW"},
-    {"CLIC COLONO O RECUADRO: ELEGIR","CLICK COLONIST OR BOX: PICK"},
-    {"ARRASTRAR: ELEGIR GRUPO","DRAG: PICK A GROUP"},
-    {"CLIC SUELO: MOVER ELEGIDOS","CLICK GROUND: MOVE PICKED"},
-    {"DCHO O ESC: SOLTAR","RIGHT OR ESC: RELEASE"},
-    {"1 INVERNADERO   2 PLATAFORMA","1 GREENHOUSE   2 PAD"},
-    {"3 AMPLIAR NAVE  4 SIN MARCAS","3 EXPAND SHIP  4 CLEAR MARKS"},
-    {"ESPACIO: X2  P O BOTON: PAUSA","SPACE: X2  P OR BUTTON: PAUSE"},
-    {"MAXIMO 5 ORDENES VIVAS","MAX 5 ORDERS AT ONCE"},
-    {"LA NAVE DA O2 Y COMIDA PARA 2","SHIP GIVES O2+FOOD FOR 2"},
-    {"CULTIVA PARA LOS 5","GROW FOOD FOR THE 5"},
-    {"TORMENTA: REFUGIO Y ROCAS","STORM: SHELTER AND ROCKS"},
-    {"LOS COMEDORES COMEN RECURSOS","EATERS EAT YOUR RESOURCES"},
-    {"TECLA 2: PLATAFORMA SUSTITUTO","KEY 2: LANDING PAD"},
-    {"SOBREVIVE SOLES","SURVIVE THE SUNS"},
+-- F1/F2: instrucciones EN/ES. F3/F4: filosofia EN/ES.
+local AYUDA_EN={
+    "CLICK: MARK STONE / METAL / COMPOST",
+    "CLICK GREENHOUSE: TEND THE PLANTS",
+    "CLICK GROUND: MOVE PICKED CREW",
+    "CLICK SHIP WITH CREW PICKED: ALL IN",
+    "DRAG: PICK A GROUP",
+    "RIGHT CLICK OR ESC: RELEASE",
+    "1 GREENHOUSE   2 LANDING PAD",
+    "3 TOWER   4 CLEAR MARKS",
+    "SPACE: X2   P OR BUTTON: PAUSE",
+    "MAX 5 ORDERS AT ONCE",
+    "SHIP GIVES O2 AND FOOD FOR 2",
+    "GROW FOOD FOR THE 5",
+    "PLANTS NEED A WORKER AND COMPOST",
+    "DEAD EATERS DROP COMPOST",
+    "STORM: SHELTER, AND ROCKS FALL",
+    "EATERS EAT YOUR RESOURCES",
+    "SURVIVE THE SUNS",
+}
+local AYUDA_ES={
+    "CLIC: MARCAR PIEDRA / METAL / ABONO",
+    "CLIC INVERNADERO: CULTIVAR",
+    "CLIC SUELO: MOVER ELEGIDOS",
+    "CLIC NAVE CON ELEGIDOS: TODOS DENTRO",
+    "ARRASTRAR: ELEGIR GRUPO",
+    "CLIC DCHO O ESC: SOLTAR",
+    "1 INVERNADERO   2 PLATAFORMA",
+    "3 TORRE   4 SIN MARCAS",
+    "ESPACIO: X2   P O BOTON: PAUSA",
+    "MAXIMO 5 ORDENES VIVAS",
+    "LA NAVE DA O2 Y COMIDA PARA 2",
+    "CULTIVA PARA LOS 5",
+    "LAS PLANTAS PIDEN COLONO Y ABONO",
+    "LOS COMEDORES MUERTOS DAN ABONO",
+    "TORMENTA: REFUGIO Y ROCAS",
+    "LOS COMEDORES COMEN RECURSOS",
+    "SOBREVIVE SOLES",
+}
+local FILO_EN={
+    "NOTHING HERE IS STABLE.",
+    "A SANDBOX WITH RAILS: FIVE COLONISTS,",
+    "FIVE ORDERS, FIVE BEASTS, ONE SCREEN.",
+    "EVERY SYSTEM HAS ITS PREDATOR:",
+    "WALLS ARE EATEN, TOWERS ARE RAMMED,",
+    "THE PANTRY EMPTIES BY HEALING.",
+    "AS MUCH DWARF FORTRESS AS 8 BITS ALLOW,",
+    "IN SUPREMATIST RED AND BLACK,",
+    "MALEVICH WITH COLONISTS.",
+    "",
+    "A GAME BY RELOJERORAM AND POEMO",
+}
+local FILO_ES={
+    "NADA AQUI ES ESTABLE.",
+    "CAJA DE ARENA CON RIELES: CINCO COLONOS,",
+    "CINCO ORDENES, CINCO BICHOS, UNA PANTALLA.",
+    "CADA SISTEMA TIENE SU DEPREDADOR:",
+    "LAS MURALLAS SE COMEN, LAS TORRES SE",
+    "ARIETEAN, LA DESPENSA SE VACIA CURANDO.",
+    "TODO LO DWARF FORTRESS QUE CABE EN 8 BITS,",
+    "EN ROJO Y NEGRO SUPREMATISTA,",
+    "MALEVICH CON COLONOS.",
+    "",
+    "UN JUEGO DE RELOJERORAM Y POEMO",
 }
 local function dibujarAyuda()
     love.graphics.setColor(1,0,0,1)
     love.graphics.rectangle("fill",0,0,320,240)
-    fp.centrado("MARTE: COLONIA ROJA / RED COLONY",160,8,2,0,0,0)
-    love.graphics.setColor(0,0,0,1)
-    love.graphics.rectangle("fill",159,26,1,182)
-    for i,par in ipairs(AYUDA) do
-        local y=28+(i-1)*10
-        fp.print(par[1],8,y,1,0,0,0)
-        fp.print(par[2],166,y,1,0,0,0)
+    fp.centrado("MARTERED",160,8,2,0,0,0)
+    local paginas={AYUDA_EN,AYUDA_ES,FILO_EN,FILO_ES}
+    local lineas=paginas[ayuda]
+    for i,linea in ipairs(lineas) do
+        fp.centrado(linea,160,34+(i-1)*11,1,0,0,0)
     end
     local tipos={"piedra","metal","racion","energia","sol"}
     for i,t in ipairs(tipos) do icono(t,92+(i-1)*24,214,0) end
-    fp.centrado("F1 O ESC: VOLVER / BACK",160,228,1,0,0,0)
+    fp.centrado("F1 EN  F2 ES  F3 PHILOSOPHY  F4 FILOSOFIA",160,228,1,0,0,0)
 end
 
 local function dibujarFin()
@@ -2607,7 +2649,11 @@ function love.resize(w,h) video.resize(w,h) end
 function love.focus(f) pausa.focus(f) end
 
 function love.keypressed(k)
-    if k=="f1" then ayuda=not ayuda return end
+    if k=="f1" or k=="f2" or k=="f3" or k=="f4" then
+        local n=tonumber(k:sub(2))
+        ayuda=(ayuda==n) and false or n
+        return
+    end
     if ayuda and k=="escape" then ayuda=false return end
     if k=="f11" or k=="f" then video.toggleFullscreen() return end
     if pausa.keypressed(k) then return end
