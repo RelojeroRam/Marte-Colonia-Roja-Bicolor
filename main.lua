@@ -1431,7 +1431,8 @@ local function actualizarProyectiles(dt)
                     p.obj.vida=p.obj.vida-p.danno; p.obj.flash=0.12
                     if p.obj.vida<=0 and not p.enemigo then
                         p.obj.muerto=true
-                        abonos[#abonos+1]={x=p.obj.x,y=p.obj.y}
+                        abonos[#abonos+1]={x=math.floor(p.obj.x/16)*16+8,
+                            y=MAPA_OY+math.floor((p.obj.y-MAPA_OY)/16)*16+8}
                         explosionParticulas(p.obj.x,p.obj.y,p.obj.color,10,50)
                         play("muerte",0.4)
                     end
