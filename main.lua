@@ -63,7 +63,6 @@ local modoConstruccion = nil
 local selAstro, selNave = nil, false
 local selGrupo = {}
 local arrastre = nil
-local velocidadJuego = 1
 local ayuda = false  -- F1..F4: paginas de ayuda y filosofia
 
 local edificiosEnTile = {}
@@ -1704,7 +1703,6 @@ local function nuevoJuego()
     tiempo,shake,doorT,zzT=0,0,0,0
     enemigos.reset()
     modoConstruccion=nil; selAstro=nil; selGrupo={}; arrastre=nil; selNave=false
-    velocidadJuego=1
     avisoEnergia=false
     versionGrid=versionGrid+1
     motivoFin="base"
@@ -2132,14 +2130,17 @@ local function dibujarMundo()
     end
     local curando,durmiendo=false,false
     for _,a in ipairs(astronautas) do
-        if a.dentro and a.motivo=="curarse" then curando=true end
+        if a.dentro and a.vida<a.vidaMax-0.5 then curando=true end
         if a.dentro and a.motivo=="dormir" then durmiendo=true end
     end
     if curando then
-        local sube=(tiempo*6)%12
         love.graphics.setColor(1,0,0,1)
-        love.graphics.rectangle("fill",PUERTA.x-6,PUERTA.y-20-sube,1,5)
-        love.graphics.rectangle("fill",PUERTA.x-8,PUERTA.y-18-sube,5,1)
+        for i=0,2 do
+            local sube=(tiempo*6+i*4)%12
+            local cx=PUERTA.x-14+i*7
+            love.graphics.rectangle("fill",cx,PUERTA.y-20-sube,1,5)
+            love.graphics.rectangle("fill",cx-2,PUERTA.y-18-sube,5,1)
+        end
     end
     if durmiendo then
         local sube=(tiempo*5)%12
@@ -2471,7 +2472,6 @@ local function dibujarBarra()
     fp.print(math.floor(almacen.abono),126,y+9,1,1,1,1)
     icono("sol",119,y+1)
     fp.print(math.floor(tiempo/120),128,y+2,1,1,1,1)
-    if velocidadJuego>1 then fp.print("X2",114,y+2,1,1,0,0) end
     -- boton de pausa: dos rayitas, rojo cuando esta pausado
     if pausa.estaEnPausa() then love.graphics.setColor(1,0,0,1)
     else love.graphics.setColor(0,0,0,1) end
@@ -2504,7 +2504,7 @@ local AYUDA_EN={
     "RIGHT CLICK OR ESC: RELEASE",
     "1 GREENHOUSE   2 LANDING PAD",
     "3 TOWER   4 CLEAR MARKS",
-    "SPACE: X2   P OR BUTTON: PAUSE",
+    "P OR BUTTON: PAUSE",
     "MAX 5 ORDERS AT ONCE",
     "SHIP GIVES O2 AND FOOD FOR 2",
     "GROW FOOD FOR THE 5",
@@ -2523,7 +2523,7 @@ local AYUDA_ES={
     "CLIC DCHO O ESC: SOLTAR",
     "1 INVERNADERO   2 PLATAFORMA",
     "3 TORRE   4 SIN MARCAS",
-    "ESPACIO: X2   P O BOTON: PAUSA",
+    "P O BOTON: PAUSA",
     "MAXIMO 5 ORDENES VIVAS",
     "LA NAVE DA O2 Y COMIDA PARA 2",
     "CULTIVA PARA LOS 5",
@@ -2618,7 +2618,7 @@ function love.update(dt)
         fx.update(dt, #alienigenas>0)
     end
     if estado==MODO_MENU then intro.actualizar(dt)
-    elseif estado==MODO_JUGAR then updateMundo(dt*velocidadJuego*RITMO)
+    elseif estado==MODO_JUGAR then updateMundo(dt*RITMO)
     elseif estado==MODO_FIN then updateFX(dt) end
 end
 
@@ -2660,7 +2660,6 @@ function love.keypressed(k)
     if estado==MODO_MENU then
         if k=="space" then if intro.enCarga() then intro.saltar() else nuevoJuego() end end
     elseif estado==MODO_JUGAR then
-        if k=="space" then velocidadJuego=(velocidadJuego==1) and 2 or 1
         elseif k=="1" or k=="2" or k=="3" then
             local key=ORDEN_EDIF[tonumber(k)]
             modoConstruccion=(modoConstruccion==key) and nil or key
