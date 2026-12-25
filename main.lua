@@ -480,6 +480,13 @@ local function marcaEn(tx,ty)
     return nil
 end
 
+local function abonoEn(tx,ty)
+    for i,ab in ipairs(abonos) do
+        if math.floor(ab.x/16)==tx
+           and math.floor((ab.y-MAPA_OY)/16)==ty then return i end
+    end
+    return nil
+end
 local function quitarMarca(i)
     local m=marcas[i]
     for _,a in ipairs(astronautas) do
@@ -513,7 +520,7 @@ end
 
 local function alternarMarca(tx,ty)
     local g=gridGet(tx,ty)
-    if g~=T_ROCA and g~=T_VETA and not esCultivo(tx,ty) then return end
+    if g~=T_ROCA and g~=T_VETA and not esCultivo(tx,ty) and not abonoEn(tx,ty) then return end
     local i=marcaEn(tx,ty)
     if i then
         quitarMarca(i); play("construir",0.25)
@@ -536,7 +543,8 @@ local function limpiarMarcas()
         local g=gridGet(m.tx,m.ty)
         if m.plataforma then
             if sustitutos<=0 then quitarMarca(i) end
-        elseif g~=T_ROCA and g~=T_VETA and not esCultivo(m.tx,m.ty) then quitarMarca(i) end
+        elseif g~=T_ROCA and g~=T_VETA and not esCultivo(m.tx,m.ty)
+               and not abonoEn(m.tx,m.ty) then quitarMarca(i) end
     end
 end
 
@@ -573,6 +581,7 @@ local function decidirTrabajo(a)
     if mejor then
         local g=gridGet(mejor.tx,mejor.ty)
         if mejor.plataforma then a.tarea="plataforma"
+        elseif abonoEn(mejor.tx,mejor.ty) then a.tarea="recoger"
         elseif esCultivo(mejor.tx,mejor.ty) then a.tarea="cultivar"
         else a.tarea = (g==T_ROCA) and "picarPiedra" or "picarMetal" end
         a.txObj,a.tyObj=mejor.tx,mejor.ty
@@ -882,6 +891,19 @@ local function actualizarAstronauta(a,dt)
         return
     end
 
+    if a.tarea=="recoger" then
+        local i=abonoEn(a.txObj,a.tyObj)
+        if not i then a.tarea="idle"; return end
+        local ab=abonos[i]
+        if moverRecto(a,ab.x,ab.y,dt) or dist(a.x,a.y,ab.x,ab.y)<8 then
+            almacen.abono=almacen.abono+10
+            flotanteEn(ab.x,ab.y-8,"+ABONO",{0,0,0})
+            table.remove(abonos,i)
+            local mi=marcaEn(a.txObj,a.tyObj); if mi then quitarMarca(mi) end
+            a.tarea="idle"
+        end
+        return
+    end
     if a.tarea=="cultivar" then
         local iv=edificioEn(a.txObj,a.tyObj)
         if not iv or iv.tipo~="invernadero" then a.tarea="idle"; return end
@@ -1567,15 +1589,6 @@ local function updateMundo(dt)
                 proyectiles[#proyectiles+1]={x=t.x,y=t.y-6,obj=mejor,
                     ux=mejor.x,uy=mejor.y,vel=200,danno=3,angulo=0,vida=2}
                 play("disparo",0.15)
-            end
-        end
-    end
-    for i=#abonos,1,-1 do
-        for _,a in ipairs(astronautas) do
-            if not a.dentro and dist(a.x,a.y,abonos[i].x,abonos[i].y)<10 then
-                almacen.abono=almacen.abono+10
-                flotanteEn(abonos[i].x,abonos[i].y-8,"+ABONO",{0,0,0})
-                table.remove(abonos,i); break
             end
         end
     end
