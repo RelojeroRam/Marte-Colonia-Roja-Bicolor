@@ -1718,7 +1718,7 @@ local function dibujarModulo()
     local ond=math.floor(tiempoUI*4)%2
     love.graphics.setColor(1,0,0,1); love.graphics.rectangle("fill",x+25,y+2+ond,3,2)
     -- placa solar de la nave, parte de su grafico, junto a la cupula
-    local px,py=x+32,y
+    local px,py=x+30,y
     love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",px+6,py+9,4,5)
     love.graphics.rectangle("fill",px+2,py+3,12,6)
     love.graphics.setColor(1,0,0,1)
