@@ -1053,6 +1053,18 @@ end
 local function actualizarPlantas(dt)
     local f=energiaF
     for _,iv in ipairs(invernaderos) do
+        local obreros=0
+        for _,a in ipairs(astronautas) do
+            if not a.dentro and a.tarea=="cultivar"
+               and a.txObj==iv.tx and a.tyObj==iv.ty
+               and dist(a.x,a.y,iv.x,iv.y)<24 then
+                obreros=obreros+1
+            end
+        end
+        if obreros==0 or almacen.abono<=0 then
+            -- sin colono trabajando, o sin abono: paralizado
+        else
+        almacen.abono=math.max(0,almacen.abono-obreros*dt)
         for i=1,4 do
             local s=iv.slots[i]
             if not s then
@@ -1070,14 +1082,10 @@ local function actualizarPlantas(dt)
                     end
                 else
                     almacen.oxigeno=math.min(CAP_O2,almacen.oxigeno+0.12*dt*f)
-                    if almacen.abono>0 then
-                        almacen.abono=math.max(0,almacen.abono-0.005*dt)
-                        almacen.raciones=math.min(CAP_RAC,almacen.raciones+0.015*dt*f)
-                    else
-                        almacen.raciones=math.min(CAP_RAC,almacen.raciones+0.004*dt*f)
-                    end
+                    almacen.raciones=math.min(CAP_RAC,almacen.raciones+0.015*dt*f)
                 end
             end
+        end
         end
     end
 end
