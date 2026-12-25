@@ -626,8 +626,18 @@ local function actualizarDentro(a,dt)
     -- dentro no gasta tanque; el soporte vital corre por cuenta de la base
 end
 
+local function visionLibre(x1,y1,x2,y2)
+    for t=0.15,0.85,0.15 do
+        local gx=math.floor((x1+(x2-x1)*t)/16)
+        local gy=math.floor((y1+(y2-y1)*t-MAPA_OY)/16)
+        local g=gridGet(gx,gy)
+        if g==T_ROCA or g==T_VETA then return false end
+    end
+    return true
+end
 local function dispararA(a,enemigo)
     if a.cd>0 then return end
+    if not visionLibre(a.x,a.y,enemigo.x,enemigo.y) then return end
     a.cd=a.cadencia
     local ux,uy=enemigo.x,enemigo.y
     if math.random()<a.torpeza*0.4 then   -- torpeza: fallo de punteria
@@ -1512,7 +1522,9 @@ local function updateMundo(dt)
             for _,e in ipairs(alienigenas) do
                 if not e.muerto then
                     local d=dist(t.x,t.y,e.x,e.y)
-                    if d<bd then bd=d; mejor=e end
+                    if d<bd and visionLibre(t.x,t.y,e.x,e.y) then
+                        bd=d; mejor=e
+                    end
                 end
             end
             if mejor then
