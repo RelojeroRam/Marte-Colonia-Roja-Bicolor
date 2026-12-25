@@ -1296,7 +1296,14 @@ local function actualizarAliens(dt)
                     if presa then tx,ty=presa.x,presa.y
                     else tx,ty=e.x,e.y end
                 else
-                    tx,ty=e.x,e.y  -- sin comida a la vista: espera
+                    -- sin comida: no esperar en la cueva, merodear
+                    -- hacia la colonia como los demas
+                    if not e.px then
+                        e.px=math.random(40,200)
+                        e.py=MAPA_OY+math.random(10,FILAS*T-10)
+                    end
+                    tx,ty=e.px,e.py
+                    if dist(e.x,e.y,tx,ty)<8 then e.px,e.py=nil,nil end
                 end
                 -- no caza, pero defiende su comida a mordiscos
                 -- si un colono se le pega demasiado
