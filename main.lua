@@ -565,8 +565,7 @@ local function decidirTrabajo(a)
         a.tarea="depositar"; return
     end
     -- la nave danada se repara sola: un colono libre va a ello
-    if (base.antena<base.antenaMax and almacen.metal>=1)
-       or (base.vida<base.vidaMax and almacen.metal>=2 and almacen.piedra>=2) then
+    if base.vida<base.vidaMax and almacen.metal>=2 and almacen.piedra>=2 then
         local ya=false
         for _,o in ipairs(astronautas) do
             if o~=a and o.tarea=="reparar" then ya=true break end
@@ -828,7 +827,7 @@ local function actualizarAstronauta(a,dt)
         return
     end
     if a.tarea=="reparar" then
-        if base.antena>=base.antenaMax and base.vida>=base.vidaMax then
+        if base.vida>=base.vidaMax then
             a.tarea="idle"; return
         end
         if moverRecto(a,PUERTA.x+10,PUERTA.y+6,dt)
@@ -836,16 +835,7 @@ local function actualizarAstronauta(a,dt)
             a.tAccion=a.tAccion+dt*labor
             if a.tAccion>=2 then
                 a.tAccion=0
-                if base.antena<base.antenaMax then
-                    if almacen.metal>=1 then
-                        almacen.metal=almacen.metal-1
-                        base.antena=math.min(base.antenaMax,base.antena+10)
-                        explosionParticulas(PUERTA.x,PUERTA.y-20,{0,0,0},2,16)
-                        play("construir",0.15)
-                    else
-                        flotanteCentro("FALTA METAL",{0,0,0}); a.tarea="idle"
-                    end
-                elseif almacen.metal>=2 and almacen.piedra>=2 then
+                if almacen.metal>=2 and almacen.piedra>=2 then
                     almacen.metal=almacen.metal-2
                     almacen.piedra=almacen.piedra-2
                     base.vida=math.min(base.vidaMax,base.vida+10)
@@ -991,11 +981,6 @@ local function actualizarAstronauta(a,dt)
         if moverRecto(a,px,py+10,dt) or dist(a.x,a.y,px,py+10)<6 then
             local marca=marcas[marcaEn(a.txObj,a.tyObj) or 0]
             if not (marca and marca.pagada) then
-                if base.antena<=0 then
-                    play("error",0.4); flotanteCentro("SIN ANTENA",{0,0,0})
-                    local i=marcaEn(a.txObj,a.tyObj); if i then quitarMarca(i) end
-                    a.tarea="idle"; return
-                end
                 if almacen.piedra<COSTE_PLATAFORMA.piedra or almacen.metal<COSTE_PLATAFORMA.metal then
                     play("error",0.4); flotanteCentro("FALTAN RECURSOS",{0,0,0})
                     local i=marcaEn(a.txObj,a.tyObj); if i then quitarMarca(i) end
@@ -1444,13 +1429,8 @@ local function actualizarAliens(dt)
                 and dist(e.x,e.y,PUERTA.x,PUERTA.y)<18 then
                 if e.cd<=0 then
                     e.cd=e.cad
-                    if base.antena>0 then
-                        base.antena=math.max(0,base.antena-e.danno)
-                        flotanteEn(PUERTA.x,PUERTA.y-14,"ANTENA -"..e.danno,{1,0.3,0.3})
-                    else
-                        base.vida=base.vida-e.danno
-                        flotanteEn(PUERTA.x,PUERTA.y-14,"-"..e.danno,{1,0.3,0.3})
-                    end
+                    base.vida=base.vida-e.danno
+                    flotanteEn(PUERTA.x,PUERTA.y-14,"-"..e.danno,{1,0.3,0.3})
                     play("base",0.6); shake=math.max(shake,0.3)
                     if base.vida<=0 then
                         base.vida=0; estado=MODO_FIN; motivoFin="base"
@@ -1693,7 +1673,7 @@ local function nuevoJuego()
     almacen={piedra=0,metal=0,raciones=50,oxigeno=150,abono=20}
     abonos={}
     CAP_O2=200
-    base={vida=150,vidaMax=150,nivel=1,radioOxigeno=42,antena=80,antenaMax=80}
+    base={vida=150,vidaMax=150,nivel=1,radioOxigeno=42}
     astronautas,invernaderos,paneles,alienigenas,torres={},{},{},{},{}
     capsulas={}; sustitutos=0; plataforma=nil
     proyectiles,particulas={},{}
@@ -1716,7 +1696,6 @@ end
 local function dibujarModulo()
     local x,y=PUERTA.x-24, MAPA_OY+5*T
     love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",x+8,y+16,32,28)
-    love.graphics.rectangle("fill",x+4,y+40,6,6); love.graphics.rectangle("fill",x+38,y+40,6,6)
     love.graphics.setColor(1,0,0,1); love.graphics.rectangle("fill",x+10,y+18,28,1)
     love.graphics.rectangle("fill",x+8,y+36,32,1)
     love.graphics.setColor(0,0,0,1); love.graphics.circle("fill",x+24,y+16,10)
@@ -1736,11 +1715,17 @@ local function dibujarModulo()
         love.graphics.rectangle("fill",x+8-i*6,y+22,5,1)
     end
     love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",x+24,y+2,1,8)
-    if base.antena>0 then
-        local ond=math.floor(tiempoUI*4)%2
-        love.graphics.setColor(1,0,0,1); love.graphics.rectangle("fill",x+25,y+2+ond,3,2)
-    end
-    if base.antena<base.antenaMax then barra(x+4,y-10,40,3,base.antena/base.antenaMax) end
+    local ond=math.floor(tiempoUI*4)%2
+    love.graphics.setColor(1,0,0,1); love.graphics.rectangle("fill",x+25,y+2+ond,3,2)
+    -- placa solar de la nave, parte de su grafico, junto a la cupula
+    local px,py=x+32,y
+    love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",px+6,py+9,4,5)
+    love.graphics.rectangle("fill",px+2,py+3,12,6)
+    love.graphics.setColor(1,0,0,1)
+    for i=0,2 do love.graphics.rectangle("fill",px+5+i*3,py+3,1,6) end
+    love.graphics.rectangle("fill",px+2,py+6,12,1)
+    local b=math.floor(tiempoUI*2)%4
+    love.graphics.rectangle("fill",px+3+b*3,py+4,1,4)
     if base.vida<base.vidaMax then barra(x+4,y-6,40,3,base.vida/base.vidaMax) end
 end
 
@@ -1774,17 +1759,6 @@ local function dibujarInvernadero(iv)
             end
         end
     end
-end
-
-local function dibujarPanel(p)
-    local px,py=p.tx*T,MAPA_OY+p.ty*T
-    love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",px+6,py+9,4,5)
-    love.graphics.rectangle("fill",px+2,py+3,12,6)
-    love.graphics.setColor(1,0,0,1)
-    for i=0,2 do love.graphics.rectangle("fill",px+5+i*3,py+3,1,6) end
-    love.graphics.rectangle("fill",px+2,py+6,12,1)
-    local b=math.floor(tiempoUI*2)%4
-    love.graphics.rectangle("fill",px+3+b*3,py+4,1,4)
 end
 
 -- BICOLOR paso 2: colono en silueta negra con visor rojo,
@@ -2048,7 +2022,6 @@ local function dibujarMundo()
             love.graphics.rectangle("fill",ab.x-4,ab.y-4,8,8)
         end
     end
-    dibujarPanel({tx=2,ty=5})  -- el panel de la nave, junto a la cupula
     for _,t in ipairs(torres) do
         local px,py=t.tx*T,MAPA_OY+t.ty*T
         love.graphics.setColor(0,0,0,1)
@@ -2728,10 +2701,10 @@ local function clickMapa(mx,my)
                 selAstro.llamada=true
                 liberarMarcasDe(selAstro); play("construir",0.3); return
             end
-            if selNave and base.antena>=base.antenaMax and base.vida>=base.vidaMax then
+            if selNave and base.vida>=base.vidaMax then
                 selNave=false; return
             end
-            if selNave and (base.antena<base.antenaMax or base.vida<base.vidaMax) then
+            if selNave and base.vida<base.vidaMax then
                 local mejor,bd=nil,1e9
                 for _,a in ipairs(astronautas) do
                     if not a.dentro then
@@ -2742,7 +2715,7 @@ local function clickMapa(mx,my)
                 if mejor then
                     mejor.tarea="reparar"; mejor.estado="tarea"
                     mejor.tAccion=0; liberarMarcasDe(mejor)
-                    flotanteCentro(base.antena<base.antenaMax and "REPARANDO ANTENA" or "REPARANDO CASCO",{0,0,0})
+                    flotanteCentro("REPARANDO CASCO",{0,0,0})
                 end
             end
             selNave=true; selAstro=nil; selGrupo={}; return
