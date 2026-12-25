@@ -795,6 +795,10 @@ local function actualizarAstronauta(a,dt)
 
     -- tareas
     if a.tarea=="orden" then
+        if a.entrarAlLlegar and dist(a.x,a.y,PUERTA.x,PUERTA.y)<6 then
+            a.entrarAlLlegar=nil; a.tarea="idle"
+            entrarModulo(a,"refugio"); return
+        end
         if moverRecto(a,a.ordenX,a.ordenY,dt) then a.tarea="idle" end
         return
     end
@@ -2568,6 +2572,16 @@ local function clickMapa(mx,my)
     mx=clamp(mx,4,COLS*T-4)
     my=clamp(my,MAPA_OY+3,MAPA_OY+FILAS*T-6)
     if #selGrupo>0 and my<240-BARRA_ALTO then
+        local stx,sty=math.floor(mx/T),math.floor((my-MAPA_OY)/T)
+        if stx<=2 and sty>=5 and sty<=7 then
+            for _,a in ipairs(selGrupo) do
+                a.ordenX,a.ordenY=PUERTA.x,PUERTA.y
+                a.tarea="orden"; a.estado="tarea"; a.llamada=true
+                a.entrarAlLlegar=true; liberarMarcasDe(a)
+            end
+            flotanteCentro("TODOS A LA NAVE",{0,0,0})
+            play("construir",0.3); return
+        end
         -- con el grupo en marcha se siguen marcando piedra, metal
         -- e invernadero; el clic en suelo vacio es la llamada
         if my>=MAPA_OY and my<MAPA_OY+FILAS*T then
@@ -2591,6 +2605,12 @@ local function clickMapa(mx,my)
         local tx,ty=math.floor(mx/T),math.floor((my-MAPA_OY)/T)
         local g=gridGet(tx,ty)
         if tx<=2 and ty>=5 and ty<=7 then
+            if selAstro and not selNave then
+                selAstro.ordenX,selAstro.ordenY=PUERTA.x,PUERTA.y
+                selAstro.tarea="orden"; selAstro.estado="tarea"
+                selAstro.llamada=true; selAstro.entrarAlLlegar=true
+                liberarMarcasDe(selAstro); play("construir",0.3); return
+            end
             if selNave and base.antena>=base.antenaMax and base.vida>=base.vidaMax then
                 selNave=false; return
             end
