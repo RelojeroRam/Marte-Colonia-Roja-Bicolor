@@ -2108,13 +2108,13 @@ local function dibujarMundo()
     for _,p in ipairs(proyectiles) do dibujarProyectil(p) end
     if plataforma then
         love.graphics.setColor(0,0,0,1)
-        love.graphics.rectangle("fill",plataforma.x-14,plataforma.y+2,28,4)
-        love.graphics.rectangle("fill",plataforma.x-10,plataforma.y+6,3,4)
-        love.graphics.rectangle("fill",plataforma.x+7,plataforma.y+6,3,4)
+        love.graphics.rectangle("fill",plataforma.x-7,plataforma.y+2,14,3)
+        love.graphics.rectangle("fill",plataforma.x-5,plataforma.y+5,2,3)
+        love.graphics.rectangle("fill",plataforma.x+3,plataforma.y+5,2,3)
         if math.floor(tiempo*2)%2==0 then
             love.graphics.setColor(1,0,0,1)
-            love.graphics.rectangle("fill",plataforma.x-14,plataforma.y,2,2)
-            love.graphics.rectangle("fill",plataforma.x+12,plataforma.y,2,2)
+            love.graphics.rectangle("fill",plataforma.x-7,plataforma.y,2,2)
+            love.graphics.rectangle("fill",plataforma.x+5,plataforma.y,2,2)
         end
     end
     for _,c in ipairs(capsulas) do
