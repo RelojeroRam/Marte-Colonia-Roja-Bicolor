@@ -2478,7 +2478,7 @@ local AYUDA_EN={
     "RIGHT CLICK OR ESC: RELEASE",
     "1 GREENHOUSE   2 LANDING PAD",
     "3 TOWER   4 CLEAR MARKS",
-    "P OR BUTTON: PAUSE",
+    "SPACE OR BUTTON: PAUSE",
     "MAX 5 ORDERS AT ONCE",
     "SHIP GIVES O2 AND FOOD FOR 2",
     "GROW FOOD FOR THE 5",
@@ -2497,7 +2497,7 @@ local AYUDA_ES={
     "CLIC DCHO O ESC: SOLTAR",
     "1 INVERNADERO   2 PLATAFORMA",
     "3 TORRE   4 SIN MARCAS",
-    "P O BOTON: PAUSA",
+    "ESPACIO O BOTON: PAUSA",
     "MAXIMO 5 ORDENES VIVAS",
     "LA NAVE DA O2 Y COMIDA PARA 2",
     "CULTIVA PARA LOS 5",
@@ -2639,7 +2639,9 @@ function love.keypressed(k)
     if estado==MODO_MENU then
         if k=="space" then if intro.enCarga() then intro.saltar() else nuevoJuego() end end
     elseif estado==MODO_JUGAR then
-        if k=="1" or k=="2" or k=="3" then
+        if k=="space" then
+            if pausa.estaEnPausa() then pausa.desactivar() else pausa.activar() end
+        elseif k=="1" or k=="2" or k=="3" then
             local key=ORDEN_EDIF[tonumber(k)]
             modoConstruccion=(modoConstruccion==key) and nil or key
     elseif k=="4" then cancelarMarcas()
