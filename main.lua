@@ -66,7 +66,7 @@ local arrastre = nil
 local ayuda = false  -- F1..F4: paginas de ayuda y filosofia
 local config = false -- menu de configuracion, congela como la pausa
 local difTormenta, difEnemigos = 1, 1 -- barras de dificultad 0.5 a 2
-local difEnergia, difTiempo = 1, 1 -- energia x0.1 a x10, tiempo x0.25 a x4
+local difEnergia, difTiempo = 1, 1 -- energia x0.1 a x10, tiempo entre enemigos x0.1 a x10
 
 local edificiosEnTile = {}
 -- ================= DEFINICIONES =================
@@ -1183,7 +1183,7 @@ local function actualizarAliens(dt)
     -- tope de 5 enemigos vivos en total, como los 5 colonos
     local yc=MAPA_OY+((CUEVA_Y0+CUEVA_Y1)/2)*T+8
     local nuevo=#alienigenas<5
-        and enemigos.update(dt*difEnemigos,tiempo,(COLS-2)*T+8,yc) or nil
+        and enemigos.update(dt*difEnemigos/difTiempo,tiempo,(COLS-2)*T+8,yc) or nil
     if nuevo then alienigenas[#alienigenas+1]=nuevo; play("alien",0.35) end
     -- rampa de dificultad: calma hasta el sol 5, y entre el 5
     -- y el 6 los bichos se aceleran y paran menos
@@ -2671,7 +2671,7 @@ function love.update(dt)
         fx.update(dt, #alienigenas>0)
     end
     if estado==MODO_MENU then intro.actualizar(dt)
-    elseif estado==MODO_JUGAR then updateMundo(dt*RITMO*difTiempo)
+    elseif estado==MODO_JUGAR then updateMundo(dt*RITMO)
     elseif estado==MODO_FIN then updateFX(dt) end
 end
 
@@ -2699,9 +2699,9 @@ function love.draw()
         fp.centrado("ENERGIA NAVE",160,122,1,1,1,1)
         love.graphics.rectangle("line",110,132,100,6)
         love.graphics.rectangle("fill",110,132,(math.log(difEnergia)/math.log(10)+1)/2*100,6)
-        fp.centrado("TIEMPO",160,144,1,1,1,1)
+        fp.centrado("TIEMPO ENTRE ENEMIGOS",160,144,1,1,1,1)
         love.graphics.rectangle("line",110,154,100,6)
-        love.graphics.rectangle("fill",110,154,(math.log(difTiempo)/math.log(4)+1)/2*100,6)
+        love.graphics.rectangle("fill",110,154,(math.log(difTiempo)/math.log(10)+1)/2*100,6)
         fp.centrado("R: REINICIAR PARTIDA",160,166,1,1,0,0)
         fp.centrado("M: PANTALLA DE CARGA",160,176,1,1,0,0)
     end
@@ -2867,7 +2867,7 @@ function love.mousepressed(x,y,b)
             elseif my>=130 and my<=140 then
                 difEnergia=10^(((mx-110)/100)*2-1); return
             elseif my>=152 and my<=162 then
-                difTiempo=4^(((mx-110)/100)*2-1); return
+                difTiempo=10^(((mx-110)/100)*2-1); return
             end
         end
         if b==1 and mx>=80 and mx<=240 then
