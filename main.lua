@@ -2606,10 +2606,6 @@ function love.draw()
         dibujarBarra()
         if estado==MODO_FIN then dibujarFin() end
     end
-    if pausa.estaEnPausa() then
-        -- pausa limpia: solo la palabra, para calibrar estrategias
-        fp.centrado(pausa.texto,160,100,4,1,1,1)
-    end
     if config then
         love.graphics.setColor(0,0,0,1)
         love.graphics.rectangle("fill",95,64,130,80)
