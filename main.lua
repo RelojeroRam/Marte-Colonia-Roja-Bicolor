@@ -518,7 +518,8 @@ local function ordenesVivas()
     return n
 end
 local function cupoLleno()
-    if ordenesVivas()>=MARCAS_MAX then
+    local n=ordenesVivas()-(modoConstruccion and 1 or 0)
+    if n>=MARCAS_MAX then
         flotanteCentro("MAXIMO 5 ORDENES",{0,0,0}); play("error",0.4)
         return true
     end
@@ -1018,7 +1019,8 @@ local function actualizarAstronauta(a,dt)
         -- levantar la torre en su losa, 10 segundos;
         -- el coste se paga al empezar, no al marcar
         local px,py=a.txObj*T+8,MAPA_OY+a.tyObj*T+8
-        if moverRecto(a,px,py+10,dt) or dist(a.x,a.y,px,py+10)<6 then
+        local cerca=dist(a.x,a.y,px,py)<22
+        if cerca or moverRecto(a,px,py,dt) then
             local marca=marcas[marcaEn(a.txObj,a.tyObj) or 0]
             local def=DEF_EDIFICIOS.torre
             if not (marca and marca.pagada) then
