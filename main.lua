@@ -296,6 +296,7 @@ local function estadoTexto(a)
     if a.tarea=="picarMetal" then return "METAL" end
     if a.tarea=="cultivar" then return "CULTIVO" end
     if a.tarea=="plataforma" then return "PLATAFORMA" end
+    if a.tarea=="construir" then return "TORRE" end
     if a.tarea=="depositar" then return "CARGA" end
     if a.tarea=="orden" then return "ORDEN" end
     return "CAMINANDO"
@@ -547,6 +548,8 @@ local function limpiarMarcas()
         local g=gridGet(m.tx,m.ty)
         if m.plataforma then
             if sustitutos<=0 then quitarMarca(i) end
+        elseif m.edificio then
+            if not esConstruible(m.tx,m.ty) then quitarMarca(i) end
         elseif g~=T_ROCA and g~=T_VETA and not esCultivo(m.tx,m.ty)
                and not abonoEn(m.tx,m.ty) then quitarMarca(i) end
     end
@@ -596,6 +599,7 @@ local function decidirTrabajo(a)
     if mejor then
         local g=gridGet(mejor.tx,mejor.ty)
         if mejor.plataforma then a.tarea="plataforma"
+        elseif mejor.edificio then a.tarea="construir"
         elseif abonoEn(mejor.tx,mejor.ty) then a.tarea="recoger"
         elseif esCultivo(mejor.tx,mejor.ty) then a.tarea="cultivar"
         else a.tarea = (g==T_ROCA) and "picarPiedra" or "picarMetal" end
@@ -1008,6 +1012,42 @@ local function actualizarAstronauta(a,dt)
         return
     end
 
+    if a.tarea=="construir" then
+        -- levantar la torre en su losa, 10 segundos;
+        -- el coste se paga al empezar, no al marcar
+        local px,py=a.txObj*T+8,MAPA_OY+a.tyObj*T+8
+        if moverRecto(a,px,py+10,dt) or dist(a.x,a.y,px,py+10)<6 then
+            local marca=marcas[marcaEn(a.txObj,a.tyObj) or 0]
+            local def=DEF_EDIFICIOS.torre
+            if not (marca and marca.pagada) then
+                if almacen.piedra<def.piedra or almacen.metal<def.metal then
+                    play("error",0.4); flotanteCentro("FALTAN RECURSOS",{0,0,0})
+                    local i=marcaEn(a.txObj,a.tyObj); if i then quitarMarca(i) end
+                    a.tarea="idle"; return
+                end
+                almacen.piedra=almacen.piedra-def.piedra
+                almacen.metal=almacen.metal-def.metal
+                if marca then marca.pagada=true end
+            end
+            a.tAccion=a.tAccion+dt*labor
+            if math.random()<dt*4 then
+                explosionParticulas(px,py,{0,0,0},2,16)
+                play("construir",0.15)
+            end
+            if a.tAccion>=10 then
+                a.tarea="idle"; a.tAccion=0
+                local e={tipo="torre",tx=a.txObj,ty=a.tyObj,
+                    x=px,y=py,slots={},cd=0,vida=60}
+                torres[#torres+1]=e
+                edificiosEnTile[a.tyObj+1][a.txObj+1]=e
+                versionGrid=versionGrid+1
+                local i=marcaEn(a.txObj,a.tyObj); if i then quitarMarca(i) end
+                flotanteCentro("TORRE LISTA",{0,0,0}); play("mejora",0.6)
+            end
+        end
+        return
+    end
+
     if a.tarea=="depositar" then
         -- a la puerta, abre, desaparece dentro y vuelve a salir:
         -- la entrega ocurre al entrar, en entrarModulo
@@ -1110,10 +1150,21 @@ local function colocarEdificio(tx,ty,tipo)
         modoConstruccion=nil
         play("construir",0.35); return
     end
+    if tipo=="torre" then
+        -- la torre no aparece sola: se marca y un colono
+        -- sale a construirla, ocupando una de las 5 ordenes
+        if marcaEn(tx,ty) then play("error",0.4); return end
+        if almacen.piedra<def.piedra or almacen.metal<def.metal then
+            play("error",0.4); flotanteEn(tx*T+8,MAPA_OY+ty*T-4,"FALTAN RECURSOS",{0,0,0}); return
+        end
+        if cupoLleno() then return end
+        marcas[#marcas+1]={tx=tx,ty=ty,dueno=nil,edificio="torre"}
+        modoConstruccion=nil
+        play("construir",0.35); return
+    end
     if not gastar(def) then play("error",0.4); flotanteEn(tx*T+8,MAPA_OY+ty*T-4,"FALTAN RECURSOS",{0,0,0}); return end
     local e={tipo=tipo,tx=tx,ty=ty,x=tx*T+T/2,y=MAPA_OY+ty*T+T/2,slots={}}
     if tipo=="invernadero" then e.vida=60; invernaderos[#invernaderos+1]=e
-    elseif tipo=="torre" then e.cd=0; e.vida=60; torres[#torres+1]=e
     else paneles[#paneles+1]=e end
     edificiosEnTile[ty+1][tx+1]=e
     versionGrid=versionGrid+1
