@@ -1094,7 +1094,7 @@ local function actualizarPlantas(dt)
         if obreros==0 or almacen.abono<=0 then
             -- sin colono trabajando, o sin abono: paralizado
         else
-        almacen.abono=math.max(0,almacen.abono-obreros*dt)
+        almacen.abono=math.max(0,almacen.abono-obreros*dt*0.5)
         for i=1,4 do
             local s=iv.slots[i]
             if not s then
