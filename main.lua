@@ -955,6 +955,7 @@ local function actualizarAstronauta(a,dt)
     if a.tarea=="cultivar" then
         local iv=edificioEn(a.txObj,a.tyObj)
         if not iv or iv.tipo~="invernadero" then a.tarea="idle"; return end
+        if almacen.abono<=0 then a.tarea="idle"; return end
         local adj=adyacenteLibre(a.txObj,a.tyObj,a)
         if not adj then a.tarea="idle"; return end
         a.txPuesto,a.tyPuesto=adj.tx,adj.ty
