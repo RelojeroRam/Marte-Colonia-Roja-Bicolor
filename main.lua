@@ -2635,13 +2635,15 @@ function love.keypressed(k)
         elseif k=="m" then config=false; estado=MODO_MENU; intro.reiniciar() end
         return
     end
+    if k=="space" and estado==MODO_JUGAR then
+        if pausa.estaEnPausa() then pausa.desactivar() else pausa.activar() end
+        return
+    end
     if pausa.keypressed(k) then return end
     if estado==MODO_MENU then
         if k=="space" then if intro.enCarga() then intro.saltar() else nuevoJuego() end end
     elseif estado==MODO_JUGAR then
-        if k=="space" then
-            if pausa.estaEnPausa() then pausa.desactivar() else pausa.activar() end
-        elseif k=="1" or k=="2" or k=="3" then
+        if k=="1" or k=="2" or k=="3" then
             local key=ORDEN_EDIF[tonumber(k)]
             modoConstruccion=(modoConstruccion==key) and nil or key
     elseif k=="4" then cancelarMarcas()
