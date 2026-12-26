@@ -2688,22 +2688,22 @@ function love.draw()
     if config then
         love.graphics.setColor(0,0,0,1)
         love.graphics.rectangle("fill",80,28,160,156)
-        fp.centrado("CONTROLES SANDBOX",160,42,1,1,1,1)
-        fp.centrado("TORMENTAS",160,78,1,1,1,1)
+        fp.centrado("CONTROLES SANDBOX",160,40,1,1,1,1)
+        fp.centrado("TORMENTAS",160,58,1,1,1,1)
         love.graphics.setColor(1,0,0,1)
-        love.graphics.rectangle("line",110,88,100,6)
-        love.graphics.rectangle("fill",110,88,(difTormenta-0.5)/1.5*100,6)
-        fp.centrado("ENEMIGOS",160,100,1,1,1,1)
-        love.graphics.rectangle("line",110,110,100,6)
-        love.graphics.rectangle("fill",110,110,(difEnemigos-0.5)/1.5*100,6)
-        fp.centrado("ENERGIA NAVE",160,122,1,1,1,1)
-        love.graphics.rectangle("line",110,132,100,6)
-        love.graphics.rectangle("fill",110,132,(math.log(difEnergia)/math.log(10)+1)/2*100,6)
-        fp.centrado("TIEMPO ENTRE ENEMIGOS",160,144,1,1,1,1)
-        love.graphics.rectangle("line",110,154,100,6)
-        love.graphics.rectangle("fill",110,154,(math.log(difTiempo)/math.log(10)+1)/2*100,6)
-        fp.centrado("R: REINICIAR PARTIDA",160,166,1,1,0,0)
-        fp.centrado("M: PANTALLA DE CARGA",160,176,1,1,0,0)
+        love.graphics.rectangle("line",110,68,100,6)
+        love.graphics.rectangle("fill",110,68,(difTormenta-0.5)/1.5*100,6)
+        fp.centrado("ENEMIGOS",160,80,1,1,1,1)
+        love.graphics.rectangle("line",110,90,100,6)
+        love.graphics.rectangle("fill",110,90,(difEnemigos-0.5)/1.5*100,6)
+        fp.centrado("ENERGIA NAVE",160,102,1,1,1,1)
+        love.graphics.rectangle("line",110,112,100,6)
+        love.graphics.rectangle("fill",110,112,(math.log(difEnergia)/math.log(10)+1)/2*100,6)
+        fp.centrado("TIEMPO ENTRE ENEMIGOS",160,124,1,1,1,1)
+        love.graphics.rectangle("line",110,134,100,6)
+        love.graphics.rectangle("fill",110,134,(math.log(difTiempo)/math.log(10)+1)/2*100,6)
+        fp.centrado("R: REINICIAR PARTIDA",160,150,1,1,0,0)
+        fp.centrado("M: PANTALLA DE CARGA",160,162,1,1,0,0)
     end
     if ayuda then dibujarAyuda() end
     video.endFrame()
@@ -2860,19 +2860,19 @@ function love.mousepressed(x,y,b)
     end
     if config then
         if b==1 and mx>=110 and mx<=210 then
-            if my>=86 and my<=96 then
+            if my>=66 and my<=76 then
                 difTormenta=0.5+(mx-110)/100*1.5; return
-            elseif my>=108 and my<=118 then
+            elseif my>=88 and my<=98 then
                 difEnemigos=0.5+(mx-110)/100*1.5; return
-            elseif my>=130 and my<=140 then
+            elseif my>=110 and my<=120 then
                 difEnergia=10^(((mx-110)/100)*2-1); return
-            elseif my>=152 and my<=162 then
+            elseif my>=132 and my<=142 then
                 difTiempo=10^(((mx-110)/100)*2-1); return
             end
         end
         if b==1 and mx>=80 and mx<=240 then
-            if my>=162 and my<=172 then config=false; nuevoJuego()
-            elseif my>=172 and my<=182 then
+            if my>=146 and my<=156 then config=false; nuevoJuego()
+            elseif my>=158 and my<=168 then
                 config=false; estado=MODO_MENU; intro.reiniciar()
             end
         end
