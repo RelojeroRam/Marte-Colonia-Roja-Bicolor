@@ -1518,6 +1518,17 @@ local function actualizarTormenta(dt)
                    and not cercaCasa(tx,ty)
                    and not edificioEn(tx,ty) then
                     gridSet(tx,ty,math.random()<0.65 and T_ROCA or T_VETA)
+                    -- si cae encima de un bicho, lo aplasta:
+                    -- la ruleta de la tormenta tambien mata
+                    for _,e in ipairs(alienigenas) do
+                        if not e.muerto
+                           and math.floor(e.x/16)==tx
+                           and math.floor((e.y-MAPA_OY)/16)==ty then
+                            e.muerto=true
+                            explosionParticulas(e.x,e.y,{0,0,0},10,50)
+                            play("muerte",0.4)
+                        end
+                    end
                     tormenta.puestos=tormenta.puestos+1
                     versionGrid=versionGrid+1; renderMapa()
                     break
