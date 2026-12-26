@@ -2688,7 +2688,7 @@ function love.draw()
     if config then
         love.graphics.setColor(0,0,0,1)
         love.graphics.rectangle("fill",80,36,160,144)
-        fp.centrado("CONFIG",160,42,2,1,1,1)
+        fp.centrado("CONTROLES SANDBOX",160,42,1,1,1,1)
         fp.centrado("TORMENTAS",160,78,1,1,1,1)
         love.graphics.setColor(1,0,0,1)
         love.graphics.rectangle("line",110,88,100,6)
