@@ -1066,7 +1066,7 @@ end
 -- La nave simula panel solar y cultivo hidroponico internos:
 -- energia para sus sistemas y oxigeno/comida justitos para dos.
 -- Con cinco colonos la reserva baja sola: hay que cultivar fuera.
-local NAVE_ENERGIA = 8  -- el panel de la nave da de sobra
+local NAVE_ENERGIA = 16  -- el panel de la nave da de sobra
 local NAVE_O2 = 0.44        -- dos colonos de soporte vital
 local NAVE_RACIONES = 0.04  -- dos colonos de comida
 
