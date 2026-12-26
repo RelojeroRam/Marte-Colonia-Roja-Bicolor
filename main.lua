@@ -2530,6 +2530,7 @@ local FILO_EN={
     "MALEVICH WITH COLONISTS.",
     "",
     "A GAME BY RELOJERORAM AND POEMO",
+    "FRAMEWORK BY QWEN 3.8",
 }
 local FILO_ES={
     "NADA AQUI ES ESTABLE.",
@@ -2543,6 +2544,7 @@ local FILO_ES={
     "MALEVICH CON COLONOS.",
     "",
     "UN JUEGO DE RELOJERORAM Y POEMO",
+    "ARMAZON DE QWEN 3.8",
 }
 local function dibujarAyuda()
     love.graphics.setColor(1,0,0,1)
