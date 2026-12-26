@@ -64,6 +64,7 @@ local selAstro, selNave = nil, false
 local selGrupo = {}
 local arrastre = nil
 local ayuda = false  -- F1..F4: paginas de ayuda y filosofia
+local config = false -- menu de configuracion, congela como la pausa
 
 local edificiosEnTile = {}
 -- ================= DEFINICIONES =================
@@ -2439,14 +2440,20 @@ local function dibujarBarra()
     fp.print(math.floor(almacen.abono),126,y+9,1,1,1,1)
     icono("sol",119,y+1)
     fp.print(math.floor(tiempo/120),128,y+2,1,1,1,1)
-    -- boton de pausa: dos rayitas, rojo cuando esta pausado
+    -- pausa fina y configuracion: dos cuadrados, rojo el activo
     if pausa.estaEnPausa() then love.graphics.setColor(1,0,0,1)
     else love.graphics.setColor(0,0,0,1) end
-    love.graphics.rectangle("fill",142,y+1,14,14)
+    love.graphics.rectangle("fill",140,y+1,8,14)
     love.graphics.setColor(1,1,1,1)
-    love.graphics.rectangle("line",142.5,y+1.5,13,13)
-    love.graphics.rectangle("fill",146,y+4,2,8)
-    love.graphics.rectangle("fill",151,y+4,2,8)
+    love.graphics.rectangle("line",140.5,y+1.5,7,13)
+    love.graphics.rectangle("fill",142,y+4,1,8)
+    love.graphics.rectangle("fill",145,y+4,1,8)
+    if config then love.graphics.setColor(1,0,0,1)
+    else love.graphics.setColor(0,0,0,1) end
+    love.graphics.rectangle("fill",149,y+1,8,14)
+    love.graphics.setColor(1,1,1,1)
+    love.graphics.rectangle("line",149.5,y+1.5,7,13)
+    for i=0,2 do love.graphics.rectangle("fill",152,y+4+i*4,2,2) end
     -- botones de construir
     for i,key in ipairs(ORDEN_EDIF) do
         local def=DEF_EDIFICIOS[key]; local x=3+(i-1)*52
@@ -2578,7 +2585,7 @@ function love.update(dt)
     local mx,my=love.mouse.getPosition()
     raton.x=(mx-video.offset_x)/video.scale
     raton.y=(my-video.offset_y)/video.scale
-    if pausa.estaEnPausa() or ayuda then return end
+    if pausa.estaEnPausa() or ayuda or config then return end
     tiempoUI=tiempoUI+dt
     if estado~=MODO_MENU or intro.musica() then
         percusion.update(dt, #alienigenas>0)
@@ -2600,13 +2607,16 @@ function love.draw()
         if estado==MODO_FIN then dibujarFin() end
     end
     if pausa.estaEnPausa() then
-        -- cuadrado negro centrado y letras rojas, como el HUD
+        -- pausa limpia: solo la palabra, para calibrar estrategias
+        fp.centrado(pausa.texto,160,100,4,1,1,1)
+    end
+    if config then
         love.graphics.setColor(0,0,0,1)
-        love.graphics.rectangle("fill",105,64,110,80)
-        fp.centrado(pausa.texto,160,72,4,1,1,1)
-        fp.centrado("P O ESC: CONTINUAR",160,110,1,1,0,0)
-        fp.centrado("R: REINICIAR PARTIDA",160,122,1,1,0,0)
-        fp.centrado("M: VOLVER AL MENU",160,134,1,1,0,0)
+        love.graphics.rectangle("fill",95,64,130,80)
+        fp.centrado("CONFIG",160,72,2,1,1,1)
+        fp.centrado("R: REINICIAR PARTIDA",160,100,1,1,0,0)
+        fp.centrado("M: PANTALLA DE CARGA",160,114,1,1,0,0)
+        fp.centrado("ESC: VOLVER",160,128,1,1,0,0)
     end
     if ayuda then dibujarAyuda() end
     video.endFrame()
@@ -2623,6 +2633,12 @@ function love.keypressed(k)
     end
     if ayuda and k=="escape" then ayuda=false return end
     if k=="f11" or k=="f" then video.toggleFullscreen() return end
+    if config then
+        if k=="escape" then config=false
+        elseif k=="r" then config=false; nuevoJuego()
+        elseif k=="m" then config=false; estado=MODO_MENU; intro.reiniciar() end
+        return
+    end
     if pausa.keypressed(k) then return end
     if estado==MODO_MENU then
         if k=="space" then if intro.enCarga() then intro.saltar() else nuevoJuego() end end
@@ -2741,10 +2757,23 @@ end
 function love.mousepressed(x,y,b)
     if ayuda then ayuda=false return end
     local mx,my=raton.x,raton.y
-    if b==1 and estado==MODO_JUGAR and mx>=142 and mx<=156
-       and my>=209 and my<=223 then
-        if pausa.estaEnPausa() then pausa.desactivar()
-        else pausa.activar() end
+    if b==1 and estado==MODO_JUGAR and my>=209 and my<=223 then
+        if mx>=140 and mx<=148 then
+            if pausa.estaEnPausa() then pausa.desactivar()
+            else pausa.activar() end
+            return
+        elseif mx>=149 and mx<=157 then
+            config=not config
+            return
+        end
+    end
+    if config then
+        if b==1 and mx>=95 and mx<=225 then
+            if my>=96 and my<=108 then config=false; nuevoJuego()
+            elseif my>=110 and my<=122 then
+                config=false; estado=MODO_MENU; intro.reiniciar()
+            end
+        end
         return
     end
     if pausa.estaEnPausa() then return end
