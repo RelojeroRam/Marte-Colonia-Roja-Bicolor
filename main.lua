@@ -66,6 +66,7 @@ local arrastre = nil
 local ayuda = false  -- F1..F4: paginas de ayuda y filosofia
 local config = false -- menu de configuracion, congela como la pausa
 local difTormenta, difEnemigos = 1, 1 -- barras de dificultad 0.5 a 2
+local difEnergia, difTiempo = 1, 1 -- energia x0.1 a x10, tiempo x0.25 a x4
 
 local edificiosEnTile = {}
 -- ================= DEFINICIONES =================
@@ -1071,7 +1072,7 @@ local NAVE_O2 = 0.44        -- dos colonos de soporte vital
 local NAVE_RACIONES = 0.04  -- dos colonos de comida
 
 local function actualizarEnergia()
-    local prod=NAVE_ENERGIA+#paneles*3
+    local prod=math.floor(NAVE_ENERGIA*difEnergia)+#paneles*3
     local cons=2+2*#invernaderos
     energiaF = cons>0 and math.min(1,prod/cons) or 1
     if energiaF<=0 and not avisoEnergia then
@@ -2492,7 +2493,7 @@ local function dibujarBarra()
     local y=240-BARRA_ALTO
     love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",0,y,320,BARRA_ALTO)
     -- datos imprescindibles
-    local prod=NAVE_ENERGIA+#paneles*3; local cons=2+2*#invernaderos
+    local prod=math.floor(NAVE_ENERGIA*difEnergia)+#paneles*3; local cons=2+2*#invernaderos
     local dentro=0
     for _,a in ipairs(astronautas) do if a.dentro then dentro=dentro+1 end end
     -- HUD blanco con toques rojos: el oxigeno almacenado en la
@@ -2670,7 +2671,7 @@ function love.update(dt)
         fx.update(dt, #alienigenas>0)
     end
     if estado==MODO_MENU then intro.actualizar(dt)
-    elseif estado==MODO_JUGAR then updateMundo(dt*RITMO)
+    elseif estado==MODO_JUGAR then updateMundo(dt*RITMO*difTiempo)
     elseif estado==MODO_FIN then updateFX(dt) end
 end
 
@@ -2686,8 +2687,8 @@ function love.draw()
     end
     if config then
         love.graphics.setColor(0,0,0,1)
-        love.graphics.rectangle("fill",80,52,160,112)
-        fp.centrado("CONFIG",160,58,2,1,1,1)
+        love.graphics.rectangle("fill",80,36,160,144)
+        fp.centrado("CONFIG",160,42,2,1,1,1)
         fp.centrado("TORMENTAS",160,78,1,1,1,1)
         love.graphics.setColor(1,0,0,1)
         love.graphics.rectangle("line",110,88,100,6)
@@ -2695,9 +2696,14 @@ function love.draw()
         fp.centrado("ENEMIGOS",160,100,1,1,1,1)
         love.graphics.rectangle("line",110,110,100,6)
         love.graphics.rectangle("fill",110,110,(difEnemigos-0.5)/1.5*100,6)
-        fp.centrado("R: REINICIAR PARTIDA",160,126,1,1,0,0)
-        fp.centrado("M: PANTALLA DE CARGA",160,138,1,1,0,0)
-        fp.centrado("ESC: VOLVER",160,150,1,1,0,0)
+        fp.centrado("ENERGIA NAVE",160,122,1,1,1,1)
+        love.graphics.rectangle("line",110,132,100,6)
+        love.graphics.rectangle("fill",110,132,(math.log(difEnergia)/math.log(10)+1)/2*100,6)
+        fp.centrado("TIEMPO",160,144,1,1,1,1)
+        love.graphics.rectangle("line",110,154,100,6)
+        love.graphics.rectangle("fill",110,154,(math.log(difTiempo)/math.log(4)+1)/2*100,6)
+        fp.centrado("R: REINICIAR PARTIDA",160,166,1,1,0,0)
+        fp.centrado("M: PANTALLA DE CARGA",160,176,1,1,0,0)
     end
     if ayuda then dibujarAyuda() end
     video.endFrame()
@@ -2858,11 +2864,15 @@ function love.mousepressed(x,y,b)
                 difTormenta=0.5+(mx-110)/100*1.5; return
             elseif my>=108 and my<=118 then
                 difEnemigos=0.5+(mx-110)/100*1.5; return
+            elseif my>=130 and my<=140 then
+                difEnergia=10^(((mx-110)/100)*2-1); return
+            elseif my>=152 and my<=162 then
+                difTiempo=4^(((mx-110)/100)*2-1); return
             end
         end
         if b==1 and mx>=80 and mx<=240 then
-            if my>=122 and my<=134 then config=false; nuevoJuego()
-            elseif my>=134 and my<=146 then
+            if my>=162 and my<=172 then config=false; nuevoJuego()
+            elseif my>=172 and my<=182 then
                 config=false; estado=MODO_MENU; intro.reiniciar()
             end
         end
