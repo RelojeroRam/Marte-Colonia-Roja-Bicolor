@@ -65,6 +65,7 @@ local selGrupo = {}
 local arrastre = nil
 local ayuda = false  -- F1..F4: paginas de ayuda y filosofia
 local config = false -- menu de configuracion, congela como la pausa
+local difTormenta, difEnemigos = 1, 1 -- barras de dificultad 0.5 a 2
 
 local edificiosEnTile = {}
 -- ================= DEFINICIONES =================
@@ -1181,7 +1182,7 @@ local function actualizarAliens(dt)
     -- tope de 5 enemigos vivos en total, como los 5 colonos
     local yc=MAPA_OY+((CUEVA_Y0+CUEVA_Y1)/2)*T+8
     local nuevo=#alienigenas<5
-        and enemigos.update(dt,tiempo,(COLS-2)*T+8,yc) or nil
+        and enemigos.update(dt*difEnemigos,tiempo,(COLS-2)*T+8,yc) or nil
     if nuevo then alienigenas[#alienigenas+1]=nuevo; play("alien",0.35) end
     -- rampa de dificultad: calma hasta el sol 5, y entre el 5
     -- y el 6 los bichos se aceleran y paran menos
@@ -1600,7 +1601,7 @@ local function actualizarTormenta(dt)
         end
         if tormenta.t<=0 then
             tormenta.activa=false
-            tormenta.proxima=45+math.random()*150
+            tormenta.proxima=(45+math.random()*150)/difTormenta
             flotanteCentro("LA TORMENTA DEJA ROCAS Y MINERALES",{1,0.85,0.5})
         end
     else
@@ -2685,11 +2686,18 @@ function love.draw()
     end
     if config then
         love.graphics.setColor(0,0,0,1)
-        love.graphics.rectangle("fill",95,64,130,80)
-        fp.centrado("CONFIG",160,72,2,1,1,1)
-        fp.centrado("R: REINICIAR PARTIDA",160,100,1,1,0,0)
-        fp.centrado("M: PANTALLA DE CARGA",160,114,1,1,0,0)
-        fp.centrado("ESC: VOLVER",160,128,1,1,0,0)
+        love.graphics.rectangle("fill",80,52,160,112)
+        fp.centrado("CONFIG",160,58,2,1,1,1)
+        fp.centrado("TORMENTAS",160,78,1,1,1,1)
+        love.graphics.setColor(1,0,0,1)
+        love.graphics.rectangle("line",110,88,100,6)
+        love.graphics.rectangle("fill",110,88,(difTormenta-0.5)/1.5*100,6)
+        fp.centrado("ENEMIGOS",160,100,1,1,1,1)
+        love.graphics.rectangle("line",110,110,100,6)
+        love.graphics.rectangle("fill",110,110,(difEnemigos-0.5)/1.5*100,6)
+        fp.centrado("R: REINICIAR PARTIDA",160,126,1,1,0,0)
+        fp.centrado("M: PANTALLA DE CARGA",160,138,1,1,0,0)
+        fp.centrado("ESC: VOLVER",160,150,1,1,0,0)
     end
     if ayuda then dibujarAyuda() end
     video.endFrame()
@@ -2845,9 +2853,16 @@ function love.mousepressed(x,y,b)
         end
     end
     if config then
-        if b==1 and mx>=95 and mx<=225 then
-            if my>=96 and my<=108 then config=false; nuevoJuego()
-            elseif my>=110 and my<=122 then
+        if b==1 and mx>=110 and mx<=210 then
+            if my>=86 and my<=96 then
+                difTormenta=0.5+(mx-110)/100*1.5; return
+            elseif my>=108 and my<=118 then
+                difEnemigos=0.5+(mx-110)/100*1.5; return
+            end
+        end
+        if b==1 and mx>=80 and mx<=240 then
+            if my>=122 and my<=134 then config=false; nuevoJuego()
+            elseif my>=134 and my<=146 then
                 config=false; estado=MODO_MENU; intro.reiniciar()
             end
         end
