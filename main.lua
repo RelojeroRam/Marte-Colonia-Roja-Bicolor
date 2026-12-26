@@ -1151,6 +1151,9 @@ local function colocarEdificio(tx,ty,tipo)
         play("construir",0.35); return
     end
     if tipo=="torre" then
+        if tx>10 then
+            play("error",0.4); flotanteCentro("TORRE: DEMASIADO LEJOS DE LA NAVE",{0,0,0}); return
+        end
         -- la torre no aparece sola: se marca y un colono
         -- sale a construirla, ocupando una de las 5 ordenes
         if marcaEn(tx,ty) then play("error",0.4); return end
@@ -1566,8 +1569,7 @@ local function actualizarTormenta(dt)
                 local tx=math.random(0,COLS-3)
                 local ty=math.random(0,FILAS-1)
                 if gridGet(tx,ty)==T_SUELO and not enPlaza(tx,ty)
-                   and not cercaCasa(tx,ty)
-                   and not edificioEn(tx,ty) then
+                   and not cercaCasa(tx,ty) then
                     gridSet(tx,ty,math.random()<0.65 and T_ROCA or T_VETA)
                     -- si cae encima de un bicho, lo aplasta:
                     -- la ruleta de la tormenta tambien mata
@@ -1579,6 +1581,16 @@ local function actualizarTormenta(dt)
                             explosionParticulas(e.x,e.y,{0,0,0},10,50)
                             play("muerte",0.4)
                         end
+                    end
+                    -- y si cae en un edificio, lo machaca
+                    local ed=edificioEn(tx,ty)
+                    if ed then
+                        edificiosEnTile[ty+1][tx+1]=nil
+                        local lista=ed.tipo=="torre" and torres or invernaderos
+                        for j=#lista,1,-1 do if lista[j]==ed then table.remove(lista,j) end end
+                        explosionParticulas(ed.x,ed.y,{0,0,0},12,50)
+                        flotanteEn(ed.x,ed.y-8,ed.tipo=="torre" and "TORRE APLASTADA" or "INVERNADERO APLASTADO",{0,0,0})
+                        play("muerte",0.4)
                     end
                     tormenta.puestos=tormenta.puestos+1
                     versionGrid=versionGrid+1; renderMapa()
@@ -2054,6 +2066,7 @@ local function dibujarMundo()
         local vale=esConstruible(tx,ty)
             and almacen.piedra>=def.piedra and almacen.metal>=def.metal
             and (modoConstruccion~="plataforma" or sustitutos>0)
+            and (modoConstruccion~="torre" or tx<=10)
         love.graphics.setColor(0,0,0,1)
         love.graphics.rectangle("line",tx*T+0.5,MAPA_OY+ty*T+0.5,T-1,T-1)
         if modoConstruccion=="invernadero" then
