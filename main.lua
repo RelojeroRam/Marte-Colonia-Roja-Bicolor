@@ -1933,10 +1933,10 @@ local function dibujarAlien(e)
         for i=0,1 do
             local paso=((fase+i)%2==0) and 0 or 1
             local yy=y-1+i*3   -- dentro del cuerpo: si no, flotan
-            love.graphics.rectangle("fill",x-6,yy,4,1)
-            love.graphics.rectangle("fill",x-6,yy+1-paso,1,3)
-            love.graphics.rectangle("fill",x+3,yy,4,1)
-            love.graphics.rectangle("fill",x+6,yy+paso,1,3)
+            love.graphics.rectangle("fill",x-7,yy,5,1)
+            love.graphics.rectangle("fill",x-7,yy+1-paso,1,3)
+            love.graphics.rectangle("fill",x+3,yy,5,1)
+            love.graphics.rectangle("fill",x+7,yy+paso,1,3)
         end
         love.graphics.rectangle("fill",x-2,y-8,5,11)
         love.graphics.rectangle("fill",x-1,y-10,3,2)
