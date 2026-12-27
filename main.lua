@@ -787,6 +787,7 @@ local function actualizarAstronauta(a,dt)
         end
     end
     if enemigo then
+        a.enCombate=true
         -- decision organica: cada 0,8 s se tira contra su porcentaje de valentia
         a.tDecide=(a.tDecide or 0)-dt
         if a.tDecide<=0 or not a.accion then
@@ -816,6 +817,10 @@ local function actualizarAstronauta(a,dt)
             moverRecto(a,PUERTA.x,PUERTA.y,dt)
             return
         end
+    elseif a.enCombate then
+        -- enemigo muerto y ninguno a tiro: se deselecciona solo
+        a.enCombate=nil; soltarSeleccion(a)
+        a.estado="tarea"; a.tarea="idle"
     elseif a.herido and a.vida<a.vidaMax*0.8 then
         a.herido=nil; a.estado="volverHerido"; a.tarea="idle"
         liberarMarcasDe(a)
