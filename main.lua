@@ -66,7 +66,7 @@ local arrastre = nil
 local ayuda = false  -- F1..F4: paginas de ayuda y filosofia
 local config = false -- menu de configuracion, congela como la pausa
 local difTormenta = 1 -- barra de tormentas 0.5 a 2
-local difEnergia, difTiempo = 1, 1 -- energia x0.1 a x10, tiempo entre enemigos x0.1 a x10
+local difEnergia, difTiempo, difCasco = 1, 1, 1 -- luz x0.1 a x10, tiempo entre enemigos x0.1 a x10, casco x0.1 a x10
 
 local edificiosEnTile = {}
 -- ================= DEFINICIONES =================
@@ -1753,7 +1753,7 @@ local function nuevoJuego()
     almacen={piedra=0,metal=0,raciones=50,oxigeno=150,abono=20}
     abonos={}
     CAP_O2=200
-    base={vida=150,vidaMax=150,nivel=1,radioOxigeno=42}
+    base={vida=math.floor(150*difCasco),vidaMax=math.floor(150*difCasco),nivel=1,radioOxigeno=42}
     astronautas,invernaderos,paneles,alienigenas,torres={},{},{},{},{}
     capsulas={}; sustitutos=0; plataforma=nil
     proyectiles,particulas={},{}
@@ -2688,21 +2688,24 @@ function love.draw()
     end
     if config then
         love.graphics.setColor(0,0,0,1)
-        love.graphics.rectangle("fill",80,28,160,156)
-        fp.centrado("CONTROLES SANDBOX",160,44,1,1,1,1)
-        fp.centrado("TORMENTAS",160,66,1,1,1,1)
+        love.graphics.rectangle("fill",80,24,160,168)
+        fp.centrado("CONTROLES SANDBOX",160,36,1,1,1,1)
+        fp.centrado("TORMENTAS",160,52,1,1,1,1)
         love.graphics.setColor(1,0,0,1)
-        love.graphics.rectangle("line",110,76,100,6)
-        love.graphics.rectangle("fill",110,76,(difTormenta-0.5)/1.5*100,6)
-        fp.centrado("ENERGIA NAVE",160,92,1,1,1,1)
-        love.graphics.rectangle("line",110,102,100,6)
-        love.graphics.rectangle("fill",110,102,(math.log(difEnergia)/math.log(10)+1)/2*100,6)
+        love.graphics.rectangle("line",110,60,100,6)
+        love.graphics.rectangle("fill",110,60,(difTormenta-0.5)/1.5*100,6)
+        fp.centrado("LUZ NAVE",160,74,1,1,1,1)
+        love.graphics.rectangle("line",110,82,100,6)
+        love.graphics.rectangle("fill",110,82,(math.log(difEnergia)/math.log(10)+1)/2*100,6)
+        fp.centrado("DURABILIDAD CASCO",160,96,1,1,1,1)
+        love.graphics.rectangle("line",110,104,100,6)
+        love.graphics.rectangle("fill",110,104,(math.log(difCasco)/math.log(10)+1)/2*100,6)
         fp.centrado("TIEMPO ENTRE ENEMIGOS",160,118,1,1,1,1)
-        love.graphics.rectangle("line",110,128,100,6)
-        love.graphics.rectangle("fill",110,128,(math.log(difTiempo)/math.log(10)+1)/2*100,6)
-        fp.centrado("R: REINICIAR PARTIDA",160,144,1,1,0,0)
-        fp.centrado("M: PANTALLA DE CARGA",160,156,1,1,0,0)
-        fp.centrado("VOLVER",160,168,1,1,1,1)
+        love.graphics.rectangle("line",110,126,100,6)
+        love.graphics.rectangle("fill",110,126,(math.log(difTiempo)/math.log(10)+1)/2*100,6)
+        fp.centrado("R: REINICIAR PARTIDA",160,142,1,1,0,0)
+        fp.centrado("M: PANTALLA DE CARGA",160,154,1,1,0,0)
+        fp.centrado("VOLVER",160,166,1,1,1,1)
     end
     if ayuda then dibujarAyuda() end
     video.endFrame()
@@ -2859,19 +2862,24 @@ function love.mousepressed(x,y,b)
     end
     if config then
         if b==1 and mx>=110 and mx<=210 then
-            if my>=74 and my<=84 then
+            if my>=58 and my<=68 then
                 difTormenta=0.5+(mx-110)/100*1.5; return
-            elseif my>=100 and my<=110 then
+            elseif my>=80 and my<=90 then
                 difEnergia=10^(((mx-110)/100)*2-1); return
-            elseif my>=126 and my<=136 then
+            elseif my>=102 and my<=112 then
+                difCasco=10^(((mx-110)/100)*2-1)
+                local frac=base.vida/base.vidaMax
+                base.vidaMax=math.floor(150*difCasco)
+                base.vida=math.max(1,math.floor(base.vidaMax*frac)); return
+            elseif my>=124 and my<=134 then
                 difTiempo=10^(((mx-110)/100)*2-1); return
             end
         end
         if b==1 and mx>=80 and mx<=240 then
-            if my>=140 and my<=150 then config=false; estado=MODO_JUGAR; nuevoJuego()
-            elseif my>=152 and my<=162 then
+            if my>=138 and my<=148 then config=false; estado=MODO_JUGAR; nuevoJuego()
+            elseif my>=150 and my<=160 then
                 config=false; estado=MODO_MENU; intro.reiniciar()
-            elseif my>=164 and my<=174 then config=false
+            elseif my>=162 and my<=172 then config=false
             end
         end
         return
