@@ -66,7 +66,7 @@ local arrastre = nil
 local ayuda = false  -- F1..F4: paginas de ayuda y filosofia
 local config = false -- menu de configuracion, congela como la pausa
 local difTormenta = 1 -- barra de tormentas 0.5 a 2
-local difEnergia, difTiempo, difCasco = 1, 1, 1 -- luz x0.1 a x10, tiempo entre enemigos x0.1 a x10, casco x0.1 a x10
+local difCultivos, difTiempo, difCasco = 1, 1, 1 -- cultivos x0.1 a x10, tiempo entre enemigos x0.1 a x10, casco x0.1 a x10
 
 local edificiosEnTile = {}
 -- ================= DEFINICIONES =================
@@ -1075,7 +1075,7 @@ local NAVE_O2 = 0.44        -- dos colonos de soporte vital
 local NAVE_RACIONES = 0.04  -- dos colonos de comida
 
 local function actualizarEnergia()
-    local prod=math.floor(NAVE_ENERGIA*difEnergia)+#paneles*3
+    local prod=NAVE_ENERGIA+#paneles*3
     local cons=2+2*#invernaderos
     energiaF = cons>0 and math.min(1,prod/cons) or 1
     if energiaF<=0 and not avisoEnergia then
@@ -1115,8 +1115,8 @@ local function actualizarPlantas(dt)
                         flotanteEn(iv.x,iv.y-8,"PLANTA CRECIDA",{0.5,0.9,0.5})
                     end
                 else
-                    almacen.oxigeno=math.min(CAP_O2,almacen.oxigeno+0.12*dt*f)
-                    almacen.raciones=math.min(CAP_RAC,almacen.raciones+0.015*dt*f)
+                    almacen.oxigeno=math.min(CAP_O2,almacen.oxigeno+0.12*dt*f*difCultivos)
+                    almacen.raciones=math.min(CAP_RAC,almacen.raciones+0.015*dt*f*difCultivos)
                 end
             end
         end
@@ -2494,7 +2494,7 @@ local function dibujarBarra()
     local y=240-BARRA_ALTO
     love.graphics.setColor(0,0,0,1); love.graphics.rectangle("fill",0,y,320,BARRA_ALTO)
     -- datos imprescindibles
-    local prod=math.floor(NAVE_ENERGIA*difEnergia)+#paneles*3; local cons=2+2*#invernaderos
+    local prod=NAVE_ENERGIA+#paneles*3; local cons=2+2*#invernaderos
     local dentro=0
     for _,a in ipairs(astronautas) do if a.dentro then dentro=dentro+1 end end
     -- HUD blanco con toques rojos: el oxigeno almacenado en la
@@ -2694,9 +2694,9 @@ function love.draw()
         love.graphics.setColor(1,0,0,1)
         love.graphics.rectangle("line",110,60,100,6)
         love.graphics.rectangle("fill",110,60,(difTormenta-0.5)/1.5*100,6)
-        fp.centrado("LUZ NAVE",160,74,1,1,1,1)
+        fp.centrado("CULTIVOS",160,74,1,1,1,1)
         love.graphics.rectangle("line",110,82,100,6)
-        love.graphics.rectangle("fill",110,82,(math.log(difEnergia)/math.log(10)+1)/2*100,6)
+        love.graphics.rectangle("fill",110,82,(math.log(difCultivos)/math.log(10)+1)/2*100,6)
         fp.centrado("DURABILIDAD CASCO",160,96,1,1,1,1)
         love.graphics.rectangle("line",110,104,100,6)
         love.graphics.rectangle("fill",110,104,(math.log(difCasco)/math.log(10)+1)/2*100,6)
@@ -2865,7 +2865,7 @@ function love.mousepressed(x,y,b)
             if my>=58 and my<=68 then
                 difTormenta=0.5+(mx-110)/100*1.5; return
             elseif my>=80 and my<=90 then
-                difEnergia=10^(((mx-110)/100)*2-1); return
+                difCultivos=10^(((mx-110)/100)*2-1); return
             elseif my>=102 and my<=112 then
                 difCasco=10^(((mx-110)/100)*2-1)
                 local frac=base.vida/base.vidaMax
