@@ -65,7 +65,7 @@ local selGrupo = {}
 local arrastre = nil
 local ayuda = false  -- F1..F4: paginas de ayuda y filosofia
 local config = false -- menu de configuracion, congela como la pausa
-local difTormenta, difEnemigos = 1, 1 -- barras de dificultad 0.5 a 2
+local difTormenta = 1 -- barra de tormentas 0.5 a 2
 local difEnergia, difTiempo = 1, 1 -- energia x0.1 a x10, tiempo entre enemigos x0.1 a x10
 
 local edificiosEnTile = {}
@@ -1186,7 +1186,7 @@ local function actualizarAliens(dt)
     -- tope de 5 enemigos vivos en total, como los 5 colonos
     local yc=MAPA_OY+((CUEVA_Y0+CUEVA_Y1)/2)*T+8
     local nuevo=#alienigenas<5
-        and enemigos.update(dt*difEnemigos/difTiempo,tiempo,(COLS-2)*T+8,yc) or nil
+        and enemigos.update(dt/difTiempo,tiempo,(COLS-2)*T+8,yc) or nil
     if nuevo then alienigenas[#alienigenas+1]=nuevo; play("alien",0.35) end
     -- rampa de dificultad: calma hasta el sol 5, y entre el 5
     -- y el 6 los bichos se aceleran y paran menos
@@ -2691,21 +2691,18 @@ function love.draw()
     if config then
         love.graphics.setColor(0,0,0,1)
         love.graphics.rectangle("fill",80,28,160,156)
-        fp.centrado("CONTROLES SANDBOX",160,40,1,1,1,1)
-        fp.centrado("TORMENTAS",160,58,1,1,1,1)
+        fp.centrado("CONTROLES SANDBOX",160,44,1,1,1,1)
+        fp.centrado("TORMENTAS",160,66,1,1,1,1)
         love.graphics.setColor(1,0,0,1)
-        love.graphics.rectangle("line",110,68,100,6)
-        love.graphics.rectangle("fill",110,68,(difTormenta-0.5)/1.5*100,6)
-        fp.centrado("ENEMIGOS",160,80,1,1,1,1)
-        love.graphics.rectangle("line",110,90,100,6)
-        love.graphics.rectangle("fill",110,90,(difEnemigos-0.5)/1.5*100,6)
-        fp.centrado("ENERGIA NAVE",160,102,1,1,1,1)
-        love.graphics.rectangle("line",110,112,100,6)
-        love.graphics.rectangle("fill",110,112,(math.log(difEnergia)/math.log(10)+1)/2*100,6)
-        fp.centrado("TIEMPO ENTRE ENEMIGOS",160,124,1,1,1,1)
-        love.graphics.rectangle("line",110,134,100,6)
-        love.graphics.rectangle("fill",110,134,(math.log(difTiempo)/math.log(10)+1)/2*100,6)
-        fp.centrado("R: REINICIAR PARTIDA",160,150,1,1,0,0)
+        love.graphics.rectangle("line",110,76,100,6)
+        love.graphics.rectangle("fill",110,76,(difTormenta-0.5)/1.5*100,6)
+        fp.centrado("ENERGIA NAVE",160,92,1,1,1,1)
+        love.graphics.rectangle("line",110,102,100,6)
+        love.graphics.rectangle("fill",110,102,(math.log(difEnergia)/math.log(10)+1)/2*100,6)
+        fp.centrado("TIEMPO ENTRE ENEMIGOS",160,118,1,1,1,1)
+        love.graphics.rectangle("line",110,128,100,6)
+        love.graphics.rectangle("fill",110,128,(math.log(difTiempo)/math.log(10)+1)/2*100,6)
+        fp.centrado("R: REINICIAR PARTIDA",160,148,1,1,0,0)
         fp.centrado("M: PANTALLA DE CARGA",160,162,1,1,0,0)
     end
     if ayuda then dibujarAyuda() end
@@ -2725,7 +2722,7 @@ function love.keypressed(k)
     if k=="f11" or k=="f" then video.toggleFullscreen() return end
     if config then
         if k=="escape" then config=false
-        elseif k=="r" then config=false; nuevoJuego()
+        elseif k=="r" then config=false; estado=MODO_JUGAR; nuevoJuego()
         elseif k=="m" then config=false; estado=MODO_MENU; intro.reiniciar() end
         return
     end
@@ -2863,18 +2860,16 @@ function love.mousepressed(x,y,b)
     end
     if config then
         if b==1 and mx>=110 and mx<=210 then
-            if my>=66 and my<=76 then
+            if my>=74 and my<=84 then
                 difTormenta=0.5+(mx-110)/100*1.5; return
-            elseif my>=88 and my<=98 then
-                difEnemigos=0.5+(mx-110)/100*1.5; return
-            elseif my>=110 and my<=120 then
+            elseif my>=100 and my<=110 then
                 difEnergia=10^(((mx-110)/100)*2-1); return
-            elseif my>=132 and my<=142 then
+            elseif my>=126 and my<=136 then
                 difTiempo=10^(((mx-110)/100)*2-1); return
             end
         end
         if b==1 and mx>=80 and mx<=240 then
-            if my>=146 and my<=156 then config=false; nuevoJuego()
+            if my>=144 and my<=154 then config=false; estado=MODO_JUGAR; nuevoJuego()
             elseif my>=158 and my<=168 then
                 config=false; estado=MODO_MENU; intro.reiniciar()
             end
