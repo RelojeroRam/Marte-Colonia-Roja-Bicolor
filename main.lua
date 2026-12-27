@@ -596,7 +596,7 @@ local function decidirTrabajo(a)
     liberarMarcasDe(a)
     local mejor,mejorD=nil,math.huge
     for _,m in ipairs(marcas) do
-        if m.dueno==nil then
+        if m.dueno==nil and not (esCultivo(m.tx,m.ty) and almacen.abono<=0) then
             local d=dist(a.x,a.y,m.tx*T+8,MAPA_OY+m.ty*T+8)
             if d<mejorD then mejorD=d; mejor=m end
         end
