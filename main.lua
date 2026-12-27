@@ -782,7 +782,8 @@ local function actualizarAstronauta(a,dt)
     for _,e in ipairs(alienigenas) do
         if not e.muerto then
             local d=dist(a.x,a.y,e.x,e.y)
-            if d<nilD then nilD=d; enemigo=e end
+            -- tras el muro de rocas no hay miedo ni combate
+            if d<nilD and visionLibre(a.x,a.y,e.x,e.y) then nilD=d; enemigo=e end
         end
     end
     if enemigo then
