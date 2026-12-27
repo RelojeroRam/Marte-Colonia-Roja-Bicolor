@@ -2702,8 +2702,9 @@ function love.draw()
         fp.centrado("TIEMPO ENTRE ENEMIGOS",160,118,1,1,1,1)
         love.graphics.rectangle("line",110,128,100,6)
         love.graphics.rectangle("fill",110,128,(math.log(difTiempo)/math.log(10)+1)/2*100,6)
-        fp.centrado("R: REINICIAR PARTIDA",160,148,1,1,0,0)
-        fp.centrado("M: PANTALLA DE CARGA",160,162,1,1,0,0)
+        fp.centrado("R: REINICIAR PARTIDA",160,144,1,1,0,0)
+        fp.centrado("M: PANTALLA DE CARGA",160,156,1,1,0,0)
+        fp.centrado("VOLVER",160,168,1,1,1,1)
     end
     if ayuda then dibujarAyuda() end
     video.endFrame()
@@ -2869,9 +2870,10 @@ function love.mousepressed(x,y,b)
             end
         end
         if b==1 and mx>=80 and mx<=240 then
-            if my>=144 and my<=154 then config=false; estado=MODO_JUGAR; nuevoJuego()
-            elseif my>=158 and my<=168 then
+            if my>=140 and my<=150 then config=false; estado=MODO_JUGAR; nuevoJuego()
+            elseif my>=152 and my<=162 then
                 config=false; estado=MODO_MENU; intro.reiniciar()
+            elseif my>=164 and my<=174 then config=false
             end
         end
         return
