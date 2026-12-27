@@ -2059,12 +2059,11 @@ local function dibujarMundo()
         love.graphics.setColor(0,0,0,1)
         love.graphics.rectangle("line",m.tx*T+0.5,MAPA_OY+m.ty*T+0.5,T-1,T-1)
     end
+    -- radio de oxígeno del módulo
     love.graphics.push()
     if shake>0 then love.graphics.translate(math.random(-1,1),math.random(-1,1)) end
-
-    -- radio de oxígeno del módulo
-
     dibujarModulo()
+    love.graphics.pop()
     if modoConstruccion and raton.y>=MAPA_OY and raton.y<MAPA_OY+FILAS*T then
         local tx,ty=math.floor(raton.x/T),math.floor((raton.y-MAPA_OY)/T)
         local def=DEF_EDIFICIOS[modoConstruccion]
@@ -2199,7 +2198,6 @@ local function dibujarMundo()
         love.graphics.setColor(p.color[1],p.color[2],p.color[3],math.max(0,p.vida/p.vidaMax))
         love.graphics.rectangle("fill",math.floor(p.x),math.floor(p.y),p.tam,p.tam)
     end
-    love.graphics.pop()
 end
 
 -- ===== FICHA INFERIOR: toda la informacion vive aqui abajo =====
