@@ -1158,6 +1158,11 @@ local function colocarEdificio(tx,ty,tipo)
         play("construir",0.35); return
     end
     if tipo=="torre" then
+        local nTorres=#torres
+        for _,m in ipairs(marcas) do if m.edificio=="torre" then nTorres=nTorres+1 end end
+        if nTorres>=5 then
+            play("error",0.4); flotanteCentro("MAXIMO 5 TORRES",{0,0,0}); return
+        end
         if tx>10 then
             play("error",0.4); flotanteCentro("TORRE: DEMASIADO LEJOS DE LA NAVE",{0,0,0}); return
         end
@@ -2072,7 +2077,7 @@ local function dibujarMundo()
         local vale=esConstruible(tx,ty)
             and almacen.piedra>=def.piedra and almacen.metal>=def.metal
             and (modoConstruccion~="plataforma" or sustitutos>0)
-            and (modoConstruccion~="torre" or tx<=10)
+            and (modoConstruccion~="torre" or (tx<=10 and #torres<5))
         love.graphics.setColor(0,0,0,1)
         love.graphics.rectangle("line",tx*T+0.5,MAPA_OY+ty*T+0.5,T-1,T-1)
         if modoConstruccion=="invernadero" then
