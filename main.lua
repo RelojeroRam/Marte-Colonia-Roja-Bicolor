@@ -2939,7 +2939,7 @@ function love.mousepressed(x,y,b)
             end
             return
         end
-        if modoConstruccion and not pausa.estaEnPausa() and my>=MAPA_OY and my<MAPA_OY+FILAS*T then
+        if modoConstruccion and my>=MAPA_OY and my<MAPA_OY+FILAS*T then
             colocarEdificio(math.floor(mx/T),math.floor((my-MAPA_OY)/T),modoConstruccion)
             return
         end
@@ -2958,13 +2958,6 @@ function love.mousereleased(x,y,b)
     local eraClic=(x1-x0<4 and y1-y0<4)
     arrastre=nil
     if estado~=MODO_JUGAR then return end
-    if eraClic and pausa.estaEnPausa() then
-        selGrupo={}; selAstro=nil
-        for _,a in ipairs(astronautas) do
-            if not a.dentro and dist(raton.x,raton.y,a.x,a.y)<12 then selAstro=a; selGrupo={a} end
-        end
-        return
-    end
     if eraClic then clickMapa(raton.x,raton.y); return end
     selGrupo={}
     local tocaNave=x0<3*T and x1>0 and y0<MAPA_OY+8*T and y1>MAPA_OY+5*T
