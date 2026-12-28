@@ -193,30 +193,11 @@ local function montanas()
     g.polygon("fill", poly)
 end
 
-local function laderas()
-    -- dos grandes rocas sprite a izquierda y derecha, como el resto de elementos
-    local g = love.graphics
-    local sitios = {{-6,4},{326,4},{-46,104},{366,104},{-10,176},{330,176}}
-    for _,sitio in ipairs(sitios) do
-        local sx,sy,k = M.proyectar(sitio[1], sitio[2])
-        if sx then
-            local a = 46*k
-            local pts = {sx-a,sy, sx-a*0.8,sy-a*0.9, sx-a*0.35,sy-a*0.55,
-                         sx,sy-a*1.25, sx+a*0.4,sy-a*0.6, sx+a*0.85,sy-a*0.95, sx+a,sy}
-            g.setColor(0.55,0,0,1); g.polygon("fill", pts)
-            g.setColor(0,0,0,1); g.polygon("line", pts)
-            g.line(sx,sy-a*1.25, sx-a*0.1,sy-a*0.4)
-            g.line(sx-a*0.8,sy-a*0.9, sx-a*0.3,sy-a*0.25)
-        end
-    end
-end
-
 function M.dibujar(mundo)
     local t = mundo.tiempoUI or 0
     cielo(t)
     montanas()
     suelo(mundo)
-    laderas()
     sprites.dibujar(mundo, M.proyectar)
     if mundo.arrastre and mundo.raton then
         local x0,x1 = math.min(mundo.arrastre.x,mundo.raton.x), math.max(mundo.arrastre.x,mundo.raton.x)
