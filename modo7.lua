@@ -8,6 +8,7 @@ local fp = require "fuente_pixel"
 
 local M = {
     activo    = false,
+    futbol    = false,   -- perspectiva fija 45 grados, camara de futbol
     camX      = 70,          -- pixeles de mundo (mapa 320x208)
     camY      = 104,
     angulo    = math.pi/2,   -- mirando al este: hacia la oquedad
@@ -36,13 +37,25 @@ function M.keypressed(k)
     end
     if not M.activo then return false end
     if k == "c" then M.reiniciar(); return true end
+    if k == "f" then
+        M.futbol = not M.futbol
+        if M.futbol then M.angulo = 0; M.altura = 72; M.horizonte = 36
+        else M.horizonte = 64 end
+        return true
+    end
     return false
 end
 
 function M.update(dt)
     if not M.activo then return end
-    if love.keyboard.isDown("left")  then M.angulo = M.angulo - VEL_GIRO*dt end
-    if love.keyboard.isDown("right") then M.angulo = M.angulo + VEL_GIRO*dt end
+    if M.futbol then
+        M.angulo = 0
+        if love.keyboard.isDown("left")  then M.camX = M.camX - VEL_MOV*dt end
+        if love.keyboard.isDown("right") then M.camX = M.camX + VEL_MOV*dt end
+    else
+        if love.keyboard.isDown("left")  then M.angulo = M.angulo - VEL_GIRO*dt end
+        if love.keyboard.isDown("right") then M.angulo = M.angulo + VEL_GIRO*dt end
+    end
     M.angulo = M.angulo % (2*math.pi)
     local fx, fy = math.sin(M.angulo), -math.cos(M.angulo)
     local v = VEL_MOV*dt
@@ -165,7 +178,7 @@ function M.dibujar(mundo)
     suelo(mundo)
     sprites.dibujar(mundo, M.proyectar)
     fp.print("MODO 7", 4, 4, 1, 1, 0, 0)
-    fp.print("V:2D  FLECHAS:CAMARA  PAG:ALTURA  C:NAVE", 4, 12, 1, 1, 1, 1)
+    fp.print(M.futbol and "FUTBOL 45  FLECHAS:DESPLAZAR  F:VOLVER" or "V:2D  FLECHAS:CAMARA  F:FUTBOL  C:NAVE", 4, 12, 1, 1, 1, 1)
 end
 
 return M
