@@ -71,8 +71,10 @@ function M.update(dt)
     local v = VEL_MOV*dt
     if love.keyboard.isDown("up","w")   then M.camX = M.camX + fx*v; M.camY = M.camY + fy*v end
     if love.keyboard.isDown("down","s") then M.camX = M.camX - fx*v; M.camY = M.camY - fy*v end
-    if love.keyboard.isDown("pageup")   then M.altura = math.min(ALT_MAX, M.altura + 40*dt) end
-    if love.keyboard.isDown("pagedown") then M.altura = math.max(ALT_MIN, M.altura - 40*dt) end
+    if love.keyboard.isDown("pageup","e")   then M.altura = math.min(ALT_MAX, M.altura + 40*dt) end
+    if love.keyboard.isDown("pagedown","q") then M.altura = math.max(ALT_MIN, M.altura - 40*dt) end
+    if love.keyboard.isDown("z") then M.horizonte = math.max(0, M.horizonte - 30*dt) end
+    if love.keyboard.isDown("x") then M.horizonte = math.min(120, M.horizonte + 30*dt) end
     M.camX = math.max(-160, math.min(480, M.camX))
     M.camY = math.max(-160, math.min(368, M.camY))
 end
@@ -210,7 +212,7 @@ function M.dibujar(mundo)
         end
     end
     fp.print("MODO 7", 4, 4, 1, 1, 0, 0)
-    fp.print(M.futbol and "FUTBOL 45  FLECHAS:DESPLAZAR  F:VOLVER" or "V:2D  FLECHAS:CAMARA  F:FUTBOL  C:NAVE", 4, 12, 1, 1, 1, 1)
+    fp.print(string.format("X %d Y %d Z %d H %d", M.camX, M.camY, M.altura, M.horizonte), 4, 12, 1, 1, 1, 1)
 end
 
 return M
