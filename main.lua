@@ -8,6 +8,7 @@ local video = require "video"
 local fp    = require "fuente_pixel"
 local pausa = require "pausa"
 local comic = require "comic"
+local modo7 = require "modo7"
 local percusion = require "percusion"
 local fx = require "fx"
 local enemigos = require "enemigos"
@@ -2702,7 +2703,7 @@ function love.draw()
     if estado==MODO_MENU then
         intro.dibujar({record=ranking.record})
     else
-        dibujarMundo()
+        if modo7.activo then modo7.dibujar(canvasMapa) else dibujarMundo() end
         dibujarTormenta()
         dibujarBarra()
         if estado==MODO_FIN then dibujarFin() end
@@ -2740,6 +2741,7 @@ function love.focus(f) pausa.focus(f) end
 function love.textinput(t) comic.textinput(t) end
 function love.keypressed(k)
     if comic.keypressed(k) then return end
+    if modo7.keypressed(k) then return end
     if k=="f1" or k=="f2" or k=="f3" or k=="f4" then
         local n=tonumber(k:sub(2))
         ayuda=(ayuda==n) and false or n

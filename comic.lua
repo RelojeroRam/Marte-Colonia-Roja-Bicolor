@@ -106,7 +106,7 @@ end
 
 function C.dibujarBoton()
     local b=C.boton
-    love.graphics.setColor(1,0,0,1)
+    love.graphics.setColor(1,1,1,1)
     love.graphics.rectangle("fill", b.x, b.y, b.w, b.h)
     love.graphics.setColor(0,0,0,1)
     love.graphics.rectangle("line", b.x, b.y, b.w, b.h)
