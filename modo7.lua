@@ -36,7 +36,7 @@ function M.keypressed(k)
         if M.activo then
             M.futbol = true; M.angulo = 0
             M.camX, M.camY = 160, 280
-            M.altura, M.horizonte = 95, 40
+            M.altura, M.horizonte = 130, 58
         end
         return true
     end
@@ -44,8 +44,8 @@ function M.keypressed(k)
     if k == "c" then M.reiniciar(); return true end
     if k == "f" then
         M.futbol = not M.futbol
-        if M.futbol then M.angulo = 0; M.camX, M.camY = 160, 280; M.altura = 95; M.horizonte = 40
-        else M.horizonte = 40 end
+        if M.futbol then M.angulo = 0; M.camX, M.camY = 160, 280; M.altura = 130; M.horizonte = 58
+        else M.horizonte = 58 end
         return true
     end
     return false
