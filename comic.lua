@@ -59,10 +59,9 @@ function C.mousereleased(mx,my,boton,canvas)
     if x1-x0 < 16 or y1-y0 < 16 then return true end
     -- captura cuadrada del recuadro, desde el canvas del mapa
     if canvas then
-        local lado = math.min(x1-x0, y1-y0)
         local img = canvas:newImageData()
-        local cap = love.image.newImageData(lado, lado)
-        cap:paste(img, 0, 0, x0, y0, lado, lado)
+        local cap = love.image.newImageData(x1-x0, y1-y0)
+        cap:paste(img, 0, 0, x0, y0, x1-x0, y1-y0)
         C.captura = love.graphics.newImage(cap)
         C.captura:setFilter("nearest","nearest")
     end
@@ -127,25 +126,21 @@ function C.dibujar()
         fp.print("HISTORIA - ARRASTRA EL RECUADRO", 70, 4, 1,1, 1,1)
         return
     end
-    -- fondo negro, captura cuadrada en el centro, bandeja abajo
+    -- panel como el sandbox, foto apaisada arriba, letras blancas abajo
     g.setColor(0,0,0,1)
-    g.rectangle("fill", 0, 0, 320, 240)
+    g.rectangle("fill", 40, 20, 240, 200)
+    g.setColor(1,0,0,1)
+    g.rectangle("line", 40, 20, 240, 200)
     if C.captura then
-        local lado = 150
+        local w,h = 220, 220*C.captura:getHeight()/C.captura:getWidth()
+        if h > 120 then h=120; w=120*C.captura:getWidth()/C.captura:getHeight() end
         g.setColor(1,1,1,1)
-        g.draw(C.captura, 85, 10, 0, lado/C.captura:getWidth(), lado/C.captura:getHeight())
-        g.setColor(1,0,0,1)
-        g.rectangle("line", 85, 10, lado, lado)
+        g.draw(C.captura, 160-w/2, 30, 0, w/C.captura:getWidth(), h/C.captura:getHeight())
     end
     g.setColor(1,1,1,1)
-    fp.print("MARTERED HISTORIAS", 105, 166, 1,1, 1,1)
-    -- bandeja del texto, letras blancas
-    g.setColor(0.15,0.15,0.15,1)
-    g.rectangle("fill", 20, 180, 280, 44)
-    g.setColor(1,1,1,1)
-    g.rectangle("line", 20, 180, 280, 44)
-    fp.print(C.texto .. "_", 26, 186, 1,1, 1,1)
-    fp.print("ENTER GUARDAR   ESC SALIR", 85, 230, 1,1, 1,1)
+    fp.print("MARTERED HISTORIAS", 105, 160, 1,1, 1,1)
+    fp.print(C.texto .. "_", 55, 178, 1,1, 1,1)
+    fp.print("ENTER GUARDAR   ESC SALIR", 85, 202, 1,1, 1,1)
 end
 
 return C
