@@ -36,7 +36,7 @@ function M.keypressed(k)
         if M.activo then
             M.futbol = true; M.angulo = 0
             M.camX, M.camY = 160, 280
-            M.altura, M.horizonte = 85, 20
+            M.altura, M.horizonte = 65, 52
         end
         return true
     end
@@ -44,7 +44,7 @@ function M.keypressed(k)
     if k == "c" then M.reiniciar(); return true end
     if k == "f" then
         M.futbol = not M.futbol
-        if M.futbol then M.angulo = 0; M.camX, M.camY = 160, 280; M.altura = 85; M.horizonte = 20
+        if M.futbol then M.angulo = 0; M.camX, M.camY = 160, 280; M.altura = 65; M.horizonte = 52
         else M.horizonte = 64 end
         return true
     end
@@ -191,13 +191,16 @@ local function montanas()
     for i=1,#picos,2 do poly[#poly+1]=picos[i]; poly[#poly+1]=M.horizonte-picos[i+1] end
     poly[#poly+1]=320; poly[#poly+1]=M.horizonte+2
     g.polygon("fill", poly)
-    -- laderas cercanas a izquierda y derecha, la hondonada ratonera
+end
+
+local function laderas()
+    local g = love.graphics
     g.setColor(0.6,0,0,1)
-    g.polygon("fill", 0,208, 0,70, 26,120, 44,208)
-    g.polygon("fill", 320,208, 320,70, 294,120, 276,208)
+    g.polygon("fill", 0,208, 0,86, 26,132, 46,208)
+    g.polygon("fill", 320,208, 320,86, 294,132, 274,208)
     g.setColor(0,0,0,1)
-    g.polygon("line", 0,70, 26,120, 44,208)
-    g.polygon("line", 320,70, 294,120, 276,208)
+    g.polygon("line", 0,86, 26,132, 46,208)
+    g.polygon("line", 320,86, 294,132, 274,208)
 end
 
 function M.dibujar(mundo)
@@ -206,6 +209,7 @@ function M.dibujar(mundo)
     montanas()
     suelo(mundo)
     sprites.dibujar(mundo, M.proyectar)
+    laderas()
     if mundo.arrastre and mundo.raton then
         local x0,x1 = math.min(mundo.arrastre.x,mundo.raton.x), math.max(mundo.arrastre.x,mundo.raton.x)
         local y0,y1 = math.min(mundo.arrastre.y,mundo.raton.y), math.max(mundo.arrastre.y,mundo.raton.y)
