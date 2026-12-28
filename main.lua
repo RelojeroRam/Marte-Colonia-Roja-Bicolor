@@ -2688,7 +2688,7 @@ function love.update(dt)
     local mx,my=love.mouse.getPosition()
     raton.x=(mx-video.offset_x)/video.scale
     raton.y=(my-video.offset_y)/video.scale
-    if pausa.estaEnPausa() or ayuda or config then return end
+    if pausa.estaEnPausa() or ayuda or config or comic.activo then return end
     tiempoUI=tiempoUI+dt
     if estado~=MODO_MENU or intro.musica() then
         percusion.update(dt, #alienigenas>0)
