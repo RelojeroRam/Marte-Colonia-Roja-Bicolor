@@ -128,19 +128,23 @@ function C.dibujar()
     end
     -- panel como el sandbox, foto apaisada arriba, letras blancas abajo
     g.setColor(0,0,0,1)
-    g.rectangle("fill", 40, 20, 240, 200)
+    g.rectangle("fill", 40, 8, 240, 196)
     g.setColor(1,0,0,1)
-    g.rectangle("line", 40, 20, 240, 200)
+    g.rectangle("line", 40, 8, 240, 196)
     if C.captura then
         local w,h = 220, 220*C.captura:getHeight()/C.captura:getWidth()
-        if h > 120 then h=120; w=120*C.captura:getWidth()/C.captura:getHeight() end
+        if h > 110 then h=110; w=110*C.captura:getWidth()/C.captura:getHeight() end
         g.setColor(1,1,1,1)
-        g.draw(C.captura, 160-w/2, 30, 0, w/C.captura:getWidth(), h/C.captura:getHeight())
+        g.draw(C.captura, 160-w/2, 16, 0, w/C.captura:getWidth(), h/C.captura:getHeight())
     end
     g.setColor(1,1,1,1)
-    fp.print("MARTERED HISTORIAS", 105, 160, 1,1, 1,1)
-    fp.print(C.texto .. "_", 55, 178, 1,1, 1,1)
-    fp.print("ENTER GUARDAR   ESC SALIR", 85, 202, 1,1, 1,1)
+    -- texto en lineas de 38 caracteres, maximo 4
+    local txt = C.texto .. "_"
+    for i=0,3 do
+        local linea = txt:sub(i*38+1, (i+1)*38)
+        if #linea > 0 then fp.print(linea, 55, 138+i*12, 1,1, 1,1) end
+    end
+    fp.print("ENTER GUARDAR   ESC SALIR", 85, 192, 1,1, 1,1)
 end
 
 return C
