@@ -58,13 +58,7 @@ function C.mousereleased(mx,my,boton,canvas)
     arrastre = nil
     if x1-x0 < 16 or y1-y0 < 16 then return true end
     -- captura cuadrada del recuadro, desde el canvas del mapa
-    do
-        local img = love.graphics.captureScreenshot()
-        local cap = love.image.newImageData(x1-x0, y1-y0)
-        cap:paste(img, 0, 0, x0, y0, x1-x0, y1-y0)
-        C.captura = love.graphics.newImage(cap)
-        C.captura:setFilter("nearest","nearest")
-    end
+    C.pendiente = {x0=x0,y0=y0,x1=x1,y1=y1}
     C.fase = "escribir"
     return true
 end
@@ -114,6 +108,16 @@ function C.dibujarBoton()
 end
 
 function C.dibujar()
+    if C.pendiente then
+        local r=C.pendiente; C.pendiente=nil
+        love.graphics.captureScreenshot(function(img)
+            local cap = love.image.newImageData(r.x1-r.x0, r.y1-r.y0)
+            cap:paste(img, 0, 0, r.x0, r.y0, r.x1-r.x0, r.y1-r.y0)
+            C.captura = love.graphics.newImage(cap)
+            C.captura:setFilter("nearest","nearest")
+        end)
+        return
+    end
     if not C.activo then return end
     local g = love.graphics
     if C.fase == "recuadro" then
