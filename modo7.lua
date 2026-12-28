@@ -196,7 +196,7 @@ end
 local function laderas()
     -- dos grandes rocas sprite a izquierda y derecha, como el resto de elementos
     local g = love.graphics
-    local sitios = {{-6,36},{-22,104},{-10,176},{326,36},{342,104},{330,176}}
+    local sitios = {{-6,36},{-46,104},{-10,176},{326,36},{366,104},{330,176}}
     for _,sitio in ipairs(sitios) do
         local sx,sy,k = M.proyectar(sitio[1], sitio[2])
         if sx then
