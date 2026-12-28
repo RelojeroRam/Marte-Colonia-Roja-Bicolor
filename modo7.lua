@@ -196,7 +196,7 @@ end
 local function laderas()
     -- dos grandes rocas sprite a izquierda y derecha, como el resto de elementos
     local g = love.graphics
-    local sitios = {{-6,36},{-46,104},{-10,176},{326,36},{366,104},{330,176}}
+    local sitios = {{-6,4},{326,4},{-46,104},{366,104},{-10,176},{330,176}}
     for _,sitio in ipairs(sitios) do
         local sx,sy,k = M.proyectar(sitio[1], sitio[2])
         if sx then
@@ -216,8 +216,8 @@ function M.dibujar(mundo)
     cielo(t)
     montanas()
     suelo(mundo)
-    sprites.dibujar(mundo, M.proyectar)
     laderas()
+    sprites.dibujar(mundo, M.proyectar)
     if mundo.arrastre and mundo.raton then
         local x0,x1 = math.min(mundo.arrastre.x,mundo.raton.x), math.max(mundo.arrastre.x,mundo.raton.x)
         local y0,y1 = math.min(mundo.arrastre.y,mundo.raton.y), math.max(mundo.arrastre.y,mundo.raton.y)
