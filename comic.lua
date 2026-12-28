@@ -58,8 +58,8 @@ function C.mousereleased(mx,my,boton,canvas)
     arrastre = nil
     if x1-x0 < 16 or y1-y0 < 16 then return true end
     -- captura cuadrada del recuadro, desde el canvas del mapa
-    if canvas then
-        local img = canvas:newImageData()
+    do
+        local img = love.graphics.captureScreenshot()
         local cap = love.image.newImageData(x1-x0, y1-y0)
         cap:paste(img, 0, 0, x0, y0, x1-x0, y1-y0)
         C.captura = love.graphics.newImage(cap)
@@ -120,7 +120,7 @@ function C.dibujar()
         if arrastre then
             local x0,x1 = math.min(arrastre.x,raton.x), math.max(arrastre.x,raton.x)
             local y0,y1 = math.min(arrastre.y,raton.y), math.max(arrastre.y,raton.y)
-            g.setColor(1,1,1,1)
+            g.setColor(0,0,0,1)
             g.rectangle("line", x0, y0, x1-x0, y1-y0)
         end
         fp.print("HISTORIA - ARRASTRA EL RECUADRO", 70, 4, 1,1, 1,1)
