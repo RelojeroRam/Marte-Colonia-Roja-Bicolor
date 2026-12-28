@@ -104,7 +104,7 @@ function S.dibujar(mundo, proy)
         end
     end end
 
-    for _,m in ipairs({{70,2},{160,0},{250,2},{-6,4},{326,4},{-40,70},{360,70},{-48,130},{368,130},{-54,190},{374,190}}) do
+    for _,m in ipairs({{40,6},{95,0},{140,8},{185,0},{230,6},{280,0},{-6,4},{326,4},{-40,70},{360,70},{-48,130},{368,130},{-54,190},{374,190}}) do
         mete(m[1], m[2], "montana", nil)
     end
     if mundo.dibujarModulo then mete(26, 124, "nave", nil) end
@@ -152,7 +152,7 @@ function S.dibujar(mundo, proy)
         g.translate(-o.ax, -o.ay)
 
         if c == "montana" then
-            local a = 46
+            local a = 46 * (0.7 + hash(o.ax*3+ (mundo.semillaMontanas or 1), o.ay)*0.7)
             local sem = mundo.semillaMontanas or 1
             local espejo = hash(o.ax+sem, o.ay) > 0.5 and -1 or 1
             local r1 = hash(o.ax+sem, o.ay)*0.5+0.75
