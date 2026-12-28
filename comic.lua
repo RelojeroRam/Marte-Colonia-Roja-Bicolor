@@ -12,7 +12,7 @@ local arrastre = nil
 local raton = {x=0,y=0}
 
 -- boton rojo cuadrado en el HUD, entre electricidad y abono
-C.boton = {x=150, y=214, w=12, h=12}
+C.boton = {x=104, y=217, w=10, h=10}
 
 function C.enBoton(mx,my)
     local b=C.boton
