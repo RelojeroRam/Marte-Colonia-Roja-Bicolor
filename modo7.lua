@@ -57,6 +57,9 @@ function M.update(dt)
         M.angulo = 0
         if love.keyboard.isDown("left")  then M.camX = M.camX - VEL_MOV*dt end
         if love.keyboard.isDown("right") then M.camX = M.camX + VEL_MOV*dt end
+        local mx = love.mouse.getX()
+        if mx <= 2 then M.camX = M.camX - VEL_MOV*dt
+        elseif mx >= love.graphics.getWidth()-3 then M.camX = M.camX + VEL_MOV*dt end
     else
         if love.keyboard.isDown("left")  then M.angulo = M.angulo - VEL_GIRO*dt end
         if love.keyboard.isDown("right") then M.angulo = M.angulo + VEL_GIRO*dt end
