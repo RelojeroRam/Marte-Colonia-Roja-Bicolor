@@ -2731,7 +2731,7 @@ function love.draw()
         fp.centrado("VOLVER",160,166,1,1,1,1)
     end
     if ayuda then dibujarAyuda() end
-    comic.dibujarBoton()
+    if estado~=MODO_MENU then comic.dibujarBoton() end
     comic.dibujar()
     video.endFrame()
 end
