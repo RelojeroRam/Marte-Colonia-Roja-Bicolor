@@ -82,7 +82,7 @@ local ORDEN_EDIF = { "invernadero", "plataforma", "torre" }
 local COSTE_PLATAFORMA = DEF_EDIFICIOS.plataforma
 
 
-local NOMBRES = { "ARTE", "NOVA", "KIRA", "JUNO", "RHEA", "SOL", "VESTA", "ORION", "LIBRA", "IRIS" }
+local NOMBRES = { "IVAN", "OLGA", "BORIS", "NINA", "YURI", "ANYA", "PAVEL", "SONIA", "IGOR", "LENA", "MIKHAIL", "TATIANA", "VLADIMIR", "NATASHA", "SERGEI", "IRINA" }
 
 -- ================= UTILIDADES =================
 local function clamp(v,a,b) if v<a then return a elseif v>b then return b else return v end end
