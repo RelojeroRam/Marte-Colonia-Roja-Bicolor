@@ -82,7 +82,7 @@ local ORDEN_EDIF = { "invernadero", "plataforma", "torre" }
 local COSTE_PLATAFORMA = DEF_EDIFICIOS.plataforma
 
 
-local NOMBRES = { "IVAN", "OLGA", "BORIS", "NINA", "YURI", "ANYA", "PAVEL", "SONIA", "IGOR", "LENA", "MIKHAIL", "TATIANA", "VLADIMIR", "NATASHA", "SERGEI", "IRINA" }
+local NOMBRES = { "KOVAL", "KARV", "KIVAN", "KORVIN", "KAVEL", "KIRV", "KOVAN", "KARVA", "KIVAR", "KORVA", "KAVIN", "KIRVAN" }
 
 -- ================= UTILIDADES =================
 local function clamp(v,a,b) if v<a then return a elseif v>b then return b else return v end end
@@ -280,6 +280,7 @@ local function rasgosDe(a)
     elseif a.reposicion<0.95 then pon("FRAGIL",1-a.reposicion) end
     if a.prefMetal>0.6 then pon("MINERO",a.prefMetal-0.5)
     elseif a.explorador>0.6 then pon("EXPLORADOR",a.explorador-0.5) end
+    if a.triste then pon("TRISTE",9) end
     table.sort(t,function(x,y) return x[2]>y[2] end)
     local r={}
     for i=1,math.min(3,#t) do r[i]=t[i][1] end
@@ -308,9 +309,10 @@ local function estadoTexto(a)
     return "CAMINANDO"
 end
 
-local function crearAstronauta()
+local function crearAstronauta(esLuna9)
     local a={
-        nombre=NOMBRES[math.random(#NOMBRES)]..math.random(1,9),
+        nombre=esLuna9 and "LUNA9" or NOMBRES[math.random(#NOMBRES)]..math.random(1,9),
+        triste=esLuna9 or false,
         x=PUERTA.x+math.random(-8,8), y=PUERTA.y+math.random(1,7),
         vida=30, vidaMax=30,
         o2=100, o2Max=100,
@@ -1775,7 +1777,8 @@ local function nuevoJuego()
     proyectiles,particulas={},{}
     edificiosEnTile={}
     for ty=1,FILAS do edificiosEnTile[ty]={} end
-    for i=1,5 do crearAstronauta() end
+    crearAstronauta(true)
+    for i=2,5 do crearAstronauta() end
     tiempo,shake,doorT,zzT=0,0,0,0
     enemigos.reset()
 modo7.reiniciar()
