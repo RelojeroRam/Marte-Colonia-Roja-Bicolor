@@ -118,7 +118,7 @@ function C.dibujar()
         end)
         return
     end
-    if not C.activo then return end
+    if not C.activo or not C.captura and C.fase=="escribir" then return end
     local g = love.graphics
     if C.fase == "recuadro" then
         if arrastre then
