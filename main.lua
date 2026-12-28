@@ -7,6 +7,7 @@
 local video = require "video"
 local fp    = require "fuente_pixel"
 local pausa = require "pausa"
+local comic = require "comic"
 local percusion = require "percusion"
 local fx = require "fx"
 local enemigos = require "enemigos"
@@ -2728,13 +2729,17 @@ function love.draw()
         fp.centrado("VOLVER",160,166,1,1,1,1)
     end
     if ayuda then dibujarAyuda() end
+    comic.dibujarBoton()
+    comic.dibujar()
     video.endFrame()
 end
 
 function love.resize(w,h) video.resize(w,h) end
 function love.focus(f) pausa.focus(f) end
 
+function love.textinput(t) comic.textinput(t) end
 function love.keypressed(k)
+    if comic.keypressed(k) then return end
     if k=="f1" or k=="f2" or k=="f3" or k=="f4" then
         local n=tonumber(k:sub(2))
         ayuda=(ayuda==n) and false or n
@@ -2868,6 +2873,7 @@ local function clickMapa(mx,my)
 end
 
 function love.mousepressed(x,y,b)
+    if comic.mousepressed(x,y,b,canvasMapa) then return end
     if ayuda then ayuda=false return end
     local mx,my=raton.x,raton.y
     if b==1 and estado==MODO_JUGAR and my>=209 and my<=223 then
@@ -2941,6 +2947,7 @@ function love.mousepressed(x,y,b)
 end
 
 function love.mousereleased(x,y,b)
+    if comic.mousereleased(x,y,b,canvasMapa) then return end
     if b~=1 or not arrastre then return end
     local x0,x1=math.min(arrastre.x,raton.x),math.max(arrastre.x,raton.x)
     local y0,y1=math.min(arrastre.y,raton.y),math.max(arrastre.y,raton.y)
