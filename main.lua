@@ -2681,7 +2681,7 @@ function love.update(dt)
     local mx,my=love.mouse.getPosition()
   raton.x=(mx-video.offset_x)/video.scale
 raton.y=(my-video.offset_y)/video.scale
-if modo7.activo and estado==MODO_JUGAR and raton.y<240-BARRA_ALTO then
+if modo7.activo and estado==MODO_JUGAR and not config and not ayuda and raton.y<240-BARRA_ALTO then
     local wx,wy=modo7.pantallaAMundo(raton.x,raton.y)
     if wx then raton.x,raton.y=wx,wy else raton.x,raton.y=-100,-100 end
 end
