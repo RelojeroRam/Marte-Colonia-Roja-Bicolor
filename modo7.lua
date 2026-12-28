@@ -33,13 +33,18 @@ end
 function M.keypressed(k)
     if k == "v" then
         M.activo = not M.activo
+        if M.activo then
+            M.futbol = true; M.angulo = 0
+            M.camX, M.camY = 160, 280
+            M.altura, M.horizonte = 85, 20
+        end
         return true
     end
     if not M.activo then return false end
     if k == "c" then M.reiniciar(); return true end
     if k == "f" then
         M.futbol = not M.futbol
-        if M.futbol then M.angulo = 0; M.altura = 72; M.horizonte = 36
+        if M.futbol then M.angulo = 0; M.camX, M.camY = 160, 280; M.altura = 85; M.horizonte = 20
         else M.horizonte = 64 end
         return true
     end
@@ -112,8 +117,8 @@ local function cielo(t)
     end
     -- el sol vive en el este del mundo: gira con la camara
     local dif = (math.pi/2 - M.angulo + math.pi) % (2*math.pi) - math.pi
-    if math.abs(dif) < 1.15 then
-        local sx = 160 + math.tan(dif)*M.focal*0.8
+    if M.futbol or math.abs(dif) < 1.15 then
+        local sx = M.futbol and 160 or 160 + math.tan(dif)*M.focal*0.8
         g.setColor(1,0,0,1)
         g.circle("fill", sx, M.horizonte-16, 9)
     end
