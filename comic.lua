@@ -12,7 +12,7 @@ local arrastre = nil
 local raton = {x=0,y=0}
 
 -- boton rojo cuadrado en el HUD, entre electricidad y abono
-C.boton = {x=104, y=217, w=10, h=10}
+C.boton = {x=108, y=209, w=8, h=14}
 
 function C.enBoton(mx,my)
     local b=C.boton
@@ -110,7 +110,7 @@ function C.dibujarBoton()
     love.graphics.rectangle("fill", b.x, b.y, b.w, b.h)
     love.graphics.setColor(0,0,0,1)
     love.graphics.rectangle("line", b.x, b.y, b.w, b.h)
-    fp.print("H", b.x+3, b.y+3, 1,1, 0,0)
+    fp.print("H", b.x+2, b.y+4, 1,1, 0,0)
 end
 
 function C.dibujar()
