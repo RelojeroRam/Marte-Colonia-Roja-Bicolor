@@ -333,6 +333,7 @@ prefMetal=math.random(),
 explorador=math.random(),
 reposicion=0.7+math.random()*0.7,
     }
+    if rasgoFijo=="TRISTE" then a.velM=a.velM*0.85; a.valentia=a.valentia*0.5 end
     a.vel=30*a.velM
     astronautas[#astronautas+1]=a
     return a
