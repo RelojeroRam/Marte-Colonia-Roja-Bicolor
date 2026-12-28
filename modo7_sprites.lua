@@ -104,7 +104,7 @@ function S.dibujar(mundo, proy)
         end
     end end
 
-    for _,m in ipairs({{-6,4},{326,4},{-46,104},{366,104},{-54,190},{374,190}}) do
+    for _,m in ipairs({{-6,4},{326,4},{-54,190},{374,190}}) do
         mete(m[1], m[2], "montana", nil)
     end
     if mundo.dibujarModulo then mete(26, 124, "nave", nil) end

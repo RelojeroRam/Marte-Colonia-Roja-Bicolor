@@ -55,22 +55,22 @@ function M.update(dt)
     if not M.activo then return end
     if M.futbol then
         M.angulo = 0
-        if love.keyboard.isDown("left")  then M.camX = M.camX - VEL_MOV*dt end
-        if love.keyboard.isDown("right") then M.camX = M.camX + VEL_MOV*dt end
+        if love.keyboard.isDown("left","a")  then M.camX = M.camX - VEL_MOV*dt end
+        if love.keyboard.isDown("right","d") then M.camX = M.camX + VEL_MOV*dt end
         local mx, my = love.mouse.getX(), love.mouse.getY()
         if mx <= 2 then M.camX = M.camX - VEL_MOV*dt
         elseif mx >= love.graphics.getWidth()-3 then M.camX = M.camX + VEL_MOV*dt end
         if my <= 2 then M.camY = M.camY - VEL_MOV*dt
         elseif my >= love.graphics.getHeight()-3 then M.camY = M.camY + VEL_MOV*dt end
     else
-        if love.keyboard.isDown("left")  then M.angulo = M.angulo - VEL_GIRO*dt end
-        if love.keyboard.isDown("right") then M.angulo = M.angulo + VEL_GIRO*dt end
+        if love.keyboard.isDown("left","a")  then M.angulo = M.angulo - VEL_GIRO*dt end
+        if love.keyboard.isDown("right","d") then M.angulo = M.angulo + VEL_GIRO*dt end
     end
     M.angulo = M.angulo % (2*math.pi)
     local fx, fy = math.sin(M.angulo), -math.cos(M.angulo)
     local v = VEL_MOV*dt
-    if love.keyboard.isDown("up")   then M.camX = M.camX + fx*v; M.camY = M.camY + fy*v end
-    if love.keyboard.isDown("down") then M.camX = M.camX - fx*v; M.camY = M.camY - fy*v end
+    if love.keyboard.isDown("up","w")   then M.camX = M.camX + fx*v; M.camY = M.camY + fy*v end
+    if love.keyboard.isDown("down","s") then M.camX = M.camX - fx*v; M.camY = M.camY - fy*v end
     if love.keyboard.isDown("pageup")   then M.altura = math.min(ALT_MAX, M.altura + 40*dt) end
     if love.keyboard.isDown("pagedown") then M.altura = math.max(ALT_MIN, M.altura - 40*dt) end
     M.camX = math.max(-160, math.min(480, M.camX))
