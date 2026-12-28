@@ -2707,7 +2707,7 @@ if modo7.activo then
         invernaderos=invernaderos, torres=torres, abonos=abonos,
         proyectiles=proyectiles, particulas=particulas, capsulas=capsulas,
         plataforma=plataforma, marcas=marcas,
-        selAstro=selAstro, selGrupo=selGrupo, selNave=selNave,
+        selAstro=selAstro, selGrupo=selGrupo, selNave=selNave, arrastre=arrastre, raton=raton,
         dibujarAstronauta=dibujarAstronauta, dibujarAlien=dibujarAlien,
         dibujarInvernadero=dibujarInvernadero, dibujarModulo=dibujarModulo,
         canvasMapa=canvasMapa, tiempo=tiempo, tiempoUI=tiempoUI,

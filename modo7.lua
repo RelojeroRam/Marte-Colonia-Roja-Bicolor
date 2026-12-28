@@ -57,9 +57,11 @@ function M.update(dt)
         M.angulo = 0
         if love.keyboard.isDown("left")  then M.camX = M.camX - VEL_MOV*dt end
         if love.keyboard.isDown("right") then M.camX = M.camX + VEL_MOV*dt end
-        local mx = love.mouse.getX()
+        local mx, my = love.mouse.getX(), love.mouse.getY()
         if mx <= 2 then M.camX = M.camX - VEL_MOV*dt
         elseif mx >= love.graphics.getWidth()-3 then M.camX = M.camX + VEL_MOV*dt end
+        if my <= 2 then M.camY = M.camY - VEL_MOV*dt
+        elseif my >= love.graphics.getHeight()-3 then M.camY = M.camY + VEL_MOV*dt end
     else
         if love.keyboard.isDown("left")  then M.angulo = M.angulo - VEL_GIRO*dt end
         if love.keyboard.isDown("right") then M.angulo = M.angulo + VEL_GIRO*dt end
@@ -185,6 +187,16 @@ function M.dibujar(mundo)
     cielo(t)
     suelo(mundo)
     sprites.dibujar(mundo, M.proyectar)
+    if mundo.arrastre and mundo.raton then
+        local x0,x1 = math.min(mundo.arrastre.x,mundo.raton.x), math.max(mundo.arrastre.x,mundo.raton.x)
+        local y0,y1 = math.min(mundo.arrastre.y,mundo.raton.y), math.max(mundo.arrastre.y,mundo.raton.y)
+        local a1,b1 = M.proyectar(x0,y0); local a2,b2 = M.proyectar(x1,y0)
+        local a3,b3 = M.proyectar(x1,y1); local a4,b4 = M.proyectar(x0,y1)
+        if a1 and a2 and a3 and a4 then
+            love.graphics.setColor(0,0,0,1)
+            love.graphics.polygon("line",a1,b1,a2,b2,a3,b3,a4,b4)
+        end
+    end
     fp.print("MODO 7", 4, 4, 1, 1, 0, 0)
     fp.print(M.futbol and "FUTBOL 45  FLECHAS:DESPLAZAR  F:VOLVER" or "V:2D  FLECHAS:CAMARA  F:FUTBOL  C:NAVE", 4, 12, 1, 1, 1, 1)
 end
