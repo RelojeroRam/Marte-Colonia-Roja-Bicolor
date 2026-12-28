@@ -104,7 +104,7 @@ function S.dibujar(mundo, proy)
         end
     end end
 
-    for _,m in ipairs({{-6,4},{326,4},{-46,104},{366,104},{-10,176},{330,176}}) do
+    for _,m in ipairs({{60,2},{260,2},{-6,4},{326,4},{-46,104},{366,104},{-54,190},{374,190}}) do
         mete(m[1], m[2], "montana", nil)
     end
     if mundo.dibujarModulo then mete(26, 124, "nave", nil) end
@@ -153,12 +153,14 @@ function S.dibujar(mundo, proy)
 
         if c == "montana" then
             local a = 46
-            local pts = {o.ax-a,o.ay, o.ax-a*0.8,o.ay-a*0.9, o.ax-a*0.35,o.ay-a*0.55,
-                         o.ax,o.ay-a*1.25, o.ax+a*0.4,o.ay-a*0.6, o.ax+a*0.85,o.ay-a*0.95, o.ax+a,o.ay}
+            local r1 = hash(o.ax, o.ay)*0.5+0.75
+            local r2 = hash(o.ay, o.ax)*0.5+0.75
+            local pts = {o.ax-a,o.ay, o.ax-a*0.8,o.ay-a*0.9*r1, o.ax-a*0.35,o.ay-a*0.55,
+                         o.ax,o.ay-a*1.25*r2, o.ax+a*0.4,o.ay-a*0.6, o.ax+a*0.85,o.ay-a*0.95*r1, o.ax+a,o.ay}
             g.setColor(0.55,0,0,1); g.polygon("fill", pts)
             g.setColor(0,0,0,1); g.polygon("line", pts)
-            g.line(o.ax,o.ay-a*1.25, o.ax-a*0.1,o.ay-a*0.4)
-            g.line(o.ax-a*0.8,o.ay-a*0.9, o.ax-a*0.3,o.ay-a*0.25)
+            g.line(o.ax,o.ay-a*1.25*r2, o.ax-a*0.1,o.ay-a*0.4)
+            g.line(o.ax-a*0.8,o.ay-a*0.9*r1, o.ax-a*0.3,o.ay-a*0.25)
         elseif c == "colono" then
             mundo.dibujarAstronauta(o.obj)
         elseif c == "bicho" then
