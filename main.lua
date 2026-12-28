@@ -2703,7 +2703,7 @@ function love.draw()
     if estado==MODO_MENU then
         intro.dibujar({record=ranking.record})
     else
-        if modo7.activo then modo7.dibujar(canvasMapa) else dibujarMundo() end
+        if modo7.activo then modo7.dibujar({gridGet=gridGet, astronautas=astronautas, alienigenas=alienigenas, invernaderos=invernaderos, torres=torres, abonos=abonos, proyectiles=proyectiles, particulas=particulas, capsulas=capsulas, plataforma=plataforma, marcas=marcas, selAstro=selAstro, selGrupo=selGrupo, selNave=selNave, arrastre=arrastre, raton=raton, semillaMontanas=semillaMontanas, dibujarAstronauta=dibujarAstronauta, dibujarAlien=dibujarAlien, dibujarInvernadero=dibujarInvernadero, dibujarModulo=dibujarModulo, canvasMapa=canvasMapa, tiempo=tiempo, tiempoUI=tiempoUI}) else dibujarMundo() end
         dibujarTormenta()
         dibujarBarra()
         if estado==MODO_FIN then dibujarFin() end
