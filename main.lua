@@ -2682,6 +2682,7 @@ function love.load()
 end
 
 function love.update(dt)
+    modo7.update(dt)
     video.update()
     dt=math.min(dt,0.05)
     local mx,my=love.mouse.getPosition()
