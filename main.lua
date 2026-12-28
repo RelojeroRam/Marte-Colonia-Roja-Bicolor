@@ -64,6 +64,7 @@ local modoConstruccion = nil
 local selAstro, selNave = nil, false
 local selGrupo = {}
 local arrastre = nil
+local semillaMontanas = 1
 local ayuda = false  -- F1..F4: paginas de ayuda y filosofia
 local config = false -- menu de configuracion, congela como la pausa
 local difTormenta = 1 -- barra de tormentas 0.5 a 2
@@ -1761,6 +1762,7 @@ end
 
 -- ================= NUEVO JUEGO =================
 local function nuevoJuego()
+    semillaMontanas = math.random(1,100000)
     math.randomseed(os.time())
     semillaMapa=math.random(1,99999)
     construirMapa(); renderMapa()
@@ -2707,7 +2709,7 @@ if modo7.activo then
         invernaderos=invernaderos, torres=torres, abonos=abonos,
         proyectiles=proyectiles, particulas=particulas, capsulas=capsulas,
         plataforma=plataforma, marcas=marcas,
-        selAstro=selAstro, selGrupo=selGrupo, selNave=selNave, arrastre=arrastre, raton=raton,
+        selAstro=selAstro, selGrupo=selGrupo, selNave=selNave, arrastre=arrastre, raton=raton, semillaMontanas=semillaMontanas,
         dibujarAstronauta=dibujarAstronauta, dibujarAlien=dibujarAlien,
         dibujarInvernadero=dibujarInvernadero, dibujarModulo=dibujarModulo,
         canvasMapa=canvasMapa, tiempo=tiempo, tiempoUI=tiempoUI,
