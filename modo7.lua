@@ -36,7 +36,7 @@ function M.keypressed(k)
         if M.activo then
             M.futbol = true; M.angulo = 0
             M.camX, M.camY = 160, 280
-            M.altura, M.horizonte = 65, 52
+            M.altura, M.horizonte = 55, 64
         end
         return true
     end
@@ -44,7 +44,7 @@ function M.keypressed(k)
     if k == "c" then M.reiniciar(); return true end
     if k == "f" then
         M.futbol = not M.futbol
-        if M.futbol then M.angulo = 0; M.camX, M.camY = 160, 280; M.altura = 65; M.horizonte = 52
+        if M.futbol then M.angulo = 0; M.camX, M.camY = 160, 280; M.altura = 55; M.horizonte = 64
         else M.horizonte = 64 end
         return true
     end
@@ -125,7 +125,7 @@ local function cielo(t)
     if M.futbol or math.abs(dif) < 1.15 then
         local sx = M.futbol and 160 or 160 + math.tan(dif)*M.focal*0.8
         g.setColor(1,0,0,1)
-        g.circle("fill", sx, M.horizonte-16, 9)
+        g.circle("fill", sx, M.horizonte-30, 9)
     end
 end
 
@@ -194,13 +194,26 @@ local function montanas()
 end
 
 local function laderas()
+    -- montanas dentro del mundo, a los lados del campo, como construcciones
     local g = love.graphics
-    g.setColor(0.6,0,0,1)
-    g.polygon("fill", 0,208, 0,86, 26,132, 46,208)
-    g.polygon("fill", 320,208, 320,86, 294,132, 274,208)
-    g.setColor(0,0,0,1)
-    g.polygon("line", 0,86, 26,132, 46,208)
-    g.polygon("line", 320,86, 294,132, 274,208)
+    for _,lado in ipairs({-14, 334}) do
+        local base, cima = {}, {}
+        for wy=208,0,-26 do
+            local sx,sy,k = M.proyectar(lado, wy)
+            if sx then
+                base[#base+1]=sx; base[#base+1]=sy
+                cima[#cima+1]=sx; cima[#cima+1]=sy - 64*k
+            end
+        end
+        if #base>=4 then
+            local poly={}
+            for i=1,#base do poly[#poly+1]=base[i] end
+            for i=#cima-1,1,-2 do poly[#poly+1]=cima[i]; poly[#poly+1]=cima[i+1] end
+            g.setColor(0.6,0,0,1); g.polygon("fill", poly)
+            g.setColor(0,0,0,1)
+            for i=1,#cima-3,2 do g.line(cima[i],cima[i+1],cima[i+2],cima[i+3]) end
+        end
+    end
 end
 
 function M.dibujar(mundo)
