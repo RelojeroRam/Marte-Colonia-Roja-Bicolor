@@ -194,24 +194,19 @@ local function montanas()
 end
 
 local function laderas()
-    -- montanas dentro del mundo, a los lados del campo, como construcciones
+    -- dos grandes rocas sprite a izquierda y derecha, como el resto de elementos
     local g = love.graphics
-    for _,lado in ipairs({-14, 334}) do
-        local base, cima = {}, {}
-        for wy=208,0,-26 do
-            local sx,sy,k = M.proyectar(lado, wy)
-            if sx then
-                base[#base+1]=sx; base[#base+1]=sy
-                cima[#cima+1]=sx; cima[#cima+1]=sy - 64*k
-            end
-        end
-        if #base>=4 then
-            local poly={}
-            for i=1,#base do poly[#poly+1]=base[i] end
-            for i=#cima-1,1,-2 do poly[#poly+1]=cima[i]; poly[#poly+1]=cima[i+1] end
-            g.setColor(0.6,0,0,1); g.polygon("fill", poly)
-            g.setColor(0,0,0,1)
-            for i=1,#cima-3,2 do g.line(cima[i],cima[i+1],cima[i+2],cima[i+3]) end
+    local sitios = {{-6,36},{-22,104},{-10,176},{326,36},{342,104},{330,176}}
+    for _,sitio in ipairs(sitios) do
+        local sx,sy,k = M.proyectar(sitio[1], sitio[2])
+        if sx then
+            local a = 46*k
+            local pts = {sx-a,sy, sx-a*0.8,sy-a*0.9, sx-a*0.35,sy-a*0.55,
+                         sx,sy-a*1.25, sx+a*0.4,sy-a*0.6, sx+a*0.85,sy-a*0.95, sx+a,sy}
+            g.setColor(0.55,0,0,1); g.polygon("fill", pts)
+            g.setColor(0,0,0,1); g.polygon("line", pts)
+            g.line(sx,sy-a*1.25, sx-a*0.1,sy-a*0.4)
+            g.line(sx-a*0.8,sy-a*0.9, sx-a*0.3,sy-a*0.25)
         end
     end
 end
