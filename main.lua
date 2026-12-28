@@ -13,6 +13,7 @@ local enemigos = require "enemigos"
 local ranking = require "ranking"
 local intro = require "intro"
 local retrato = require "retrato"
+local modo7 = require "modo7"
 
 -- ================= CONSTANTES =================
 local T = 16
@@ -1775,6 +1776,7 @@ local function nuevoJuego()
     for i=1,5 do crearAstronauta() end
     tiempo,shake,doorT,zzT=0,0,0,0
     enemigos.reset()
+modo7.reiniciar()
     modoConstruccion=nil; selAstro=nil; selGrupo={}; arrastre=nil; selNave=false
     avisoEnergia=false
     versionGrid=versionGrid+1
@@ -2673,11 +2675,16 @@ function love.load()
 end
 
 function love.update(dt)
+    modo7.update(dt)
     video.update()
     dt=math.min(dt,0.05)
     local mx,my=love.mouse.getPosition()
-    raton.x=(mx-video.offset_x)/video.scale
-    raton.y=(my-video.offset_y)/video.scale
+  raton.x=(mx-video.offset_x)/video.scale
+raton.y=(my-video.offset_y)/video.scale
+if modo7.activo and estado==MODO_JUGAR and raton.y<240-BARRA_ALTO then
+    local wx,wy=modo7.pantallaAMundo(raton.x,raton.y)
+    if wx then raton.x,raton.y=wx,wy else raton.x,raton.y=-100,-100 end
+end
     if pausa.estaEnPausa() or ayuda or config then return end
     tiempoUI=tiempoUI+dt
     if estado~=MODO_MENU or intro.musica() then
@@ -2694,7 +2701,18 @@ function love.draw()
     if estado==MODO_MENU then
         intro.dibujar({record=ranking.record})
     else
-        dibujarMundo()
+if modo7.activo then
+    modo7.dibujar({
+        gridGet=gridGet, astronautas=astronautas, alienigenas=alienigenas,
+        invernaderos=invernaderos, torres=torres, abonos=abonos,
+        proyectiles=proyectiles, particulas=particulas, capsulas=capsulas,
+        plataforma=plataforma, marcas=marcas,
+        selAstro=selAstro, selGrupo=selGrupo, selNave=selNave,
+        dibujarAstronauta=dibujarAstronauta, dibujarAlien=dibujarAlien,
+        dibujarInvernadero=dibujarInvernadero, dibujarModulo=dibujarModulo,
+        canvasMapa=canvasMapa, tiempo=tiempo, tiempoUI=tiempoUI,
+    })
+else dibujarMundo() end
         dibujarTormenta()
         dibujarBarra()
         if estado==MODO_FIN then dibujarFin() end
@@ -2728,6 +2746,7 @@ function love.resize(w,h) video.resize(w,h) end
 function love.focus(f) pausa.focus(f) end
 
 function love.keypressed(k)
+    if modo7.keypressed(k) then return end
     if k=="f1" or k=="f2" or k=="f3" or k=="f4" then
         local n=tonumber(k:sub(2))
         ayuda=(ayuda==n) and false or n
