@@ -182,9 +182,28 @@ local function suelo(mundo)
     -- filo ZX entre cielo y suelo
 end
 
+local function montanas()
+    local g = love.graphics
+    -- cordillera lejana en rojo oscuro sobre el horizonte
+    g.setColor(0.45,0,0,1)
+    local picos = {0,26, 34,8, 62,24, 96,4, 128,22, 160,10, 192,24, 226,6, 258,22, 290,10, 320,26}
+    local poly = {0,M.horizonte+2}
+    for i=1,#picos,2 do poly[#poly+1]=picos[i]; poly[#poly+1]=M.horizonte-picos[i+1] end
+    poly[#poly+1]=320; poly[#poly+1]=M.horizonte+2
+    g.polygon("fill", poly)
+    -- laderas cercanas a izquierda y derecha, la hondonada ratonera
+    g.setColor(0.6,0,0,1)
+    g.polygon("fill", 0,208, 0,70, 26,120, 44,208)
+    g.polygon("fill", 320,208, 320,70, 294,120, 276,208)
+    g.setColor(0,0,0,1)
+    g.polygon("line", 0,70, 26,120, 44,208)
+    g.polygon("line", 320,70, 294,120, 276,208)
+end
+
 function M.dibujar(mundo)
     local t = mundo.tiempoUI or 0
     cielo(t)
+    montanas()
     suelo(mundo)
     sprites.dibujar(mundo, M.proyectar)
     if mundo.arrastre and mundo.raton then
