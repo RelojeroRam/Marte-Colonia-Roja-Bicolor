@@ -44,7 +44,8 @@ function C.mousepressed(mx,my,boton,canvas)
         if mx >= 120 and mx < 170 then C.lector=false; C.cerrar(); return true end
         if mx >= 180 and mx < 196 and C.pagina > 1 then C.cargarPagina(C.pagina-1); C.fase="leer"; return true end
         if mx >= 196 and mx < 212 and C.pagina < C.total then C.cargarPagina(C.pagina+1); C.fase="leer"; return true end
-        if mx >= 215 and mx < 260 then C.texto = C.texto:sub(1,-2); return true end
+        if mx >= 215 and mx < 243 then C.fase="escribir"; return true end
+        if mx >= 245 and mx < 275 then C.texto = C.texto:sub(1,-2); return true end
     end
     if C.fase == "recuadro" then
         arrastre = {x=mx,y=my}
@@ -173,7 +174,8 @@ function C.dibujar()
     g.setColor(1,1,0,1)
     g.polygon("fill", 192,192, 192,200, 184,196)
     g.polygon("fill", 198,192, 198,200, 206,196)
-    fp.print("BORRAR", 215, 192, 1,1, 1,0)
+    fp.print("EDITAR", 215, 192, 1,1, 1,0)
+    fp.print("BORRAR", 245, 192, 1,1, 1,0)
 end
 
 
