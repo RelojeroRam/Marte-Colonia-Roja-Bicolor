@@ -95,9 +95,15 @@ end
 function C.keypressed(k)
     if not C.activo then
         if k == "h" then C.abrir(); return true end
+        if k == "l" then C.abrirLector(); return true end
         return false
     end
-    if k == "escape" then C.cerrar(); return true end
+    if k == "escape" then C.lector=false; C.cerrar(); return true end
+    if C.fase == "leer" then
+        if k == "right" and C.pagina < C.total then cargarPagina(C.pagina+1) end
+        if k == "left" and C.pagina > 1 then cargarPagina(C.pagina-1) end
+        return true
+    end
     if C.fase == "escribir" then
         if k == "backspace" then
             C.texto = C.texto:sub(1,-2)
@@ -155,4 +161,27 @@ function C.dibujar()
     fp.print("ENTER GUARDAR   ESC SALIR", 85, 192, 1,1, 1,1)
 end
 
+
+-- LECTOR del album: tecla L, flechas pasan pagina, Esc sale
+C.lector = false
+C.pagina = 1
+C.total = 0
+local function cargarPagina(n)
+    C.pagina = n
+    C.captura = nil
+    if love.filesystem.getInfo("historia"..n..".png") then
+        C.captura = love.graphics.newImage("historia"..n..".png")
+        C.captura:setFilter("nearest","nearest")
+    end
+    C.texto = love.filesystem.read("historia"..n..".txt") or ""
+end
+function C.abrirLector()
+    C.total = 0
+    while love.filesystem.getInfo("historia"..(C.total+1)..".png") do C.total=C.total+1 end
+    if C.total == 0 then return end
+    C.lector = true
+    C.activo = true
+    C.fase = "leer"
+    cargarPagina(1)
+end
 return C
