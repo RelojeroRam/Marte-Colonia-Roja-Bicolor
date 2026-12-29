@@ -2875,6 +2875,7 @@ local function clickMapa(mx,my)
     end
 end
 
+function love.mousemoved(x,y) comic.mousemoved(raton.x,raton.y) end
 function love.mousepressed(x,y,b)
     local mx,my=raton.x,raton.y
     if comic.mousepressed(mx,my,b,canvasMapa) then return end
