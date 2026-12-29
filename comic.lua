@@ -77,7 +77,7 @@ end
 
 function C.textinput(t)
     if C.activo and C.fase == "escribir" then
-        if #C.texto < 152 then C.texto = C.texto .. t end
+        if #C.texto < 176 then C.texto = C.texto .. t end
         return true
     end
     return false
@@ -151,10 +151,11 @@ function C.dibujar()
     -- texto en lineas de 38 caracteres, maximo 4
     local txt = C.texto .. "_"
     for i=0,3 do
-        local linea = txt:sub(i*38+1, (i+1)*38)
+        local linea = txt:sub(i*44+1, (i+1)*44)
         if #linea > 0 then fp.print(linea, 60, 138+i*12, 1,1, 1,1) end
     end
     fp.print("ENTER GUARDAR   ESC SALIR", 60, 192, 1,1, 1,0)
+    fp.print("BORRAR", 230, 192, 1,1, 1,1)
 end
 
 
