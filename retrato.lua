@@ -28,7 +28,7 @@ function retrato.dibujar(a, x, y, esc)
     local pelo = math.floor(hash(s) * 3)
     if a.nombre=="LUNA9" then pelo=2
     elseif a.nombre=="KIRV" or a.nombre=="KORVIN" then pelo=0
-    elseif a.nombre=="KAPITAN3" then pelo=1
+    elseif a.nombre=="KAPITAN3" then pelo=0
     elseif a.nombre=="LOKO21" then pelo=1 end
     if pelo == 0 then px(3, 1, 10, 3, false)            -- melena
     elseif pelo == 1 then px(5, 0, 6, 2, false)         -- cresta
