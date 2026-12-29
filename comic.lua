@@ -77,7 +77,7 @@ end
 
 function C.textinput(t)
     if C.activo and C.fase == "escribir" then
-        C.texto = C.texto .. t
+        if #C.texto < 152 then C.texto = C.texto .. t end
         return true
     end
     return false
@@ -142,7 +142,10 @@ function C.dibujar()
         g.setColor(1,1,1,1)
         g.draw(C.captura, 160-w/2, 16, 0, w/C.captura:getWidth(), h/C.captura:getHeight())
     end
+    g.setColor(1,1,1,0.15)
+    g.rectangle("fill", 50, 134, 220, 52)
     g.setColor(1,1,1,1)
+    g.rectangle("line", 50, 134, 220, 52)
     -- texto en lineas de 38 caracteres, maximo 4
     local txt = C.texto .. "_"
     for i=0,3 do
