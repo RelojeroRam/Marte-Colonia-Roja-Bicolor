@@ -152,9 +152,9 @@ function C.dibujar()
     local txt = C.texto .. "_"
     for i=0,3 do
         local linea = txt:sub(i*38+1, (i+1)*38)
-        if #linea > 0 then fp.print(linea, 55, 138+i*12, 1,1, 1,1) end
+        if #linea > 0 then fp.print(linea, 60, 138+i*12, 1,1, 1,1) end
     end
-    fp.print("ENTER GUARDAR   ESC SALIR", 160, 192, 0.5,1, 1,1)
+    fp.print("ENTER GUARDAR   ESC SALIR", 60, 192, 1,1, 1,0)
 end
 
 
