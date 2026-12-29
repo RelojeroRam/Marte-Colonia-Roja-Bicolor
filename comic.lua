@@ -163,7 +163,9 @@ function C.dibujar()
         fp.print(lineas[i], 55, 138+(i-1)*12, 1,1, 1,1)
     end
     fp.print("ENTER GUARDAR   ESC SALIR", 60, 192, 1,1, 1,0)
-    fp.print("< >", 185, 192, 1,1, 1,1)
+    g.setColor(1,1,1,1)
+    g.polygon("fill", 192,192, 192,200, 184,196)
+    g.polygon("fill", 198,192, 198,200, 206,196)
     fp.print("BORRAR", 215, 192, 1,1, 1,0)
 end
 
