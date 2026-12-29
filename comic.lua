@@ -62,6 +62,7 @@ function C.mousereleased(mx,my,boton,canvas)
     love.graphics.captureScreenshot(function(img)
         local cap = love.image.newImageData(rx1-rx0, ry1-ry0)
         cap:paste(img, 0, 0, rx0, ry0, rx1-rx0, ry1-ry0)
+        C.capturaData = cap
         C.captura = love.graphics.newImage(cap)
         C.captura:setFilter("nearest","nearest")
     end)
@@ -81,8 +82,7 @@ function C.guardar()
     if not C.captura then return end
     local n = 1
     while love.filesystem.getInfo("historia"..n..".png") do n=n+1 end
-    local img = C.captura:getData()
-    img:encode("png", "historia"..n..".png")
+    if C.capturaData then C.capturaData:encode("png", "historia"..n..".png") end
     love.filesystem.write("historia"..n..".txt", C.texto)
     C.cerrar()
 end
