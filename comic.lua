@@ -150,13 +150,21 @@ function C.dibujar()
     end
     -- texto en lineas de 38 caracteres, maximo 4
     local txt = C.texto .. "_"
-    for i=0,3 do
-        local linea = txt:sub(i*44+1, (i+1)*44)
-        if #linea > 0 then fp.print(linea, 60, 138+i*12, 1,1, 1,1) end
+    local lineas, actual = {}, ""
+    for palabra in txt:gmatch("%S+") do
+        if #actual + #palabra + 1 > 42 then
+            lineas[#lineas+1]=actual; actual=palabra
+        else
+            actual = actual=="" and palabra or actual.." "..palabra
+        end
+    end
+    lineas[#lineas+1]=actual
+    for i=1,math.min(4,#lineas) do
+        fp.print(lineas[i], 55, 138+(i-1)*12, 1,1, 1,1)
     end
     fp.print("ENTER GUARDAR   ESC SALIR", 60, 192, 1,1, 1,0)
     fp.print("< >", 185, 192, 1,1, 1,1)
-    fp.print("BORRAR", 230, 192, 1,1, 1,1)
+    fp.print("BORRAR", 215, 192, 1,1, 1,0)
 end
 
 
