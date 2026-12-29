@@ -51,7 +51,7 @@ function C.mousemoved(mx,my)
     raton = {x=mx,y=my}
 end
 
-function C.mousereleased(mx,my,boton,canvas)
+function C.mousereleased(mx,my,boton,video)
     if not C.activo or C.fase ~= "recuadro" or not arrastre then return false end
     local x0,x1 = math.min(arrastre.x,mx), math.max(arrastre.x,mx)
     local y0,y1 = math.min(arrastre.y,my), math.max(arrastre.y,my)
@@ -60,9 +60,11 @@ function C.mousereleased(mx,my,boton,canvas)
     -- captura cuadrada del recuadro, desde el canvas del mapa
     local rx0,ry0,rx1,ry1=x0,y0,x1,y1
     love.graphics.captureScreenshot(function(img)
-        local esc = img:getWidth()/320
-        local wx0,wy0 = math.floor(rx0*esc), math.floor(ry0*esc)
-        local wx1,wy1 = math.floor(rx1*esc), math.floor(ry1*esc)
+        local esc = (video and video.scale) or img:getWidth()/320
+        local ox = (video and video.offset_x) or 0
+        local oy = (video and video.offset_y) or 0
+        local wx0,wy0 = math.floor(ox+rx0*esc), math.floor(oy+ry0*esc)
+        local wx1,wy1 = math.floor(ox+rx1*esc), math.floor(oy+ry1*esc)
         local cap = love.image.newImageData(wx1-wx0, wy1-wy0)
         cap:paste(img, 0, 0, wx0, wy0, wx1-wx0, wy1-wy0)
         C.capturaData = cap

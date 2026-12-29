@@ -2878,7 +2878,7 @@ end
 function love.mousemoved(x,y) comic.mousemoved(raton.x,raton.y) end
 function love.mousepressed(x,y,b)
     local mx,my=raton.x,raton.y
-    if comic.mousepressed(mx,my,b,canvasMapa) then return end
+    if comic.mousepressed(mx,my,b,video) then return end
     if ayuda then ayuda=false return end
     if b==1 and estado==MODO_JUGAR and my>=209 and my<=223 then
         if mx>=140 and mx<=148 then
@@ -2951,7 +2951,7 @@ function love.mousepressed(x,y,b)
 end
 
 function love.mousereleased(x,y,b)
-    if comic.mousereleased(raton.x,raton.y,b,canvasMapa) then return end
+    if comic.mousereleased(raton.x,raton.y,b,video) then return end
     if b~=1 or not arrastre then return end
     local x0,x1=math.min(arrastre.x,raton.x),math.max(arrastre.x,raton.x)
     local y0,y1=math.min(arrastre.y,raton.y),math.max(arrastre.y,raton.y)
