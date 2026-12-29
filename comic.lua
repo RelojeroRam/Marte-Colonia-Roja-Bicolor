@@ -155,6 +155,7 @@ function C.dibujar()
         if #linea > 0 then fp.print(linea, 60, 138+i*12, 1,1, 1,1) end
     end
     fp.print("ENTER GUARDAR   ESC SALIR", 60, 192, 1,1, 1,0)
+    fp.print("< >", 185, 192, 1,1, 1,1)
     fp.print("BORRAR", 230, 192, 1,1, 1,1)
 end
 
