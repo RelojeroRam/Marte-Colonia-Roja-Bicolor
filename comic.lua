@@ -100,8 +100,8 @@ function C.keypressed(k)
     end
     if k == "escape" then C.lector=false; C.cerrar(); return true end
     if C.fase == "leer" then
-        if k == "right" and C.pagina < C.total then cargarPagina(C.pagina+1) end
-        if k == "left" and C.pagina > 1 then cargarPagina(C.pagina-1) end
+        if k == "right" and C.pagina < C.total then C.cargarPagina(C.pagina+1) end
+        if k == "left" and C.pagina > 1 then C.cargarPagina(C.pagina-1) end
         return true
     end
     if C.fase == "escribir" then
@@ -148,17 +148,13 @@ function C.dibujar()
         g.setColor(1,1,1,1)
         g.draw(C.captura, 160-w/2, 16, 0, w/C.captura:getWidth(), h/C.captura:getHeight())
     end
-    g.setColor(1,1,1,0.15)
-    g.rectangle("fill", 50, 134, 220, 52)
-    g.setColor(1,1,1,1)
-    g.rectangle("line", 50, 134, 220, 52)
     -- texto en lineas de 38 caracteres, maximo 4
     local txt = C.texto .. "_"
     for i=0,3 do
         local linea = txt:sub(i*38+1, (i+1)*38)
         if #linea > 0 then fp.print(linea, 55, 138+i*12, 1,1, 1,1) end
     end
-    fp.print("ENTER GUARDAR   ESC SALIR", 85, 192, 1,1, 1,1)
+    fp.print("ENTER GUARDAR   ESC SALIR", 160, 192, 0.5,1, 1,1)
 end
 
 
@@ -166,7 +162,7 @@ end
 C.lector = false
 C.pagina = 1
 C.total = 0
-local function cargarPagina(n)
+function C.cargarPagina(n)
     C.pagina = n
     C.captura = nil
     if love.filesystem.getInfo("historia"..n..".png") then
@@ -182,6 +178,6 @@ function C.abrirLector()
     C.lector = true
     C.activo = true
     C.fase = "leer"
-    cargarPagina(1)
+    C.cargarPagina(1)
 end
 return C
