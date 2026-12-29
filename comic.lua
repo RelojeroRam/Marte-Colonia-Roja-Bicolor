@@ -60,8 +60,11 @@ function C.mousereleased(mx,my,boton,canvas)
     -- captura cuadrada del recuadro, desde el canvas del mapa
     local rx0,ry0,rx1,ry1=x0,y0,x1,y1
     love.graphics.captureScreenshot(function(img)
-        local cap = love.image.newImageData(rx1-rx0, ry1-ry0)
-        cap:paste(img, 0, 0, rx0, ry0, rx1-rx0, ry1-ry0)
+        local esc = img:getWidth()/320
+        local wx0,wy0 = math.floor(rx0*esc), math.floor(ry0*esc)
+        local wx1,wy1 = math.floor(rx1*esc), math.floor(ry1*esc)
+        local cap = love.image.newImageData(wx1-wx0, wy1-wy0)
+        cap:paste(img, 0, 0, wx0, wy0, wx1-wx0, wy1-wy0)
         C.capturaData = cap
         C.captura = love.graphics.newImage(cap)
         C.captura:setFilter("nearest","nearest")
