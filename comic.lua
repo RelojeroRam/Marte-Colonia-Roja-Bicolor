@@ -152,7 +152,7 @@ function C.dibujar()
     local txt = C.texto .. "_"
     local lineas, actual = {}, ""
     for palabra in txt:gmatch("%S+") do
-        if #actual + #palabra + 1 > 42 then
+        if #actual + #palabra + 1 > 46 then
             lineas[#lineas+1]=actual; actual=palabra
         else
             actual = actual=="" and palabra or actual.." "..palabra
