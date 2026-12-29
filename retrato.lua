@@ -25,7 +25,7 @@ function retrato.dibujar(a, x, y, esc)
     -- cara
     px(3, 2, 10, 12, true)
     -- pelo: tres estilos segun semilla
-    local pelo = math.floor(hash(s) * 3)
+    local pelo = (a.nombre=="LUNA9") and 2 or math.floor(hash(s) * 3)
     if pelo == 0 then px(3, 1, 10, 3, false)            -- melena
     elseif pelo == 1 then px(5, 0, 6, 2, false)         -- cresta
     else px(3, 1, 3, 6, false); px(10, 1, 3, 6, false) end -- lados
@@ -48,7 +48,7 @@ function retrato.dibujar(a, x, y, esc)
         px(7, 11, 3, 1, false)
     end
     -- marca personal: lunar, cicatriz o barba
-    local marca = math.floor(hash(s + 2) * 3)
+    local marca = (a.nombre=="LUNA9") and 0 or math.floor(hash(s + 2) * 3)
     if marca == 0 then px(11, 9, 1, 1, false)
     elseif marca == 1 then px(4, 8, 1, 3, false)
     else px(4, 12, 8, 2, false) end
