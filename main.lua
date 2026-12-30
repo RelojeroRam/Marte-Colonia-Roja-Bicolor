@@ -668,11 +668,26 @@ local function actualizarDentro(a,dt)
 end
 
 local function visionLibre(x1,y1,x2,y2)
-    for t=0.15,0.85,0.15 do
-        local gx=math.floor((x1+(x2-x1)*t)/16)
-        local gy=math.floor((y1+(y2-y1)*t-MAPA_OY)/16)
+    local pasos=math.max(1,math.floor(dist(x1,y1,x2,y2)/4))
+    for i=1,pasos-1 do
+        local t=i/pasos
+        local px,py=x1+(x2-x1)*t,y1+(y2-y1)*t
+        local gx=math.floor(px/16)
+        local gy=math.floor((py-MAPA_OY)/16)
         local g=gridGet(gx,gy)
         if g==T_ROCA or g==T_VETA then return false end
+        -- esquina diagonal: si el punto cae junto a un vertice, las dos
+        -- casillas que tocan ese vertice tambien cuentan como muro
+        local fx,fy=px%16,(py-MAPA_OY)%16
+        if (fx<2 or fx>14) and (fy<2 or fy>14) then
+            local dx=fx<2 and -1 or 1
+            local dy=fy<2 and -1 or 1
+            local g1=gridGet(gx+dx,gy)
+            local g2=gridGet(gx,gy+dy)
+            if (g1==T_ROCA or g1==T_VETA) and (g2==T_ROCA or g2==T_VETA) then
+                return false
+            end
+        end
     end
     return true
 end
