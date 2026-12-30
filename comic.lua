@@ -51,7 +51,29 @@ function C.mousepressed(mx,my,boton,canvas)
             return true
         end
         if mx >= 212 and mx < 244 then C.fase="escribir"; return true end
-        if mx >= 244 and mx < 278 then C.texto = C.texto:sub(1,-2); return true end
+        if mx >= 244 and mx < 278 then
+            if C.lector and C.pagina then
+                love.filesystem.remove("historia"..C.pagina..".png")
+                love.filesystem.remove("historia"..C.pagina..".txt")
+                -- renumerar las siguientes para que no quede hueco
+                local n=C.pagina+1
+                while love.filesystem.getInfo("historia"..n..".png") do
+                    local img=love.filesystem.read("historia"..n..".png")
+                    local txt=love.filesystem.read("historia"..n..".txt") or ""
+                    love.filesystem.write("historia"..(n-1)..".png", img)
+                    love.filesystem.write("historia"..(n-1)..".txt", txt)
+                    love.filesystem.remove("historia"..n..".png")
+                    love.filesystem.remove("historia"..n..".txt")
+                    n=n+1
+                end
+                C.total=C.total-1
+                if C.total<=0 then C.lector=false; C.cerrar()
+                else C.cargarPagina(math.min(C.pagina,C.total)); C.fase="leer" end
+            else
+                C.texto=""; C.captura=nil; C.capturaData=nil; C.fase="recuadro"
+            end
+            return true
+        end
     end
     if C.fase == "recuadro" then
         arrastre = {x=mx,y=my}
