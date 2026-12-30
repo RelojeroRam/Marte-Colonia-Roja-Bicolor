@@ -11,8 +11,8 @@ C.captura = nil
 local arrastre = nil
 local raton = {x=0,y=0}
 
--- boton rojo cuadrado en el HUD, entre electricidad y abono
-C.boton = {x=108, y=209, w=9, h=14}
+-- boton cuadrado en el HUD, hueco libre entre energia y abono/soles
+C.boton = {x=106, y=209, w=9, h=14}
 
 function C.enBoton(mx,my)
     local b=C.boton
@@ -128,7 +128,7 @@ function C.dibujarBoton()
     love.graphics.setColor(0,0,0,1)
     love.graphics.rectangle("fill", b.x, b.y, b.w, b.h)
     love.graphics.setColor(1,1,1,1)
-    love.graphics.rectangle("line", b.x, b.y, b.w, b.h)
+    love.graphics.rectangle("line", b.x+0.5, b.y+0.5, b.w-1, b.h-1)
     fp.print("H", b.x+3, b.y+4, 1,1, 1,1)
 end
 
