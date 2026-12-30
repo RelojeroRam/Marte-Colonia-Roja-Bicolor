@@ -40,12 +40,18 @@ function C.mousepressed(mx,my,boton,canvas)
         return false
     end
     if my >= 188 and my <= 204 and C.fase ~= "recuadro" then
-        if mx >= 55 and mx < 115 then C.guardar(); C.cerrar(); return true end
-        if mx >= 120 and mx < 170 then C.lector=false; C.cerrar(); return true end
-        if mx >= 180 and mx < 196 and C.pagina > 1 then C.cargarPagina(C.pagina-1); C.fase="leer"; return true end
-        if mx >= 196 and mx < 212 and C.pagina < C.total then C.cargarPagina(C.pagina+1); C.fase="leer"; return true end
-        if mx >= 215 and mx < 243 then C.fase="escribir"; return true end
-        if mx >= 245 and mx < 275 then C.texto = C.texto:sub(1,-2); return true end
+        if mx >= 55 and mx < 118 then C.guardar(); return true end
+        if mx >= 120 and mx < 168 then C.lector=false; C.cerrar(); return true end
+        if mx >= 178 and mx < 196 then
+            if C.pagina and C.pagina > 1 then C.cargarPagina(C.pagina-1); C.fase="leer" end
+            return true
+        end
+        if mx >= 196 and mx < 212 then
+            if C.pagina and C.total and C.pagina < C.total then C.cargarPagina(C.pagina+1); C.fase="leer" end
+            return true
+        end
+        if mx >= 212 and mx < 244 then C.fase="escribir"; return true end
+        if mx >= 244 and mx < 278 then C.texto = C.texto:sub(1,-2); return true end
     end
     if C.fase == "recuadro" then
         arrastre = {x=mx,y=my}
