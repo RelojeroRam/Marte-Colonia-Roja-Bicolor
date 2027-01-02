@@ -211,8 +211,6 @@ function M.dibujar(mundo)
             love.graphics.polygon("line",a1,b1,a2,b2,a3,b3,a4,b4)
         end
     end
-    fp.print("MODO 7", 4, 4, 1, 1, 0, 0)
-    fp.print(string.format("X %d Y %d Z %d H %d", M.camX, M.camY, M.altura, M.horizonte), 4, 12, 1, 1, 1, 1)
 end
 
 return M

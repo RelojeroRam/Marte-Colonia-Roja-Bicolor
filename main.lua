@@ -68,7 +68,7 @@ local arrastre = nil
 local ayuda = false  -- F1..F4: paginas de ayuda y filosofia
 local config = false -- menu de configuracion, congela como la pausa
 local difTormenta = 1 -- barra de tormentas 0.5 a 2
-local difCultivos, difTiempo, difCasco = 1, 1, 1 -- cultivos x0.1 a x10, tiempo entre enemigos x0.1 a x10, casco x0.1 a x10
+local difCultivos, difTiempo, difCasco, difOxigeno = 1, 1, 1, 1 -- cultivos x0.1 a x10, tiempo entre enemigos x0.1 a x10, casco x0.1 a x10
 
 local edificiosEnTile = {}
 -- ================= DEFINICIONES =================
@@ -751,7 +751,7 @@ local function actualizarAstronauta(a,dt)
     if a.satisfaccion<=0 then a.vida=a.vida-0.4*dt end
     -- oxígeno personal: fuera de la nave siempre baja;
     -- solo se repone dentro, cada uno a su tasa
-    a.o2=math.max(0,a.o2-0.1125*dt)
+    a.o2=math.max(0,a.o2-0.1125*difOxigeno*dt)
     if a.o2<=0 then a.vida=a.vida-2*dt end
     if a.llamada then
         moverRecto(a,a.ordenX,a.ordenY,dt)
@@ -2565,7 +2565,7 @@ function love.draw()
     end
     if config then
         love.graphics.setColor(0,0,0,1)
-        love.graphics.rectangle("fill",80,24,160,168)
+        love.graphics.rectangle("fill",80,16,160,192)
         fp.centrado("CONTROLES SANDBOX",160,36,1,1,1,1)
         fp.centrado("TORMENTAS",160,52,1,1,1,1)
         love.graphics.setColor(1,0,0,1)
@@ -2580,9 +2580,12 @@ function love.draw()
         fp.centrado("TIEMPO ENTRE ENEMIGOS",160,118,1,1,1,1)
         love.graphics.rectangle("line",110,126,100,6)
         love.graphics.rectangle("fill",110,126,(math.log(difTiempo)/math.log(10)+1)/2*100,6)
-        fp.centrado("R: REINICIAR PARTIDA",160,142,1,1,0,0)
-        fp.centrado("M: PANTALLA DE CARGA",160,154,1,1,0,0)
-        fp.centrado("VOLVER",160,166,1,1,1,1)
+        fp.centrado("CONSUMO OXIGENO",160,140,1,1,1,1)
+        love.graphics.rectangle("line",110,148,100,6)
+        love.graphics.rectangle("fill",110,148,(math.log(difOxigeno)/math.log(10)+1)/2*100,6)
+        fp.centrado("R: REINICIAR PARTIDA",160,164,1,1,0,0)
+        fp.centrado("M: PANTALLA DE CARGA",160,176,1,1,0,0)
+        fp.centrado("VOLVER",160,188,1,1,1,1)
     end
     if ayuda then dibujarAyuda() end
     if estado~=MODO_MENU then comic.dibujarBoton() end
@@ -2757,13 +2760,15 @@ function love.mousepressed(x,y,b)
                 base.vida=math.max(1,math.floor(base.vidaMax*frac)); return
             elseif my>=124 and my<=134 then
                 difTiempo=10^(((mx-110)/100)*2-1); return
+            elseif my>=146 and my<=156 then
+                difOxigeno=10^(((mx-110)/100)*2-1); return
             end
         end
         if b==1 and mx>=80 and mx<=240 then
-            if my>=138 and my<=148 then config=false; estado=MODO_JUGAR; nuevoJuego()
-            elseif my>=150 and my<=160 then
+            if my>=160 and my<=170 then config=false; estado=MODO_JUGAR; nuevoJuego()
+            elseif my>=172 and my<=182 then
                 config=false; estado=MODO_MENU; intro.reiniciar()
-            elseif my>=162 and my<=172 then config=false
+            elseif my>=184 and my<=194 then config=false
             end
         end
         return
